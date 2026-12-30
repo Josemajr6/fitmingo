@@ -228,7 +228,7 @@ struct Thread: View {
     /// One tap marks an answer, the next one sends it.
     private func answer(_ m: Phone.Message, _ i: Int) -> some View {
         let on = i == pick
-        return Button { if on { phone.reply(m, i); pick = 0 } else { withAnimation(.snappy(duration: 0.18)) { pick = i }; Sound.tab.play() } } label: {
+        return Button { if on { phone.reply(m, i); pick = 0 } else { withAnimation(.snappy(duration: 0.18)) { pick = i } } } label: {
             HStack(spacing: 8) {
                 Text(m.replies[i]).multilineTextAlignment(.leading).padding(.horizontal, 15).padding(.vertical, 8).frame(minHeight: 38).background(Color.send, in: .rect(cornerRadius: 19)).padding(3).overlay { if on { RoundedRectangle(cornerRadius: 22).stroke(Color.send, lineWidth: 1.5) } }
                 if on { Image(systemName: "paperplane.fill").font(.caption).frame(width: 28, height: 28).background(Color(hex: 0x2f86b5), in: .circle).transition(.scale.combined(with: .opacity)).accessibilityHidden(true) }

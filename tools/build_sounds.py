@@ -49,8 +49,6 @@ SOUNDS = {
     'mission': mix((0, bass(note(41), .5, .5)), (0, brass(note(65), .16)), (0, brass(note(69), .16)), (.2, brass(note(67), .16)), (.2, brass(note(71), .16)), (.4, brass(note(72), .75)), (.4, brass(note(76), .75)), (.4, brass(note(79), .75, .25)), (.4, bass(note(36), .8, .6)), (.4, mallet(note(96), .9, .25))),
     # a workout is saved: longer, it lands on a sixth chord
     'finish': mix((0, bass(note(38), .4, .6)), (.25, bass(note(38), .3, .45)), (.5, bass(note(43), .9, .6)), *[(0, brass(note(n), .22, .22)) for n in (62, 66, 69)], *[(.25, brass(note(n), .2, .22)) for n in (64, 67, 71)], *[(.5, brass(note(n), 1.2, .2)) for n in (67, 71, 74, 76)], *[(.5 + i * .07, mallet(note(n), .8, .25)) for i, n in enumerate((79, 83, 86, 88, 91))]),
-    # changing screen: hardly there
-    'tab': mix((0, mallet(note(72), .12, .16)), (0, shaker(.04, .08))),
 }
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)

@@ -122,7 +122,7 @@ window.App = (function () {
   async function askPush() { if (!window.Notification || Notification.permission !== 'default' || load('sc_asked')) return; store('sc_asked', 1); if (await Notification.requestPermission() === 'granted') { S.prefs.web = true; savePrefs(); } }
 
   document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled && acts[b.dataset.act]) acts[b.dataset.act](b, e); });
-  addEventListener('hashchange', () => { if (S.o) { sound('tab'); render(); } });
+  addEventListener('hashchange', () => { if (S.o) render(); });
 
   /* ---------- everything worked out from the log ---------- */
   function compute() {

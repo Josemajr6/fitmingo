@@ -3,7 +3,7 @@ import Foundation
 
 /// The app's own short sounds. The silent switch mutes them and music keeps playing.
 @MainActor enum Sound: String {
-    case message, reply, tick, rest, mission, finish, tab, medal
+    case message, reply, tick, rest, mission, finish, medal
     static var on: Bool { get { !UserDefaults.standard.bool(forKey: "mute") } set { UserDefaults.standard.set(!newValue, forKey: "mute") } }
     private static var loaded: [Sound: SystemSoundID] = [:]
     func play() {
