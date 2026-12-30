@@ -34,7 +34,7 @@ The web app has the same sections as the iOS app: stats, training, missions, foo
 - Photos are read on the phone with Vision to build an editable character. They are never stored or sent.
 - `Widget/` is a Home Screen widget with the three levels and the weekly mission.
 
-Before a Release build, set `SERVER_URL` to the deployed address.
+Release builds use the server at https://fitmingo.vercel.app (`SERVER_URL`).
 
 ## How scores work
 
