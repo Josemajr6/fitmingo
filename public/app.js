@@ -13,7 +13,16 @@
   function waiting() { screen = waiting; const tips = T('tips').split('|'); alone(`<div class="wait"><div>${bust(null)}</div><p class="loud" role="status">${T('loading')}</p><p>${esc(tips[Math.floor(Math.random() * tips.length)])}</p></div>`); }
   function failed(e) { screen = () => failed(e); alone(`<div class="wait"><div>${bust(null)}</div><p role="alert">${T(e.status === 429 ? 'rate' : 'loadFail')}</p><button class="btn" data-act="reload">${T('retry')}</button><button class="btn ghost" data-act="logout">${T('logout')}</button></div>`); }
 
-  App.arrive = () => { screen = null; App.closeAll(); App.diary.open(); App.phone.open(); App.quests.open(); compute(); render(true); };
+  App.arrive = () => { screen = null; App.closeAll(); App.diary.open(); App.phone.open(); App.quests.open(); compute(); render(true); if (!load('sc_tour')) tour(); };
+
+  /* The tour: one screen per section, the first time. Settings opens it again. */
+  const TOUR = [['', 'stats', 'navFit'], ['charly', 'train', 'navTrain'], ['travis', 'quest', 'navQuest'], ['gran', 'food', 'navFood'], ['goran', 'video', 'navReel']];
+  let step = 0;
+  function tour() { step = 0; App.sheet(tourPage(), 'full tour', () => store('sc_tour', 1)); }
+  function tourPage() {
+    const [who, ic, tab] = TOUR[step], p = App.phone.person(who), n = step + 1, last = n === TOUR.length;
+    return `<div class="wonq" style="--c:${p ? p.color : 'var(--strength)'}"><div class="up"><div class="line"><b class="line start">${App.icon(ic)}${T(tab)}</b>${last ? '' : `<button class="ib wide" data-act="close">${T('ttSkip')}</button>`}</div>${bust(p ? p.face : S.profile.face)}</div><div class="low"><h1 class="loud big tint" tabindex="-1">${T('tt' + n)}</h1><p class="lead">${T(n === 4 ? 'tt4W' : `tt${n}T`)}</p><span class="pips" role="img" aria-label="${T('ttOf', { n, m: TOUR.length })}">${TOUR.map((_, i) => `<i class="${i < n ? 'done' : ''}"></i>`).join('')}</span><button class="btn" style="background:var(--c)" data-act="${last ? 'close' : 'tournext'}">${T(last ? 'ttGo' : 'ttNext')}</button></div></div>`;
+  }
   function demo() {
     const d = JSON.parse(Bridge.demo()); S.demo = true; S.notice = ''; S.workouts = d.workouts; S.routines = d.routines; S.draft = null; S.told = null; S.reel = { kind: 'char' };
     S.profile = { ...d.profile, sex: 'm', face: Face.fix({ build: 2, skin: 2, mood: 1, hair: 1, hc: 0, beard: 2, top: 4, tc: 3, bg: 0 }) }; history.replaceState(null, '', '#/fit'); App.arrive();
@@ -32,7 +41,7 @@
     App.leaveTraining(); const was = S.demo; S.demo = false; S.profile = load('sc_profile'); S.workouts = []; S.routines = []; S.o = null; history.replaceState(null, '', '/'); if (was && S.session.connected) return boot(); landing('');
   }
   async function refresh(b) { b.classList.add('spin'); try { await sync(true); S.notice = ''; } catch (e) { if (e.status === 401) return expired(); S.notice = T(e.status === 429 ? 'rate' : e.status ? 'stale' : 'offline'); } if (S.o) { compute(); render(); } }
-  Object.assign(acts, { demo, logout, refresh, reload: () => boot(true), lang: () => { App.setLanguage(1 - Lang.cur); landing(); }, credits: () => App.sheet(App.heading(T('credits')) + App.credits()) });
+  Object.assign(acts, { tour: () => { App.closeAll(); tour(); }, tournext: b => { step++; const box = App.up(b).querySelector('.in-sheet'); box.innerHTML = tourPage(); box.querySelector('h1').focus({ preventScroll: true }); }, demo, logout, refresh, reload: () => boot(true), lang: () => { App.setLanguage(1 - Lang.cur); landing(); }, credits: () => App.sheet(App.heading(T('credits')) + App.credits()) });
 
   /* The device changed language while the page was open. */
   addEventListener('languagechange', () => { if (load('sc_lang') != null) return; App.setLanguage(); if (S.o) { compute(); render(); } else if (screen) screen(); });

@@ -69,6 +69,8 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
     var notice = ""
     var reelKind = "char"
     var syncing = false
+    /// The tour is on screen.
+    var touring = false
     /// The workout under way is minimised to a bar.
     var folded = false
     /// The routine open in the editor.

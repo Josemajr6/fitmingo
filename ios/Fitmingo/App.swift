@@ -30,10 +30,12 @@ struct Root: View {
                     FoodScreen().modifier(UnderWay()).modifier(Arrive(tab: .food)).tabItem { Label(T("navFood"), systemImage: "fork.knife") }.tag(Model.Tab.food)
                     VideoScreen().modifier(UnderWay()).modifier(Arrive(tab: .video)).tabItem { Label(T("navReel"), systemImage: "video.fill") }.tag(Model.Tab.video)
                 }
-                .fullScreenCover(isPresented: Binding(get: { model.before != nil }, set: { if !$0 { model.before = nil } })) { Passed() }
+                .fullScreenCover(isPresented: Binding(get: { model.before != nil }, set: { if !$0 { model.before = nil } })) { Passed() }.accessibilityHidden(model.touring)
+                if model.touring { Tour().transition(.move(edge: .bottom)).zIndex(1) }
             }
         }
         .foregroundStyle(Color.paper)
+        .onChange(of: model.phase, initial: true) { if model.phase == .ready, !UserDefaults.standard.bool(forKey: "toured") { model.touring = true } }
         .task { if !began { began = true; Pager.shared.start(); if model.phase == .loading, model.overview == nil { await model.launch() } } }
         .onAppear { TapAway.shared.attach() }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in TapAway.shared.attach() }

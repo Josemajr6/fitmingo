@@ -21,7 +21,7 @@
       <button class="btn" data-act="saveform">${T('save')}</button>
       ${form.set ? `<p class="f">${T('lang')}</p>${seg('lang', [['', T('langAuto')], [0, 'Español'], [1, 'English']], lang == null ? '' : lang)}` : ''}
       ${form.first || !form.set ? '' : `<div class="card toggles">${toggle('hungry', 'ntHungry', 'ntHungryT')}${toggle('training', 'ntTrain', 'ntTrainT')}${toggle('coach', 'ntCoach', 'ntCoachT')}${toggle('missions', 'ntMission', 'ntMissionT')}${web ? toggle('web', 'ntWeb', 'ntWebT') : ''}${toggle('sounds', 'sounds', 'soundsW')}<div id="nerr">${web && S.prefs.web && Notification.permission === 'denied' ? note(T('ntWebOff')) : ''}</div></div>
-      <button class="btn alt" data-act="logout">${T(S.demo ? 'exitDemo' : 'logout')}</button>${S.demo ? '' : `<small class="dim">${T('logoutWhy')}</small>`}${App.credits()}`}`);
+      <button class="btn alt" data-act="tour">${T('ttAgain')}</button><button class="btn alt" data-act="logout">${T(S.demo ? 'exitDemo' : 'logout')}</button>${S.demo ? '' : `<small class="dim">${T('logoutWhy')}</small>`}${App.credits()}`}`);
   }
   App.credits = () => { const a = (t, u) => `<a href="${u}" target="_blank" rel="noopener">${T(t)}</a>`; return `<div class="credits dim"><p>${esc(T('creditT'))} ${a('creditSrc', 'https://github.com/laurentwu/open-exercises-dataset')} ${a('creditLic', 'https://creativecommons.org/licenses/by/4.0/')}</p><p>${esc(T('creditBody'))} ${a('creditBodyLic', '/body-license.txt')}</p><p>${esc(T('creditFood'))}</p><p>${T('indie')} ${a('privacy', '/privacy.html')}</p></div>`; };
   const clock = m => [Math.floor(m / 60), m % 60].map(x => String(x).padStart(2, '0')).join(':');

@@ -71,6 +71,7 @@ struct CharacterForm: View {
                         Toggle(isOn: Binding(get: { Pager.shared.missions }, set: { Pager.shared.missions = $0; if $0 { allow() } })) { VStack(alignment: .leading) { Text(T("ntMission")); Text(T("ntMissionT")).font(.footnote).foregroundStyle(Color.dim) } }
                         Toggle(isOn: Binding(get: { Sound.on }, set: { Sound.on = $0; Sound.message.play() })) { VStack(alignment: .leading) { Text(T("sounds")); Text(T("soundsT")).font(.footnote).foregroundStyle(Color.dim) } }
                     } header: { Text(T("notes")) } footer: { if blocked { VStack(alignment: .leading, spacing: 8) { Notice(text: T("ntOff")); Link(T("ntOpen"), destination: URL(string: UIApplication.openNotificationSettingsURLString)!).underline().frame(minHeight: 32) } } }.tint(.pink).task { blocked = await Pager.shared.blocked }
+                    Section { Button(T("ttAgain")) { dismiss(); model.tab = .home; withAnimation(.snappy) { model.touring = true } } }
                     Section {
                         Picker(T("lang"), selection: Binding(get: { model.language }, set: { l in dismiss(); model.setLanguage(l) })) { Text(T("langAuto")).tag(Bool?.none); Text("Español").tag(Bool?.some(true)); Text("English").tag(Bool?.some(false)) }
                     }
