@@ -1,0 +1,13 @@
+.env
+__pycache__/
+.DS_Store
+.vercel
+.env*
+!.env.example
+xcuserdata/
+DerivedData/
+build/
+.claude/
+# Private notes, not part of the project
+GUIA.md
+propuestas-icono*.png

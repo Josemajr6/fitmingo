@@ -1,0 +1,178 @@
+2710113|Sopa de verduras|Vegetable soup|300
+2709822|Ensalada verde (sin aliño)|Green salad (no dressing)|150
+2705936|Pollo asado|Roast chicken|180
+2708616|Pizza|Pizza|250
+2708640|Pizza de pepperoni|Pepperoni pizza|250
+2708627|Pizza de verduras|Vegetable pizza|250
+2708664|Pizza de carne y verduras|Meat and vegetable pizza|250
+2706920|Hamburguesa|Hamburger|180
+2706888|Hamburguesa con queso|Cheeseburger|200
+2707018|Hamburguesa de pollo|Chicken burger|180
+2707481|Hamburguesa vegetal|Veggie burger|180
+2707056|Perrito caliente|Hot dog|100
+2706962|Gyros|Gyro|250
+2707483|Bocadillo de falafel|Falafel sandwich|230
+2706964|Sándwich de jamón|Ham sandwich|130
+2705801|Sándwich de queso a la plancha|Grilled cheese sandwich|120
+2706993|Sándwich club|Club sandwich|230
+2707034|Sándwich de atún|Tuna sandwich|170
+2706981|Sándwich de pavo|Turkey sandwich|140
+2707012|Sándwich de pollo a la plancha|Grilled chicken sandwich|200
+2707008|Sándwich de pollo frito|Fried chicken sandwich|200
+2706973|Sándwich cubano|Cuban sandwich|220
+2708750|Lasaña|Lasagna|300
+2708758|Lasaña de verduras|Vegetable lasagna|300
+2708831|Pasta con tomate|Pasta with tomato sauce|300
+2708825|Pasta a la boloñesa|Pasta bolognese|300
+2708856|Pasta con nata|Pasta with cream sauce|300
+2708862|Pasta a la carbonara|Pasta carbonara|300
+2708811|Macarrones con queso|Macaroni and cheese|250
+2708932|Ensalada de pasta|Pasta salad|200
+2708768|Raviolis de queso con tomate|Cheese ravioli with tomato sauce|250
+2708764|Raviolis de carne con tomate|Meat ravioli with tomato sauce|250
+2708722|Ñoquis de patata|Potato gnocchi|200
+2706723|Paella|Paella|300
+2706711|Paella de marisco|Seafood paella|300
+2708953|Arroz frito con pollo|Chicken fried rice|250
+2708952|Arroz frito|Fried rice|250
+2708956|Arroz frito con gambas|Shrimp fried rice|250
+2706541|Arroz con pollo|Chicken and rice|300
+2706538|Biryani de pollo|Chicken biryani|300
+2708990|Arroz con alubias|Rice and beans|250
+2705685|Arroz con leche|Rice pudding|150
+2708803|Fideos chinos con pollo|Chicken lo mein|300
+2708798|Fideos chinos salteados|Lo mein|300
+2708806|Pad thai de pollo|Chicken pad thai|300
+2708804|Pad thai|Pad thai|300
+2709153|Ramen|Ramen|500
+2709155|Ramen de pollo|Chicken ramen|500
+2708959|Sushi|Sushi|200
+2708961|Rollo california|California roll|200
+2708963|Rollo de salmón|Salmon roll|200
+2708965|Rollo de atún|Tuna roll|200
+2708969|Nigiri de salmón|Salmon nigiri|150
+2708708|Gyozas al vapor|Steamed dumplings|150
+2708705|Gyozas fritas|Fried dumplings|150
+2708702|Rollito de primavera|Egg roll|80
+2706444|Pollo al sésamo|Sesame chicken|250
+2706443|Pollo a la naranja|Orange chicken|250
+2706435|Pollo agridulce|Sweet and sour chicken|250
+2706433|Pollo teriyaki|Teriyaki chicken|250
+2706796|Pollo kung pao|Kung pao chicken|250
+2706437|Pollo al curry|Chicken curry|250
+2706438|Pollo al curry con arroz|Chicken curry with rice|350
+2706388|Ternera al curry|Beef curry|250
+2710067|Curry de verduras|Vegetable curry|250
+2707431|Curry de lentejas|Lentil curry|250
+2708534|Burrito|Burrito|250
+2708543|Burrito de pollo|Chicken burrito|250
+2708535|Burrito de ternera|Beef burrito|250
+2708514|Taco|Taco|100
+2708519|Taco de pollo|Chicken taco|100
+2708515|Taco de ternera|Beef taco|100
+2708529|Taco de pescado|Fish taco|100
+2708603|Fajita|Fajita|150
+2708604|Fajita de pollo|Chicken fajita|150
+2708590|Quesadilla|Quesadilla|150
+2708565|Enchilada|Enchilada|180
+2708576|Nachos|Nachos|200
+2708555|Bol de burrito|Burrito bowl|400
+2706373|Chili con carne|Chili|250
+2709307|Guacamole|Guacamole|60
+2708709|Empanadilla|Empanada|100
+2707200|Tortilla francesa|Omelette|120
+2707208|Tortilla de queso|Cheese omelette|130
+2706592|Estofado de ternera|Beef stew|300
+2706678|Estofado de pollo|Chicken stew|300
+2706660|Estofado de cordero|Lamb stew|300
+2706519|Estofado de cerdo|Pork stew|300
+2710063|Estofado de verduras|Vegetable stew|300
+2706466|Guiso de pescado|Fish stew|300
+2707462|Sopa de lentejas|Lentil soup|300
+2707134|Sopa de pollo|Chicken soup|300
+2709149|Sopa de fideos con pollo|Chicken noodle soup|300
+2709757|Sopa de tomate|Tomato soup|300
+2707143|Sopa de pescado|Fish soup|300
+2707455|Sopa de miso|Miso soup|250
+2710114|Minestrone|Minestrone|300
+2710106|Gazpacho|Gazpacho|250
+2710109|Crema de verduras|Cream of vegetable soup|300
+2710107|Crema de champiñones|Cream of mushroom soup|300
+2709718|Crema de calabaza|Pumpkin soup|300
+2707425|Lentejas cocidas|Cooked lentils|200
+2707416|Garbanzos cocidos|Cooked chickpeas|200
+2707355|Alubias blancas cocidas|Cooked white beans|200
+2707408|Falafel|Falafel|100
+2709131|Tabulé|Tabbouleh|150
+2708441|Cuscús cocido|Couscous, cooked|180
+2708400|Quinoa cocida|Quinoa, cooked|180
+2710028|Pisto|Ratatouille|200
+2710048|Berenjena frita|Fried eggplant|100
+2709073|Pimiento relleno de carne y arroz|Stuffed pepper with rice and meat|200
+2706594|Pastel de carne|Shepherd's pie|300
+2706382|Ternera strogonoff|Beef stroganoff|250
+2706579|Rollo de carne|Meatloaf|150
+2706384|Albóndigas con salsa de nata|Meatballs in cream sauce|200
+2709591|Ensalada césar (sin aliño)|Caesar salad (no dressing)|200
+2709830|Ensalada griega (sin aliño)|Greek salad (no dressing)|200
+2709832|Ensalada cobb (sin aliño)|Cobb salad (no dressing)|250
+2709543|Ensalada de patata|Potato salad|200
+2706828|Ensalada de atún|Tuna salad|150
+2709815|Ensalada de col|Coleslaw|120
+2709288|Macedonia de fruta|Fruit salad|200
+2709500|Puré de patatas|Mashed potatoes|200
+2709402|Patatas asadas|Roasted potatoes|200
+2709383|Patata al horno|Baked potato|200
+2710055|Aros de cebolla|Onion rings|100
+2706092|Nuggets de pollo|Chicken nuggets|100
+2706098|Tiras de pollo|Chicken tenders|120
+2705949|Pollo frito|Fried chicken|150
+2706056|Alitas de pollo|Chicken wings|150
+2705824|Filete de ternera|Beef steak|200
+2705882|Asado de cerdo|Roast pork|180
+2705893|Costillas|Ribs|250
+2705906|Chuleta de cordero|Lamb chop|150
+2706190|Salchicha|Sausage|80
+2705879|Jamón serrano|Prosciutto|40
+2706285|Salmón hecho|Cooked salmon|150
+2706309|Atún hecho|Cooked tuna|150
+2706242|Bacalao hecho|Cooked cod|150
+2706231|Palitos de pescado|Fish sticks|100
+2706364|Gambas fritas|Fried shrimp|120
+2706334|Calamares fritos|Fried calamari|120
+2706350|Mejillones|Mussels|150
+2707436|Edamame|Edamame|100
+2707678|Cruasán|Croissant|60
+2708062|Dónut|Doughnut|60
+2707829|Magdalena|Muffin|80
+2708070|Churros|Churros|80
+2708294|Tortitas|Pancakes|120
+2708312|Gofre|Waffle|100
+2708342|Crepe|Crepe|80
+2708331|Torrija|French toast|100
+2707853|Bizcocho|Cake|80
+2707861|Tarta de queso|Cheesecake|120
+2707995|Tarta de manzana|Apple pie|130
+2705702|Tiramisú|Tiramisu|120
+2705683|Flan|Flan|120
+2705629|Helado|Ice cream|100
+2707909|Galletas con pepitas de chocolate|Chocolate chip cookies|40
+2710328|Chocolate con leche|Milk chocolate|30
+2710336|Chocolate negro|Dark chocolate|30
+2709421|Patatas de bolsa|Potato chips|30
+2708216|Palomitas|Popcorn|30
+2708101|Barrita de cereales|Cereal bar|30
+2708453|Copos de maíz|Corn flakes|40
+2710281|Miel|Honey|20
+2710154|Mantequilla|Butter|10
+2710204|Mayonesa|Mayonnaise|15
+2705513|Batido de frutas|Fruit smoothie|300
+2705503|Batido de chocolate|Chocolate milkshake|300
+2710386|Café con leche|Latte|250
+2710472|Capuchino|Cappuccino|200
+2710375|Café solo|Black coffee|100
+2710541|Refresco de cola|Cola|330
+2710616|Cerveza|Beer|330
+2710610|Cerveza sin alcohol|Alcohol-free beer|330
+2710688|Vino tinto|Red wine|150
+2710689|Vino blanco|White wine|150

@@ -1,0 +1,505 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		000000000000000000A10001 /* engine.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000A10000 /* engine.js */; };
+		000000000000000000A10003 /* demo.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000A10002 /* demo.js */; };
+		000000000000000000A10005 /* text.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000A10004 /* text.js */; };
+		000000000000000000A10007 /* art.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000A10006 /* art.js */; };
+		000000000000000000A10009 /* face.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000A10008 /* face.js */; };
+		000000000000000000A1000B /* reel.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000A1000A /* reel.js */; };
+		000000000000000000A1000E /* FitmingoWidget.appex in Embed widget */ = {isa = PBXBuildFile; fileRef = 000000000000000000A1000D /* FitmingoWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		000000000000000000B20001 /* library.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000B20000 /* library.js */; };
+		000000000000000000B20003 /* exercises.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000B20002 /* exercises.js */; };
+		000000000000000000C30001 /* bridge.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C30000 /* bridge.js */; };
+		000000000000000000C30003 /* foods.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C30002 /* foods.js */; };
+		000000000000000000C30005 /* food.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C30004 /* food.js */; };
+		000000000000000000C30007 /* quests.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C30006 /* quests.js */; };
+		000000000000000000C30009 /* inbox.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C30008 /* inbox.js */; };
+		000000000000000000C3000B /* body.json in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C3000A /* body.json */; };
+		000000000000000000C3000D /* body-license.txt in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C3000C /* body-license.txt */; };
+		000000000000000000C3000F /* moves in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C3000E /* moves */; };
+		000000000000000000C300D1 /* lines5.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300D0 /* lines5.js */; };
+		000000000000000000C300E1 /* voices.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300E0 /* voices.js */; };
+		000000000000000000C300E3 /* coach.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300E2 /* coach.js */; };
+		000000000000000000C300E5 /* tunes.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300E4 /* tunes.js */; };
+		000000000000000000C300E7 /* medals.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300E6 /* medals.js */; };
+		000000000000000000C300E9 /* lines1.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300E8 /* lines1.js */; };
+		000000000000000000C300EB /* lines2.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300EA /* lines2.js */; };
+		000000000000000000C300ED /* lines3.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300EC /* lines3.js */; };
+		000000000000000000C300EF /* lines4.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300EE /* lines4.js */; };
+		000000000000000000C300F1 /* me.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300F0 /* me.js */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		000000000000000000A10021 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000000000A10020 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 000000000000000000A10012;
+			remoteInfo = FitmingoWidget;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		000000000000000000A1001F /* Embed widget */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				000000000000000000A1000E /* FitmingoWidget.appex in Embed widget */,
+			);
+			name = "Embed widget";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		000000000000000000A10000 /* engine.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = engine.js; path = ../public/engine.js; sourceTree = "<group>"; };
+		000000000000000000A10002 /* demo.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = demo.js; path = ../public/demo.js; sourceTree = "<group>"; };
+		000000000000000000A10004 /* text.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = text.js; path = ../public/text.js; sourceTree = "<group>"; };
+		000000000000000000A10006 /* art.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = art.js; path = ../public/art.js; sourceTree = "<group>"; };
+		000000000000000000A10008 /* face.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = face.js; path = ../public/face.js; sourceTree = "<group>"; };
+		000000000000000000A1000A /* reel.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = reel.js; path = ../public/reel.js; sourceTree = "<group>"; };
+		000000000000000000A1000C /* Fitmingo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Fitmingo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000A1000D /* FitmingoWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = FitmingoWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000B20000 /* library.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = library.js; path = ../public/library.js; sourceTree = "<group>"; };
+		000000000000000000B20002 /* exercises.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = exercises.js; path = ../public/exercises.js; sourceTree = "<group>"; };
+		000000000000000000C30000 /* bridge.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = bridge.js; path = ../public/bridge.js; sourceTree = "<group>"; };
+		000000000000000000C30002 /* foods.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = foods.js; path = ../public/foods.js; sourceTree = "<group>"; };
+		000000000000000000C30004 /* food.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = food.js; path = ../public/food.js; sourceTree = "<group>"; };
+		000000000000000000C30006 /* quests.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = quests.js; path = ../public/quests.js; sourceTree = "<group>"; };
+		000000000000000000C30008 /* inbox.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = inbox.js; path = ../public/inbox.js; sourceTree = "<group>"; };
+		000000000000000000C3000A /* body.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = body.json; path = ../public/body.json; sourceTree = "<group>"; };
+		000000000000000000C3000C /* body-license.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = "body-license.txt"; path = "../public/body-license.txt"; sourceTree = "<group>"; };
+		000000000000000000C3000E /* moves */ = {isa = PBXFileReference; lastKnownFileType = folder; name = moves; path = ../public/moves; sourceTree = "<group>"; };
+		000000000000000000C300D0 /* lines5.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = lines5.js; path = ../public/lines5.js; sourceTree = "<group>"; };
+		000000000000000000C300E0 /* voices.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = voices.js; path = ../public/voices.js; sourceTree = "<group>"; };
+		000000000000000000C300E2 /* coach.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = coach.js; path = ../public/coach.js; sourceTree = "<group>"; };
+		000000000000000000C300E4 /* tunes.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = tunes.js; path = ../public/tunes.js; sourceTree = "<group>"; };
+		000000000000000000C300E6 /* medals.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = medals.js; path = ../public/medals.js; sourceTree = "<group>"; };
+		000000000000000000C300E8 /* lines1.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = lines1.js; path = ../public/lines1.js; sourceTree = "<group>"; };
+		000000000000000000C300EA /* lines2.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = lines2.js; path = ../public/lines2.js; sourceTree = "<group>"; };
+		000000000000000000C300EC /* lines3.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = lines3.js; path = ../public/lines3.js; sourceTree = "<group>"; };
+		000000000000000000C300EE /* lines4.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = lines4.js; path = ../public/lines4.js; sourceTree = "<group>"; };
+		000000000000000000C300F0 /* me.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = me.js; path = ../public/me.js; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		000000000000000000A10010 /* Exceptions for "Fitmingo" folder in "Fitmingo" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 000000000000000000A1000F /* Fitmingo */;
+		};
+		000000000000000000A10013 /* Exceptions for "Widget" folder in "FitmingoWidget" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 000000000000000000A10012 /* FitmingoWidget */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		000000000000000000A10011 /* Fitmingo */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				000000000000000000A10010 /* Exceptions for "Fitmingo" folder in "Fitmingo" target */,
+			);
+			path = Fitmingo;
+			sourceTree = "<group>";
+		};
+		000000000000000000A10014 /* Widget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				000000000000000000A10013 /* Exceptions for "Widget" folder in "FitmingoWidget" target */,
+			);
+			path = Widget;
+			sourceTree = "<group>";
+		};
+		000000000000000000A10015 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		000000000000000000A1001A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000A1001D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		000000000000000000A10016 /* Shared scripts */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000A10000 /* engine.js */,
+				000000000000000000C300E6 /* medals.js */,
+				000000000000000000C300E4 /* tunes.js */,
+				000000000000000000C300E2 /* coach.js */,
+				000000000000000000C300E8 /* lines1.js */,
+				000000000000000000C300EA /* lines2.js */,
+				000000000000000000C300EC /* lines3.js */,
+				000000000000000000C300EE /* lines4.js */,
+				000000000000000000C300D0 /* lines5.js */,
+				000000000000000000C300E0 /* voices.js */,
+				000000000000000000C30000 /* bridge.js */,
+				000000000000000000C30002 /* foods.js */,
+				000000000000000000C30004 /* food.js */,
+				000000000000000000C30006 /* quests.js */,
+				000000000000000000C30008 /* inbox.js */,
+				000000000000000000C300F0 /* me.js */,
+				000000000000000000C3000A /* body.json */,
+				000000000000000000C3000C /* body-license.txt */,
+				000000000000000000C3000E /* moves */,
+				000000000000000000A10002 /* demo.js */,
+				000000000000000000A10004 /* text.js */,
+				000000000000000000A10006 /* art.js */,
+				000000000000000000A10008 /* face.js */,
+				000000000000000000A1000A /* reel.js */,
+				000000000000000000B20000 /* library.js */,
+				000000000000000000B20002 /* exercises.js */,
+			);
+			name = "Shared scripts";
+			sourceTree = "<group>";
+		};
+		000000000000000000A10017 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000A1000C /* Fitmingo.app */,
+				000000000000000000A1000D /* FitmingoWidget.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		000000000000000000A10018 = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000A10011 /* Fitmingo */,
+				000000000000000000A10015 /* Shared */,
+				000000000000000000A10014 /* Widget */,
+				000000000000000000A10016 /* Shared scripts */,
+				000000000000000000A10017 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		000000000000000000A1000F /* Fitmingo */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000000000A10023 /* Build configuration list for PBXNativeTarget "Fitmingo" */;
+			buildPhases = (
+				000000000000000000A10019 /* Sources */,
+				000000000000000000A1001A /* Frameworks */,
+				000000000000000000A1001B /* Resources */,
+				000000000000000000A1001F /* Embed widget */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				000000000000000000A10022 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				000000000000000000A10011 /* Fitmingo */,
+				000000000000000000A10015 /* Shared */,
+			);
+			name = Fitmingo;
+			productName = Fitmingo;
+			productReference = 000000000000000000A1000C /* Fitmingo.app */;
+			productType = "com.apple.product-type.application";
+		};
+		000000000000000000A10012 /* FitmingoWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000000000A10024 /* Build configuration list for PBXNativeTarget "FitmingoWidget" */;
+			buildPhases = (
+				000000000000000000A1001C /* Sources */,
+				000000000000000000A1001D /* Frameworks */,
+				000000000000000000A1001E /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				000000000000000000A10014 /* Widget */,
+				000000000000000000A10015 /* Shared */,
+			);
+			name = FitmingoWidget;
+			productName = FitmingoWidget;
+			productReference = 000000000000000000A1000D /* FitmingoWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		000000000000000000A10020 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2700;
+			};
+			buildConfigurationList = 000000000000000000A10025 /* Build configuration list for PBXProject "Fitmingo" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				es,
+				Base,
+			);
+			mainGroup = 000000000000000000A10018;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 000000000000000000A10017 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				000000000000000000A1000F /* Fitmingo */,
+				000000000000000000A10012 /* FitmingoWidget */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		000000000000000000A1001B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000C30001 /* bridge.js in Resources */,
+				000000000000000000C300E7 /* medals.js in Resources */,
+				000000000000000000C300E5 /* tunes.js in Resources */,
+				000000000000000000C300E3 /* coach.js in Resources */,
+				000000000000000000C300E9 /* lines1.js in Resources */,
+				000000000000000000C300EB /* lines2.js in Resources */,
+				000000000000000000C300ED /* lines3.js in Resources */,
+				000000000000000000C300EF /* lines4.js in Resources */,
+				000000000000000000C300D1 /* lines5.js in Resources */,
+				000000000000000000C300E1 /* voices.js in Resources */,
+				000000000000000000C30003 /* foods.js in Resources */,
+				000000000000000000C30005 /* food.js in Resources */,
+				000000000000000000C30007 /* quests.js in Resources */,
+				000000000000000000C30009 /* inbox.js in Resources */,
+				000000000000000000C300F1 /* me.js in Resources */,
+				000000000000000000C3000B /* body.json in Resources */,
+				000000000000000000C3000D /* body-license.txt in Resources */,
+				000000000000000000C3000F /* moves in Resources */,
+				000000000000000000A10001 /* engine.js in Resources */,
+				000000000000000000A10003 /* demo.js in Resources */,
+				000000000000000000A10005 /* text.js in Resources */,
+				000000000000000000A10007 /* art.js in Resources */,
+				000000000000000000A10009 /* face.js in Resources */,
+				000000000000000000A1000B /* reel.js in Resources */,
+				000000000000000000B20003 /* exercises.js in Resources */,
+				000000000000000000B20001 /* library.js in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000A1001E /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		000000000000000000A10019 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000A1001C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		000000000000000000A10022 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 000000000000000000A10012 /* FitmingoWidget */;
+			targetProxy = 000000000000000000A10021 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		000000000000000000A10026 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		000000000000000000A10027 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		000000000000000000A10028 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Fitmingo.entitlements;
+				INFOPLIST_FILE = Fitmingo/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Fitmingo;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Saves the video you made to your photos.";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.giralabs.fitmingo;
+				SERVER_URL = "http://localhost:8765";
+			};
+			name = Debug;
+		};
+		000000000000000000A10029 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Fitmingo.entitlements;
+				INFOPLIST_FILE = Fitmingo/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Fitmingo;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Saves the video you made to your photos.";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.giralabs.fitmingo;
+				SERVER_URL = "";
+			};
+			name = Release;
+		};
+		000000000000000000A1002A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Widget.entitlements;
+				INFOPLIST_FILE = Widget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Fitmingo;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.giralabs.fitmingo.widget;
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		000000000000000000A1002B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Widget.entitlements;
+				INFOPLIST_FILE = Widget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Fitmingo;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.giralabs.fitmingo.widget;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		000000000000000000A10023 /* Build configuration list for PBXNativeTarget "Fitmingo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000000A10028 /* Debug */,
+				000000000000000000A10029 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		000000000000000000A10024 /* Build configuration list for PBXNativeTarget "FitmingoWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000000A1002A /* Debug */,
+				000000000000000000A1002B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		000000000000000000A10025 /* Build configuration list for PBXProject "Fitmingo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000000A10026 /* Debug */,
+				000000000000000000A10027 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 000000000000000000A10020 /* Project object */;
+}

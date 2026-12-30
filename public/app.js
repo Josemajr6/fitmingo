@@ -1,0 +1,59 @@
+/* Start, sign-in, demo, leaving, and the alerts shown while the page is open. */
+(function () {
+  'use strict';
+  const { S, $, esc, bust, load, store, keep, acts, show, render, note, call, sync, compute } = App;
+  const CROWD = [[{ skin: 3, hair: 5, hc: 0, top: 4, tc: 3, mood: 1, build: 2 }, 'strength'], [{ skin: 1, hair: 9, hc: 4, hat: 5, bg: 1, mood: 3, top: 1, tc: 5 }, 'cardio'], [{ skin: 5, hair: 1, beard: 4, glasses: 1, top: 3, tc: 4, build: 2 }, 'sun'], [{ skin: 0, hair: 12, hc: 7, glasses: 4, top: 2, tc: 2 }, 'discipline']];
+  let message = '', screen = null;
+  const alone = html => { S.o = null; App.closeAll(); App.nav(); $('#bar').innerHTML = ''; show(html, 'out'); };
+
+  function landing(text) {
+    screen = landing; message = text == null ? message : text; const can = S.session && S.session.configured;
+    alone(`<div class="land"><div class="crowd" aria-hidden="true">${CROWD.map(([f, c]) => `<span style="background:var(--${c})">${bust(Face.fix(f))}</span>`).join('')}</div><div class="pitch"><h1 class="loud">Fitmingo</h1><p class="lead">${T('tagline')}</p>${note(message)}${can ? `<a class="btn" href="/api/login">${T('connect')}</a><button class="btn alt" data-act="demo">${T('tryDemo')}</button>` : `<button class="btn" data-act="demo">${T('tryDemo')}</button><p class="dim">${T('notConfigured')}</p>`}<p class="dim">${T('perms')}</p><div class="line small"><span class="dim">${T('indie')}</span><span class="links"><button data-act="lang" lang="${Lang.cur ? 'es' : 'en'}">${Lang.cur ? 'Español' : 'English'}</button><button data-act="credits">${T('credits')}</button><a href="/privacy.html">${T('privacy')}</a></span></div></div></div>`);
+  }
+  function waiting() { screen = waiting; const tips = T('tips').split('|'); alone(`<div class="wait"><div>${bust(null)}</div><p class="loud" role="status">${T('loading')}</p><p>${esc(tips[Math.floor(Math.random() * tips.length)])}</p></div>`); }
+  function failed(e) { screen = () => failed(e); alone(`<div class="wait"><div>${bust(null)}</div><p role="alert">${T(e.status === 429 ? 'rate' : 'loadFail')}</p><button class="btn" data-act="reload">${T('retry')}</button><button class="btn ghost" data-act="logout">${T('logout')}</button></div>`); }
+
+  App.arrive = () => { screen = null; App.closeAll(); App.diary.open(); App.phone.open(); App.quests.open(); compute(); render(true); };
+  function demo() {
+    const d = JSON.parse(Bridge.demo()); S.demo = true; S.notice = ''; S.workouts = d.workouts; S.routines = d.routines; S.draft = null; S.told = null; S.reel = { kind: 'char' };
+    S.profile = { ...d.profile, sex: 'm', face: Face.fix({ build: 2, skin: 2, mood: 1, hair: 1, hc: 0, beard: 2, top: 4, tc: 3, bg: 0 }) }; history.replaceState(null, '', '#/fit'); App.arrive();
+  }
+  /* The session ended. The diary, missions and character stay for the next sign-in. */
+  const expired = () => { ['sc_data', 'sc_refreshed'].forEach(k => store(k, null)); S.workouts = []; S.routines = []; S.session.connected = false; landing(T('signedOut')); };
+  async function boot(force) {
+    const kept = load('sc_data'); S.demo = false; S.notice = ''; if (!kept) waiting();
+    try { await sync(force); } catch (e) { if (e.status === 401) return expired(); if (!kept) return failed(e); S.workouts = kept.workouts; S.routines = kept.routines; S.notice = T(e.status ? 'stale' : 'offline'); }
+    const d = load('sc_draft'), p = S.profile; S.draft = d && d.ex && d.ex.every(x => 'only' in x) ? d : null; if (!(p && p.bw && p.sex)) { landing(''); return App.settings(true); } App.arrive();
+  }
+  /* Everything kept in this browser about the account. Language and alert choices stay. */
+  function wipe() { ['sc_data', 'sc_draft', 'sc_refreshed', 'sc_food', 'sc_quests', 'sc_under', 'sc_phone', 'sc_told', 'sc_profile'].forEach(k => store(k, null)); S.workouts = []; S.routines = []; S.profile = null; }
+  async function logout() {
+    if (!S.demo) { if (await App.choose(T('logout'), [{ text: T('logout'), bad: true }], T('logoutWhy')) !== 0) return; try { await call('logout', {}); } catch (e) { /* cookies expire on their own */ } wipe(); S.session.connected = S.session.personalKey; }
+    App.leaveTraining(); const was = S.demo; S.demo = false; S.profile = load('sc_profile'); S.workouts = []; S.routines = []; S.o = null; history.replaceState(null, '', '/'); if (was && S.session.connected) return boot(); landing('');
+  }
+  async function refresh(b) { b.classList.add('spin'); try { await sync(true); S.notice = ''; } catch (e) { if (e.status === 401) return expired(); S.notice = T(e.status === 429 ? 'rate' : e.status ? 'stale' : 'offline'); } if (S.o) { compute(); render(); } }
+  Object.assign(acts, { demo, logout, refresh, reload: () => boot(true), lang: () => { App.setLanguage(1 - Lang.cur); landing(); }, credits: () => App.sheet(App.heading(T('credits')) + App.credits()) });
+
+  /* The device changed language while the page was open. */
+  addEventListener('languagechange', () => { if (load('sc_lang') != null) return; App.setLanguage(); if (S.o) { compute(); render(); } else if (screen) screen(); });
+
+  /* ---------- short alerts, the way a game says them. Each one once. ---------- */
+  function alerts() {
+    if (!S.o || !App.canPush()) return; const now = Date.now(), told = S.demo ? (S.told = S.told || {}) : load('sc_told') || {}, h = new Date(now).getHours(), meal = App.diary.last(), d = S.draft, card = App.quests.board().card, awake = h >= 9 && h < 22, idle = d ? d.touched || d.start : 0;
+    const say = (key, from, title, text, to) => { if (told[key]) return false; told[key] = now; for (const k in told) if (now - told[k] > 30 * 864e5) delete told[k]; keep('sc_told', told); App.sound('message'); App.push(from, title, text, to); return true; };
+    if (S.prefs.training && d && now - idle > 36e5 && say('live' + idle, 'desk', d.title, T('p_live', { h: App.hour(d.start) }), 'train')) return;
+    if (App.diary.hunger() && now >= Bridge.remindAt(meal) && say('hungry' + meal, 'gran', '', T('p_hungry' + (S.profile.sex === 'f' ? 'f' : '')), 'food')) return;
+    if (S.prefs.training) { const w = JSON.parse(Bridge.windowAt('discipline', now)), d8 = new Date(now).toDateString(); if (w.state === 'open' && Bridge.calls(now) && !d && say('open' + d8, 'tito', '', T('w_open'), 'fit')) return; if (!h && !d && Bridge.missed(now) && say('gone' + d8, 'tito', '', T('w_gone'), 'fit')) return; }
+    if (S.prefs.missions && awake && card && card.phase === 'on' && card.until - now < 864e5) say('quest' + card.coach + card.title + card.until, card.coach, card.title, card.nudge, 'quest');
+  }
+  setInterval(alerts, 45000);
+  /* A new day, or coming back after a while: levels and messages move on. */
+  let day = new Date().toDateString();
+  document.addEventListener('visibilitychange', () => { if (document.hidden || !S.o) return; const t = new Date().toDateString(); if (t !== day) { day = t; compute(); if (!App.over.querySelector('dialog') && !(S.draft && !S.folded) && !S.editing) render(); } alerts(); });
+
+  (async () => {
+    const q = new URLSearchParams(location.search), err = q.get('error'); if (location.search) history.replaceState(null, '', '/' + location.hash);
+    try { S.session = await (await call('session')).json(); } catch (e) { S.session = { connected: false, configured: false }; }
+    if (S.session.connected && !err) boot(q.has('connected')); else landing(err ? T(err === 'denied' ? 'errDenied' : err === 'not_configured' ? 'notConfigured' : 'errToken') : '');
+  })();
+})();

@@ -1,0 +1,436 @@
+21s Bicep Curl|~barbell-curl|Curl de bíceps 21s
+Ab Scissors|scissor-kick|Tijeras abdominales
+Ab Wheel|ab-wheel-rollout|Rueda abdominal
+Aerobics|-|Aeróbic
+Air Bike|stationary-bike|Bicicleta de aire
+Arnold Press (Dumbbell)|dumbbell-arnold-press|Press Arnold (Mancuernas)
+Around The World|dumbbell-around-the-world|Vuelta al mundo
+Assisted Pistol Squats|suspension-pistol-squat|Sentadilla a una pierna asistida
+Back Extension (Hyperextension)|back-extension|Extensión de espalda (Hiperextensión)
+Back Extension (Machine)|machine-back-extension|Extensión de espalda (Máquina)
+Back Extension (Weighted Hyperextension)|weighted-back-extension|Extensión de espalda (Con lastre)
+Ball Slams|medicine-ball-slam|Lanzamiento de balón al suelo
+Band Pullaparts|band-pull-apart|Separación de banda
+Battle Ropes|battle-rope-double-wave|Cuerdas de batalla
+Behind the Back Bicep Wrist Curl (Barbell)|barbell-behind-the-back-wrist-curl|Curl de muñeca tras la espalda (Barra)
+Behind the Back Curl (Cable)|cable-bayesian-curl|Curl tras la espalda (Polea)
+Belt Squat (Machine)|belt-squat|Sentadilla con cinturón (Máquina)
+Bench Dip|bench-dip|Fondos en banco
+Bench Press (Barbell)|barbell-bench-press|Press de banca (Barra)
+Bench Press (Cable)|cable-bench-press|Press de banca (Polea)
+Bench Press (Dumbbell)|dumbbell-bench-press|Press de banca (Mancuernas)
+Bench Press (Smith Machine)|smith-machine-bench-press|Press de banca (Multipower)
+Bench Press - Close Grip (Barbell)|barbell-close-grip-bench-press|Press de banca, agarre cerrado (Barra)
+Bench Press - Wide Grip (Barbell)|barbell-wide-grip-bench-press|Press de banca, agarre ancho (Barra)
+Bent Over Row (Band)|band-row|Remo inclinado (Banda)
+Bent Over Row (Barbell)|barbell-bent-over-row|Remo inclinado (Barra)
+Bent Over Row (Dumbbell)|dumbbell-bent-over-row|Remo inclinado (Mancuernas)
+Bicep Curl (Barbell)|barbell-curl|Curl de bíceps (Barra)
+Bicep Curl (Cable)|cable-curl|Curl de bíceps (Polea)
+Bicep Curl (Dumbbell)|dumbbell-curl|Curl de bíceps (Mancuernas)
+Bicep Curl (Machine)|machine-biceps-curl|Curl de bíceps (Máquina)
+Bicep Curl (Suspension)|suspension-biceps-curl|Curl de bíceps (TRX)
+Bicycle Crunch|bicycle-crunch|Crunch bicicleta
+Bicycle Crunch Raised Legs|bicycle-crunch|Crunch bicicleta con piernas elevadas
+Bird Dog|bird-dog|Perro de caza
+Box Jump|box-jump|Salto al cajón
+Box Squat (Barbell)|barbell-box-squat|Sentadilla al cajón (Barra)
+Boxing|shadowboxing|Boxeo
+Bulgarian Split Squat|bulgarian-split-squat|Sentadilla búlgara
+Burpee|burpee|Burpee
+Burpee Over the Bar|~burpee|Burpee sobre la barra
+Butterfly (Pec Deck)|pec-deck-fly|Mariposa (Pec Deck)
+Cable Crunch|cable-kneeling-crunch|Crunch en polea
+Cable Fly Crossovers|cable-standing-chest-fly|Cruce de poleas
+Cable Pull Through|cable-pull-through|Tirón de cadera en polea
+Cable Twist (Down to up)|cable-low-to-high-woodchop|Leñador en polea (de abajo arriba)
+Cable Twist (Up to down)|cable-high-to-low-woodchop|Leñador en polea (de arriba abajo)
+Calf Extension (Machine)|leg-press-calf-raise|Extensión de gemelos (Máquina)
+Calf Press (Machine)|machine-calf-press|Prensa de gemelos (Máquina)
+Chest Dip|chest-dip|Fondos
+Chest Dip (Assisted)|assisted-chest-dip|Fondos asistidos
+Chest Dip (Weighted)|weighted-chest-dip|Fondos con lastre
+Chest Fly (Band)|-|Aperturas de pecho (Banda)
+Chest Fly (Dumbbell)|dumbbell-fly|Aperturas de pecho (Mancuernas)
+Chest Fly (Machine)|pec-deck-fly|Aperturas de pecho (Máquina)
+Chest Fly (Suspension)|suspension-chest-fly|Aperturas de pecho (TRX)
+Chest Press (Band)|band-seated-chest-press|Press de pecho (Banda)
+Chest Press (Machine)|machine-chest-press|Press de pecho (Máquina)
+Chest Supported Incline Row (Dumbbell)|dumbbell-incline-row|Remo inclinado con apoyo (Mancuernas)
+Chest Supported Reverse Fly (Dumbbell)|dumbbell-incline-reverse-fly|Aperturas inversas con apoyo (Mancuernas)
+Chest Supported Y Raise (Dumbbell)|dumbbell-incline-y-raise|Elevaciones en Y con apoyo (Mancuernas)
+Chin Up|chin-up|Dominadas supinas
+Chin Up (Assisted)|assisted-chin-up|Dominadas supinas asistidas
+Chin Up (Weighted)|weighted-chin-up|Dominadas supinas con lastre
+Clamshell|clamshell|Almeja
+Clap Push Ups|clap-push-up|Flexiones con palmada
+Clean|barbell-clean|Cargada
+Clean and Jerk|barbell-clean-and-jerk|Dos tiempos
+Clean and Press|barbell-clean-and-press|Cargada y press
+Clean Pull|barbell-clean-pull|Tirón de cargada
+Climbing|-|Escalada
+Concentration Curl|dumbbell-concentration-curl|Curl concentrado
+Cross Body Hammer Curl|dumbbell-cross-body-hammer-curl|Curl martillo cruzado
+Crunch|crunch|Crunch abdominal
+Crunch (Machine)|machine-crunch|Crunch abdominal (Máquina)
+Crunch (Weighted)|weighted-crunch|Crunch abdominal (Con lastre)
+Curtsy Lunge (Dumbbell)|dumbbell-curtsy-lunge|Zancada cruzada (Mancuernas)
+Cycling|stationary-bike|Bicicleta
+Dead Bug|dead-bug|Bicho muerto
+Dead Hang|dead-hang|Colgarse de la barra
+Deadlift (Band)|band-stiff-leg-deadlift|Peso muerto (Banda)
+Deadlift (Barbell)|barbell-deadlift|Peso muerto (Barra)
+Deadlift (Dumbbell)|dumbbell-deadlift|Peso muerto (Mancuernas)
+Deadlift (Smith Machine)|smith-machine-deadlift|Peso muerto (Multipower)
+Deadlift (Trap bar)|trap-bar-deadlift|Peso muerto (Barra hexagonal)
+Deadlift High Pull|~barbell-hang-high-pull|Peso muerto con tirón alto
+Decline Bench Press (Barbell)|barbell-decline-bench-press|Press de banca declinado (Barra)
+Decline Bench Press (Dumbbell)|dumbbell-decline-bench-press|Press de banca declinado (Mancuernas)
+Decline Bench Press (Machine)|machine-decline-chest-press|Press de banca declinado (Máquina)
+Decline Bench Press (Smith Machine)|smith-machine-decline-bench-press|Press de banca declinado (Multipower)
+Decline Chest Fly (Dumbbell)|dumbbell-decline-fly|Aperturas declinadas (Mancuernas)
+Decline Crunch|decline-crunch|Crunch declinado
+Decline Crunch (Weighted)|weighted-decline-sit-up|Crunch declinado (Con lastre)
+Decline Push Up|decline-push-up|Flexiones declinadas
+Diamond Push Up|diamond-push-up|Flexiones diamante
+Downward Dog|downward-facing-dog|Perro boca abajo
+Drag Curl|barbell-drag-curl|Curl de arrastre
+Dragon Flag|dragon-flag|Bandera del dragón
+Dragonfly|~dragon-flag|Dragonfly
+Dumbbell Row|dumbbell-single-arm-row|Remo con mancuerna
+Dumbbell Snatch|dumbbell-single-arm-snatch|Arrancada con mancuerna
+Dumbbell Squeeze Press|dumbbell-close-grip-bench-press|Press apretado con mancuernas
+Dumbbell Step Up|dumbbell-step-up|Subida al cajón con mancuernas
+Elbow to Knee|~bicycle-crunch|Codo a rodilla
+Elliptical Trainer|elliptical|Elíptica
+EZ Bar Biceps Curl|ez-bar-curl|Curl con barra Z
+Face Pull|cable-face-pull|Tirón a la cara
+Farmers Walk|dumbbell-farmers-walk|Paseo del granjero
+Feet Up Bench Press (Barbell)|~barbell-bench-press|Press de banca con pies elevados (Barra)
+Fire Hydrants|fire-hydrant|Patada lateral a cuatro patas
+Floor Press (Barbell)|barbell-floor-press|Press en el suelo (Barra)
+Floor Press (Dumbbell)|dumbbell-floor-press|Press en el suelo (Mancuernas)
+Floor Triceps Dip|floor-triceps-dip|Fondos de tríceps en el suelo
+Flutter Kicks|flutter-kick|Patadas de aleteo
+Frog Jumps|-|Saltos de rana
+Frog Pumps (Dumbbell)|~frog-pump|Puente de rana (Mancuernas)
+Front Lever Hold|front-lever|Front lever mantenido
+Front Lever Raise|front-lever-raise|Elevación a front lever
+Front Raise (Band)|band-front-raise|Elevaciones frontales (Banda)
+Front Raise (Barbell)|barbell-front-raise|Elevaciones frontales (Barra)
+Front Raise (Cable)|cable-front-raise|Elevaciones frontales (Polea)
+Front Raise (Dumbbell)|dumbbell-front-raise|Elevaciones frontales (Mancuernas)
+Front Raise (Suspension)|-|Elevaciones frontales (TRX)
+Front Squat|barbell-front-squat|Sentadilla frontal
+Full Squat|barbell-back-squat|Sentadilla completa
+Glute Bridge|glute-bridge|Puente de glúteo
+Glute Ham Raise|glute-ham-raise|Elevación de glúteo y femoral
+Glute Kickback (Machine)|machine-glute-kickback|Patada de glúteo (Máquina)
+Glute Kickback on Floor|donkey-kick|Patada de glúteo en el suelo
+Goblet Squat|dumbbell-goblet-squat|Sentadilla goblet
+Good Morning (Barbell)|barbell-good-morning|Buenos días (Barra)
+Gorilla Row (Kettlebell)|kettlebell-gorilla-row|Remo gorila (Kettlebell)
+Hack Squat|hack-squat|Sentadilla hack
+Hack Squat (Machine)|hack-squat|Sentadilla hack (Máquina)
+Hammer Curl (Band)|-|Curl martillo (Banda)
+Hammer Curl (Cable)|cable-hammer-curl|Curl martillo (Polea)
+Hammer Curl (Dumbbell)|dumbbell-hammer-curl|Curl martillo (Mancuernas)
+Handstand Hold|handstand|Pino mantenido
+Handstand Push Up|handstand-push-up|Flexiones en pino
+Hang Clean|barbell-hang-clean|Cargada colgante
+Hang Snatch|barbell-hang-snatch|Arrancada colgante
+Hanging Knee Raise|hanging-knee-raise|Elevación de rodillas colgado
+Hanging Leg Raise|hanging-leg-raise|Elevación de piernas colgado
+Heel Taps|alternating-heel-touch|Toques de talón
+Hex Press (Dumbbell)|dumbbell-close-grip-bench-press|Press hexagonal (Mancuernas)
+High Knee Skips|power-skip|Saltos con rodillas altas
+High Knees|high-knee|Rodillas altas
+HIIT|-|HIIT
+Hiking|~treadmill-incline-walk|Senderismo
+Hip Abduction (Machine)|machine-hip-abduction|Abducción de cadera (Máquina)
+Hip Adduction (Machine)|machine-hip-adduction|Aducción de cadera (Máquina)
+Hip Thrust|bodyweight-hip-thrust|Empuje de cadera
+Hip Thrust (Barbell)|barbell-hip-thrust|Empuje de cadera (Barra)
+Hip Thrust (Machine)|machine-hip-thrust|Empuje de cadera (Máquina)
+Hip Thrust (Smith Machine)|smith-machine-hip-thrust|Empuje de cadera (Multipower)
+Hollow Rock|hollow-body-rock|Balanceo hueco
+Incline Bench Press (Barbell)|barbell-incline-bench-press|Press de banca inclinado (Barra)
+Incline Bench Press (Dumbbell)|dumbbell-incline-bench-press|Press de banca inclinado (Mancuernas)
+Incline Bench Press (Smith Machine)|smith-machine-incline-bench-press|Press de banca inclinado (Multipower)
+Incline Chest Fly (Dumbbell)|dumbbell-incline-fly|Aperturas inclinadas (Mancuernas)
+Incline Chest Press (Machine)|machine-incline-chest-press|Press de pecho inclinado (Máquina)
+Incline Push Ups|incline-push-up|Flexiones inclinadas
+Inverted Row|inverted-row|Remo invertido
+Iso-Lateral Chest Press (Machine)|~machine-chest-press|Press de pecho isolateral (Máquina)
+Iso-Lateral High Row (Machine)|~machine-high-row|Remo alto isolateral (Máquina)
+Iso-Lateral Low Row|~machine-seated-row|Remo bajo isolateral
+Iso-Lateral Row (Machine)|~machine-seated-row|Remo isolateral (Máquina)
+Jack Knife (Suspension)|suspension-knee-tuck|Navaja (TRX)
+Jackknife Sit Up|~v-up|Abdominales navaja
+JM Press (Barbell)|barbell-jm-press|Press JM (Barra)
+Jump Rope|jump-rope|Comba
+Jump Shrug|-|Encogimiento con salto
+Jump Squat|jump-squat|Sentadilla con salto
+Jumping Jack|jumping-jack|Jumping jacks
+Jumping Lunge|jumping-lunge|Zancadas con salto
+Kettlebell Around the World|-|Vuelta al mundo con kettlebell
+Kettlebell Clean|kettlebell-hang-clean|Cargada con kettlebell
+Kettlebell Curl|-|Curl con kettlebell
+Kettlebell Goblet Squat|kettlebell-goblet-squat|Sentadilla goblet con kettlebell
+Kettlebell Halo|kettlebell-halo|Halo con kettlebell
+Kettlebell High Pull|~kettlebell-sumo-high-pull|Tirón alto con kettlebell
+Kettlebell Shoulder Press|kettlebell-single-arm-overhead-press|Press de hombros con kettlebell
+Kettlebell Snatch|kettlebell-single-arm-snatch|Arrancada con kettlebell
+Kettlebell Swing|kettlebell-swing|Swing con kettlebell
+Kettlebell Turkish Get Up|kettlebell-turkish-get-up|Levantamiento turco con kettlebell
+Kipping Pull Up|kipping-pull-up|Dominadas con kipping
+Knee Raise Parallel Bars|captains-chair-knee-raise|Elevación de rodillas en paralelas
+Kneeling Pulldown (band)|~band-kneeling-single-arm-pulldown|Jalón de rodillas (Banda)
+Kneeling Push Up|kneeling-push-up|Flexiones de rodillas
+L-Sit Hold|l-sit|L-sit mantenido
+Landmine 180|~barbell-landmine-rotation|Landmine 180
+Landmine Row|barbell-single-arm-landmine-row|Remo landmine
+Landmine Squat and Press|~barbell-landmine-squat|Sentadilla y press landmine
+Lat Pulldown (Band)|band-close-grip-pulldown|Jalón al pecho (Banda)
+Lat Pulldown (Cable)|lat-pulldown|Jalón al pecho (Polea)
+Lat Pulldown (Machine)|machine-lat-pulldown|Jalón al pecho (Máquina)
+Lat Pulldown - Close Grip (Cable)|neutral-grip-lat-pulldown|Jalón al pecho, agarre cerrado (Polea)
+Lateral Band Walks|band-lateral-walk|Pasos laterales con banda
+Lateral Box Jump|lateral-box-jump|Salto lateral al cajón
+Lateral Leg Raises|side-lying-hip-abduction|Elevaciones laterales de pierna
+Lateral Lunge|lateral-lunge|Zancada lateral
+Lateral Raise (Band)|band-lateral-raise|Elevaciones laterales (Banda)
+Lateral Raise (Cable)|cable-lateral-raise|Elevaciones laterales (Polea)
+Lateral Raise (Dumbbell)|dumbbell-lateral-raise|Elevaciones laterales (Mancuernas)
+Lateral Raise (Machine)|machine-lateral-raise|Elevaciones laterales (Máquina)
+Lateral Squat|cossack-squat|Sentadilla lateral
+Leg Extension (Machine)|leg-extension|Extensión de pierna (Máquina)
+Leg Press (Machine)|leg-press|Prensa de piernas (Máquina)
+Leg Press Horizontal (Machine)|-|Prensa de piernas horizontal (Máquina)
+Leg Raise Parallel Bars|captains-chair-leg-raise|Elevación de piernas en paralelas
+Low Cable Fly Crossovers|cable-low-to-high-fly|Cruce de poleas bajas
+Low Row (Suspension)|suspension-row|Remo bajo (TRX)
+Lunge|forward-lunge|Zancadas
+Lunge (Barbell)|barbell-forward-lunge|Zancadas (Barra)
+Lunge (Dumbbell)|dumbbell-forward-lunge|Zancadas (Mancuernas)
+Lying Knee Raise|bench-knee-tuck|Elevación de rodillas tumbado
+Lying Leg Curl (Machine)|lying-leg-curl|Curl femoral tumbado (Máquina)
+Lying Leg Raise|lying-leg-raise|Elevación de piernas tumbado
+Lying Neck Curls|lying-neck-curl|Flexión de cuello tumbado
+Lying Neck Curls (Weighted)|plate-neck-curl|Flexión de cuello tumbado (Con lastre)
+Lying Neck Extension|prone-neck-extension|Extensión de cuello tumbado
+Lying Neck Extension (Weighted)|plate-neck-extension|Extensión de cuello tumbado (Con lastre)
+Meadows Rows (Barbell)|~barbell-single-arm-landmine-row|Remo Meadows (Barra)
+Mountain Climber|mountain-climber|Escaladores
+Muscle Up|muscle-up|Muscle-up
+Negative Pull Up|negative-pull-up|Dominadas negativas
+Nordic Hamstrings Curls|nordic-hamstring-curl|Curl nórdico
+Oblique Crunch|oblique-crunch|Crunch oblicuo
+One Arm Push Up|single-arm-push-up|Flexiones a una mano
+Overhead Curl (Cable)|cable-overhead-curl|Curl alto (Polea)
+Overhead Dumbbell Lunge|-|Zancada con mancuernas sobre la cabeza
+Overhead Plate Raise|-|Elevación de disco sobre la cabeza
+Overhead Press (Barbell)|barbell-overhead-press|Press militar (Barra)
+Overhead Press (Dumbbell)|dumbbell-shoulder-press|Press militar (Mancuernas)
+Overhead Press (Smith Machine)|smith-machine-standing-shoulder-press|Press militar (Multipower)
+Overhead Squat|barbell-overhead-squat|Sentadilla sobre la cabeza
+Overhead Triceps Extension (Cable)|cable-overhead-triceps-extension|Extensión de tríceps sobre la cabeza (Polea)
+Partial Glute Bridge (Barbell)|barbell-glute-bridge|Puente de glúteo parcial (Barra)
+Pause Squat (Barbell)|barbell-pause-squat|Sentadilla con pausa (Barra)
+Pendlay Row (Barbell)|barbell-pendlay-row|Remo Pendlay (Barra)
+Pendulum Squat (Machine)|pendulum-squat|Sentadilla péndulo (Máquina)
+Pike Pushup|pike-push-up|Flexiones en pica
+Pilates|-|Pilates
+Pinwheel Curl (Dumbbell)|dumbbell-cross-body-hammer-curl|Curl cruzado (Mancuernas)
+Pistol Squat|pistol-squat|Sentadilla a una pierna
+Plank|plank|Plancha
+Plank Pushup|plank-up-down|Plancha con flexión
+Plate Curl|-|Curl con disco
+Plate Front Raise|plate-front-raise|Elevación frontal con disco
+Plate Press|-|Press con disco
+Plate Squeeze (Svend Press)|plate-svend-press|Press Svend con disco
+Power Clean|~barbell-power-clean|Cargada de potencia
+Power Snatch|~barbell-power-snatch|Arrancada de potencia
+Preacher Curl (Barbell)|barbell-preacher-curl|Curl predicador (Barra)
+Preacher Curl (Dumbbell)|dumbbell-preacher-curl|Curl predicador (Mancuernas)
+Preacher Curl (Machine)|machine-preacher-curl|Curl predicador (Máquina)
+Press Under|-|Press bajo la barra
+Pull Up|pull-up|Dominadas
+Pull Up (Assisted)|assisted-pull-up|Dominadas asistidas
+Pull Up (Band)|band-assisted-pull-up|Dominadas (Banda)
+Pull Up (Weighted)|weighted-pull-up|Dominadas con lastre
+Pullover (Dumbbell)|dumbbell-pullover|Pullover (Mancuernas)
+Pullover (Machine)|machine-pullover|Pullover (Máquina)
+Push Press|barbell-push-press|Press con impulso
+Push Up|push-up|Flexiones
+Push Up (Weighted)|weighted-push-up|Flexiones con lastre
+Push Up - Close Grip|close-grip-push-up|Flexiones, agarre cerrado
+Rack Pull|barbell-rack-pull|Peso muerto desde soportes
+Rear Delt Reverse Fly (Cable)|cable-high-reverse-fly|Aperturas inversas (Polea)
+Rear Delt Reverse Fly (Dumbbell)|dumbbell-reverse-fly|Aperturas inversas (Mancuernas)
+Rear Delt Reverse Fly (Machine)|reverse-pec-deck-fly|Aperturas inversas (Máquina)
+Rear Kick (Machine)|machine-glute-kickback|Patada trasera (Máquina)
+Renegade Row (Dumbbell)|dumbbell-renegade-row|Remo renegado (Mancuernas)
+Reverse Crunch|reverse-crunch|Crunch inverso
+Reverse Curl (Barbell)|barbell-reverse-curl|Curl inverso (Barra)
+Reverse Curl (Cable)|cable-reverse-curl|Curl inverso (Polea)
+Reverse Curl (Dumbbell)|dumbbell-reverse-curl|Curl inverso (Mancuernas)
+Reverse Fly Single Arm (Cable)|cable-single-arm-bent-over-reverse-fly|Apertura inversa a un brazo (Polea)
+Reverse Grip Concentration Curl|dumbbell-reverse-grip-concentration-curl|Curl concentrado, agarre inverso
+Reverse Grip Lat Pulldown (Cable)|reverse-grip-lat-pulldown|Jalón al pecho, agarre inverso (Polea)
+Reverse Hyperextension|reverse-hyperextension|Hiperextensión inversa
+Reverse Lunge|reverse-lunge|Zancada inversa
+Reverse Lunge (Barbell)|barbell-reverse-lunge|Zancada inversa (Barra)
+Reverse Lunge (Dumbbell)|dumbbell-reverse-lunge|Zancada inversa (Mancuernas)
+Reverse Plank|reverse-plank|Plancha inversa
+Ring Dips|ring-dip|Fondos en anillas
+Ring Pull Up|ring-pull-up|Dominadas en anillas
+Ring Push Up|ring-push-up|Flexiones en anillas
+Romanian Deadlift (Barbell)|barbell-romanian-deadlift|Peso muerto rumano (Barra)
+Romanian Deadlift (Dumbbell)|dumbbell-romanian-deadlift|Peso muerto rumano (Mancuernas)
+Rope Cable Curl|cable-hammer-curl|Curl con cuerda en polea
+Rope Straight Arm Pulldown|~cable-straight-arm-pulldown|Jalón con brazos rectos y cuerda
+Rowing Machine|rowing-machine|Máquina de remo
+Running|running|Correr
+Russian Twist (Bodyweight)|russian-twist|Giro ruso (Peso corporal)
+Russian Twist (Weighted)|weighted-russian-twist|Giro ruso (Con lastre)
+Scapular Pull Ups|scapular-pull-up|Dominadas escapulares
+Seated Cable Row - Bar Grip|cable-seated-row|Remo sentado en polea, barra
+Seated Cable Row - Bar Wide Grip|cable-seated-wide-grip-row|Remo sentado en polea, barra ancha
+Seated Cable Row - V Grip (Cable)|cable-seated-row|Remo sentado en polea, agarre en V
+Seated Calf Raise|seated-calf-raise|Elevación de gemelos sentado
+Seated Chest Flys (Cable)|-|Aperturas sentado (Polea)
+Seated Dip Machine|machine-triceps-dip|Máquina para fondos sentado
+Seated Incline Curl (Dumbbell)|dumbbell-incline-curl|Curl inclinado sentado (Mancuernas)
+Seated Lateral Raise (Dumbbell)|dumbbell-seated-lateral-raise|Elevaciones laterales sentado (Mancuernas)
+Seated Leg Curl (Machine)|seated-leg-curl|Curl femoral sentado (Máquina)
+Seated Overhead Press (Barbell)|barbell-seated-overhead-press|Press militar sentado (Barra)
+Seated Overhead Press (Dumbbell)|dumbbell-seated-shoulder-press|Press militar sentado (Mancuernas)
+Seated Palms Up Wrist Curl|dumbbell-wrist-curl|Curl de muñeca sentado, palmas arriba
+Seated Row (Machine)|machine-seated-row|Remo sentado (Máquina)
+Seated Shoulder Press (Machine)|machine-shoulder-press|Press de hombros sentado (Máquina)
+Seated Triceps Press|dumbbell-seated-overhead-triceps-extension|Press de tríceps sentado
+Seated Wrist Extension (Barbell)|~barbell-reverse-wrist-curl|Extensión de muñeca sentado (Barra)
+Shoulder Press (Dumbbell)|dumbbell-shoulder-press|Press de hombros (Mancuernas)
+Shoulder Press (Machine Plates)|machine-shoulder-press|Press de hombros (Máquina de discos)
+Shoulder Taps|plank-shoulder-tap|Toques de hombro
+Shrug (Barbell)|barbell-shrug|Encogimientos (Barra)
+Shrug (Cable)|cable-shrug|Encogimientos (Polea)
+Shrug (Dumbbell)|dumbbell-shrug|Encogimientos (Mancuernas)
+Shrug (Machine)|machine-shrug|Encogimientos (Máquina)
+Shrug (Smith Machine)|smith-machine-shrug|Encogimientos (Multipower)
+Side Bend|~45-side-bend|Flexión lateral
+Side Bend (Dumbbell)|dumbbell-side-bend|Flexión lateral (Mancuernas)
+Side Plank|side-plank|Plancha lateral
+Single Arm Cable Crossover|-|Cruce de polea a un brazo
+Single Arm Cable Row|cable-seated-single-arm-row|Remo en polea a un brazo
+Single Arm Curl (Cable)|cable-single-arm-curl|Curl a un brazo (Polea)
+Single Arm Landmine Press (Barbell)|barbell-single-arm-landmine-press|Press landmine a un brazo (Barra)
+Single Arm Lat Pulldown|cable-single-arm-lat-pulldown|Jalón al pecho a un brazo
+Single Arm Lateral Raise (Cable)|cable-single-arm-lateral-raise|Elevación lateral a un brazo (Polea)
+Single Arm Tricep Extension (Dumbbell)|dumbbell-single-arm-overhead-triceps-extension|Extensión de tríceps a un brazo (Mancuernas)
+Single Arm Triceps Pushdown (Cable)|cable-single-arm-triceps-pushdown|Extensión de tríceps a un brazo (Polea)
+Single Leg Extensions|single-leg-extension|Extensión de pierna unilateral
+Single Leg Glute Bridge|single-leg-glute-bridge|Puente de glúteo a una pierna
+Single Leg Hip Thrust|single-leg-hip-thrust|Empuje de cadera a una pierna
+Single Leg Hip Thrust (Dumbbell)|dumbbell-single-leg-hip-thrust|Empuje de cadera a una pierna (Mancuernas)
+Single Leg Press (Machine)|single-leg-press|Prensa de piernas unilateral (Máquina)
+Single Leg Romanian Deadlift (Barbell)|barbell-single-leg-deadlift|Peso muerto rumano a una pierna (Barra)
+Single Leg Romanian Deadlift (Dumbbell)|dumbbell-single-leg-deadlift|Peso muerto rumano a una pierna (Mancuernas)
+Single Leg Standing Calf Raise|single-leg-calf-raise|Elevación de gemelo a una pierna
+Single Leg Standing Calf Raise (Barbell)|-|Elevación de gemelo a una pierna (Barra)
+Single Leg Standing Calf Raise (Dumbbell)|dumbbell-single-leg-calf-raise|Elevación de gemelo a una pierna (Mancuernas)
+Single Leg Standing Calf Raise (Machine)|~smith-machine-single-leg-calf-raise|Elevación de gemelo a una pierna (Máquina)
+Sissy Squat (Weighted)|weighted-sissy-squat|Sentadilla sissy (Con lastre)
+Sit Up|sit-up|Abdominales
+Sit Up (Weighted)|weighted-sit-up|Abdominales con lastre
+Skating|-|Patinaje
+Skiing|-|Esquí
+Skullcrusher (Barbell)|barbell-lying-triceps-extension|Press francés (Barra)
+Skullcrusher (Dumbbell)|dumbbell-lying-triceps-extension|Press francés (Mancuernas)
+Sled Push|sled-push|Empuje de trineo
+Snatch|barbell-snatch|Arrancada
+Snowboarding|-|Snowboard
+Spider Curl (Barbell)|barbell-spider-curl|Curl araña (Barra)
+Spider Curl (Dumbbell)|dumbbell-spider-curl|Curl araña (Mancuernas)
+Spiderman|spiderman-push-up|Spiderman
+Spinning|stationary-bike|Spinning
+Split Jerk|barbell-split-jerk|Envión con tijera
+Split Squat (Dumbbell)|dumbbell-split-squat|Sentadilla dividida (Mancuernas)
+Sprints|sprint|Sprints
+Squat (Band)|band-squat|Sentadilla (Banda)
+Squat (Barbell)|barbell-back-squat|Sentadilla (Barra)
+Squat (Bodyweight)|bodyweight-squat|Sentadilla (Peso corporal)
+Squat (Dumbbell)|dumbbell-squat|Sentadilla (Mancuernas)
+Squat (Machine)|~smith-machine-squat|Sentadilla (Máquina)
+Squat (Smith Machine)|smith-machine-squat|Sentadilla (Multipower)
+Squat (Suspension)|-|Sentadilla (TRX)
+Squat Row|cable-squat-to-row|Sentadilla con remo
+Stair Machine (Floors)|stair-climber|Máquina de escaleras (Pisos)
+Stair Machine (Steps)|stair-climber|Máquina de escaleras (Escalones)
+Standing Cable Glute Kickbacks|cable-glute-kickback|Patada de glúteo de pie en polea
+Standing Calf Raise|bodyweight-standing-calf-raise|Elevación de gemelos de pie
+Standing Calf Raise (Barbell)|barbell-standing-calf-raise|Elevación de gemelos de pie (Barra)
+Standing Calf Raise (Dumbbell)|dumbbell-standing-calf-raise|Elevación de gemelos de pie (Mancuernas)
+Standing Calf Raise (Machine)|machine-standing-calf-raise|Elevación de gemelos de pie (Máquina)
+Standing Calf Raise (Smith)|smith-machine-standing-calf-raise|Elevación de gemelos de pie (Multipower)
+Standing Leg Curls|bodyweight-standing-leg-curl|Curl femoral de pie
+Standing Military Press (Barbell)|barbell-overhead-press|Press militar de pie (Barra)
+Step Up|step-up|Subida al cajón
+Sternum Pull up (Gironda)|sternum-chin-up|Dominadas al esternón (Gironda)
+Straight Arm Lat Pulldown (Cable)|cable-straight-arm-pulldown|Jalón con brazos rectos (Polea)
+Straight Leg Deadlift|barbell-stiff-leg-deadlift|Peso muerto con piernas rectas
+Stretching|~standing-side-stretch|Estiramientos
+Sumo Deadlift|barbell-sumo-deadlift|Peso muerto sumo
+Sumo Squat|bodyweight-sumo-squat|Sentadilla sumo
+Sumo Squat (Barbell)|barbell-sumo-squat|Sentadilla sumo (Barra)
+Sumo Squat (Dumbbell)|dumbbell-sumo-squat|Sentadilla sumo (Mancuernas)
+Sumo Squat (Kettlebell)|-|Sentadilla sumo (Kettlebell)
+Superman|superman|Superman
+Swimming|swimming|Natación
+T Bar Row|barbell-t-bar-row|Remo en T
+Thruster (Barbell)|barbell-thruster|Thruster (Barra)
+Thruster (Kettlebell)|kettlebell-thruster|Thruster (Kettlebell)
+Toe Touch|standing-toe-touch-stretch|Tocar las puntas de los pies
+Toes to Bar|toes-to-bar|Pies a la barra
+Torso Rotation|machine-seated-torso-rotation|Rotación de torso
+Treadmill|treadmill-running|Cinta de correr
+Triceps Dip|triceps-dip|Fondos de tríceps
+Triceps Dip (Assisted)|assisted-triceps-dip|Fondos de tríceps asistidos
+Triceps Dip (Weighted)|weighted-triceps-dip|Fondos de tríceps con lastre
+Triceps Extension (Barbell)|barbell-overhead-triceps-extension|Extensión de tríceps (Barra)
+Triceps Extension (Cable)|cable-overhead-triceps-extension|Extensión de tríceps (Polea)
+Triceps Extension (Dumbbell)|dumbbell-overhead-triceps-extension|Extensión de tríceps (Mancuernas)
+Triceps Extension (Machine)|machine-triceps-extension|Extensión de tríceps (Máquina)
+Triceps Extension (Suspension)|suspension-triceps-extension|Extensión de tríceps (TRX)
+Triceps Kickback (Cable)|cable-triceps-kickback|Patada de tríceps (Polea)
+Triceps Kickback (Dumbbell)|dumbbell-triceps-kickback|Patada de tríceps (Mancuernas)
+Triceps Pressdown|cable-triceps-pushdown|Jalón de tríceps
+Triceps Pushdown|cable-triceps-pushdown|Extensión de tríceps en polea
+Triceps Rope Pushdown|cable-rope-triceps-pushdown|Extensión de tríceps con cuerda
+Upright Row (Barbell)|barbell-upright-row|Remo al mentón (Barra)
+Upright Row (Cable)|cable-upright-row|Remo al mentón (Polea)
+Upright Row (Dumbbell)|dumbbell-upright-row|Remo al mentón (Mancuernas)
+V Up|v-up|Abdominales en V
+Vertical Traction (Machine)|machine-lat-pulldown|Tracción vertical (Máquina)
+Waiter Curl (Dumbbell)|dumbbell-waiter-curl|Curl camarero (Mancuernas)
+Walking|walking|Caminar
+Walking Lunge|walking-lunge|Zancadas caminando
+Walking Lunge (Dumbbell)|dumbbell-walking-lunge|Zancadas caminando (Mancuernas)
+Wall Ball|medicine-ball-squat-throw-to-wall|Lanzamiento de balón a la pared
+Wall Sit|wall-sit|Sentadilla isométrica en pared
+Warm Up|-|Calentamiento
+Wide Pull Up|wide-grip-pull-up|Dominadas, agarre ancho
+Wide-Elbow Triceps Press (Dumbbell)|dumbbell-tate-press|Press de tríceps con codos abiertos (Mancuernas)
+Wrist Roller|wrist-roller|Rodillo de muñeca
+Yoga|-|Yoga
+Zercher Squat|barbell-zercher-squat|Sentadilla Zercher
+Zottman Curl (Dumbbell)|dumbbell-zottman-curl|Curl Zottman (Mancuernas)
+Glute Kickback (Cable)|cable-glute-kickback|Patada de glúteo (Polea)
+Romanian Deadlift (Smith Machine)|smith-machine-romanian-deadlift|Peso muerto rumano (Multipower)
+Seated Cable Row|cable-seated-row|Remo sentado en polea
+Cable Core Palloff Press|cable-pallof-press|Press Pallof en polea
+Seated Wrist Curl|dumbbell-wrist-curl|Curl de muñeca sentado
+Overhead Triceps Extension|cable-overhead-triceps-extension|Extensión de tríceps sobre la cabeza
+Shoulder Press (Machine)|machine-shoulder-press|Press de hombros (Máquina)
+Skullcrusher (EZ Bar)|~barbell-lying-triceps-extension|Press francés (Barra Z)

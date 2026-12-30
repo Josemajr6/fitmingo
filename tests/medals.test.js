@@ -1,0 +1,23 @@
+/* Gold medals against the numbers seen in Hevy: 50 kg x 9 gives 64.1 as its one-rep maximum and 50 x 12 gives 70.42. */
+let bad = 0; const ok = (n, v, m) => { if (!v) { bad++; print('FAIL ' + n + ' ' + JSON.stringify(m)); } };
+Lang.cur = 0; const T0 = Date.now(), B = 'Bench Press (Barbell)', w = (d, title, sets) => ({ id: 'w' + d, title: 'x', start_time: new Date(T0 - d * 864e5).toISOString(), end_time: new Date(T0 - d * 864e5 + 36e5).toISOString(), exercises: [{ title, exercise_template_id: title, sets }] });
+const s = (kg, reps, type) => ({ type: type || 'normal', weight_kg: kg, reps }), log = [w(2, B, [s(40, 9), s(40, 8), s(40, 8)]), w(9, B, [s(40, 10), s(35, 12), s(60, 1, 'warmup')]), w(3, 'Pull Up', [{ type: 'normal', weight_kg: null, reps: 8 }]), w(4, 'Treadmill', [{ type: 'normal', duration_seconds: 1200, distance_meters: 3000 }]), w(5, 'Pull Up (Assisted)', [s(30, 8)])];
+const load = unit => Bridge.load(JSON.stringify(log), JSON.stringify({ unit })), set = (a, b, done = true, type = 'normal') => ({ type, prev: '', a, b, done }), ex = (title, sets, c = false, only = null) => ({ title, id: title, sup: null, rest: 0, c, only, sets }), get = (...x) => JSON.parse(Bridge.medals(JSON.stringify({ title: '', start: T0, ex: x }))), txt = l => (l || []).map(m => m.key + ' ' + m.text + ' ' + m.up).join('|');
+load('kg');
+let r = get(ex(B, [set('50', '9'), set('50', '12'), set('40', '8', false)]));
+ok('first set', txt(r['0.0']) === 'kg 50 kg 10 kg|vol 450 kg 30 kg|orm 64,1 kg 10,77 kg', r['0.0']);
+ok('second set', txt(r['0.1']) === 'vol 600 kg 180 kg|orm 70,42 kg 17,08 kg' || txt(r['0.1']) === 'vol 600 kg 180 kg|orm 70,42 kg 17,09 kg', r['0.1']);
+ok('nothing else', Object.keys(r).length === 2, r);
+ok('a tie is no record', !Object.keys(get(ex(B, [set('40', '10')]))).length, get(ex(B, [set('40', '10')])));
+ok('warm-ups do not count', !Object.keys(get(ex(B, [set('90', '5', true, 'warmup')]))).length);
+ok('not ticked', !Object.keys(get(ex(B, [set('90', '5', false)]))).length);
+ok('first time ever', !Object.keys(get(ex('Squat (Barbell)', [set('90', '5')]))).length);
+ok('assisted', !Object.keys(get(ex('Pull Up (Assisted)', [set('50', '8')]))).length);
+ok('reps', txt(get(ex('Pull Up', [set('', '10')], false, 'b'))['0.0']) === 'reps 10 reps 2 reps', get(ex('Pull Up', [set('', '10')], false, 'b')));
+ok('cardio', txt(get(ex('Treadmill', [set('25', '3,5')], true))['0.0']) === 'time 25 min 5 min|far 3,5 km 0,5 km', get(ex('Treadmill', [set('25', '3,5')], true)));
+r = get(ex(B, [set('50', '9')]), ex(B, [set('50', '9')])); ok('same exercise twice', Object.keys(r).length === 1, r);
+ok('gaps keep their place', Object.keys(get(ex(B, [set('40', '8', false), set('50', '9')])))[0] === '0.1');
+Lang.cur = 1; load('lb'); r = get(ex(B, [set('100', '9')])); ok('pounds', r['0.0'].map(m => m.text).join() === '100 lb,128.2 lb' && /^Heaviest/.test(r['0.0'][0].name), r);
+r = get(ex(B, [set('147.5', '9')])); ok('half pounds', r['0.0'][0].text === '147.5 lb', r);
+ok('same pounds again', (() => { log.unshift(w(1, B, [s(45.36, 9)])); load('lb'); return !Object.keys(get(ex(B, [set('100', '9')]))).length; })(), get(ex(B, [set('100', '9')])));
+print(bad ? bad + ' FAILED' : 'ALL PASSED');
