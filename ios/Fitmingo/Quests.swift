@@ -86,6 +86,7 @@ struct QuestScreen: View {
     enum Page: Hashable { case inbox, thread(String), coach(String), prizes }
     @State private var path = NavigationPath()
     @State private var clashing = false
+    @State private var asking = false
     private var quests = Quests.shared
     private var phone = Phone.shared
     @Namespace private var space
@@ -93,7 +94,7 @@ struct QuestScreen: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
-                    if let c = quests.board?.card { Briefing(card: c, start: start) } else { pick }
+                    if let c = quests.board?.card { Briefing(card: c, start: start) { asking = true } } else { pick }
                     VStack(alignment: .leading, spacing: 10) {
                         title(T("q_team"))
                         LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
@@ -105,6 +106,7 @@ struct QuestScreen: View {
                         NavigationLink(value: Page.inbox) { InboxCard() }.modifier(Opens(id: Page.inbox, space: space))
                         title(T("q_jobs"))
                         VStack(alignment: .leading, spacing: 18) {
+                            Text(T("q_jobsT")).font(.subheadline)
                             ForEach(model.overview?.missions ?? []) { m in VStack(alignment: .leading, spacing: 6) { MissionRow(m: m); Text(m.why).font(.subheadline).foregroundStyle(Color.dim).multilineTextAlignment(.leading) } }
                             Text(T("resets")).font(.footnote).foregroundStyle(Color.dim)
                         }.tile()
@@ -120,6 +122,7 @@ struct QuestScreen: View {
                 case .coach(let key): CoachPage(key: key) { path = NavigationPath() }.modifier(Opened(id: page, space: space))
                 }
             }
+            .sheet(isPresented: $asking) { ScrollView { VStack(alignment: .leading, spacing: 20) { Text(T("qh")).font(.loud(34)).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader); HowSteps() }.padding(20).padding(.top, 14) }.foregroundStyle(Color.paper).presentationDetents([.fraction(0.72), .large]).presentationDragIndicator(.visible).presentationBackground(Color.card) }
             .confirmationDialog(T("clashQ"), isPresented: $clashing, titleVisibility: .visible) {
                 Button(T("backTo")) { model.folded = false; model.tab = .train }
                 Button(T("clashNew"), role: .destructive) { model.skipRest(); model.draft = nil; start() }
@@ -133,15 +136,29 @@ struct QuestScreen: View {
     private func title(_ s: String) -> some View { Text(s).font(.title3).foregroundStyle(Color(hex: 0xb4b2b6)).padding(.leading, 6).padding(.top, 10).accessibilityAddTraits(.isHeader) }
     /// Nobody hired yet.
     private var pick: some View {
-        VStack(alignment: .leading, spacing: 8) { Text(T("q_pick")).font(.loud(60, .largeTitle)).accessibilityAddTraits(.isHeader); Text(T("q_pickT")).font(.title3).fixedSize(horizontal: false, vertical: true) }
+        VStack(alignment: .leading, spacing: 8) { Text(T("q_pick")).font(.loud(60, .largeTitle)).accessibilityAddTraits(.isHeader); Text(T("q_pickT")).font(.title3).fixedSize(horizontal: false, vertical: true); HowSteps().padding(.top, 14) }
             .padding(20).frame(maxWidth: .infinity, alignment: .leading).background(alignment: .bottom) { Color.black.frame(height: 1200) }
+    }
+}
+
+/// How missions work, in four steps.
+private struct HowSteps: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            ForEach(1..<5) { i in
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Text("\(i)").font(.loud(36)).foregroundStyle(Color.sun).frame(width: 30, alignment: .leading)
+                    VStack(alignment: .leading, spacing: 2) { Text(T("qh\(i)")).font(.headline); Text(T("qh\(i)T")).foregroundStyle(Color(hex: 0xc4c2c8)).fixedSize(horizontal: false, vertical: true) }
+                }.accessibilityElement(children: .combine)
+            }
+        }
     }
 }
 
 /// The mission under way: who gives it, what it asks, how far along it is.
 private struct Briefing: View {
     @Environment(Model.self) private var model
-    var card: Quests.Card, start: () -> Void
+    var card: Quests.Card, start: () -> Void, help: () -> Void
     private var quests: Quests { .shared }
     var body: some View {
         let p = Phone.shared.person(card.coach), tint = p?.tint ?? .sun
@@ -152,12 +169,14 @@ private struct Briefing: View {
                     Text(p?.name ?? "").font(.headline)
                     Text(T("q_of", ["n": card.number]) + (card.season > 1 ? ". " + T("q_season", ["n": card.season]) : "")).font(.subheadline)
                     Spacer()
+                    Button(action: help) { Label(T("qhBtn"), systemImage: "questionmark.circle.fill").font(.headline).padding(.horizontal, 14).frame(minHeight: 44).background(Color.night, in: .rect(cornerRadius: 12)).foregroundStyle(Color.paper) }.buttonStyle(Press())
                 }.padding(18).frame(height: 176)
             }.background(alignment: .bottom) { tint.frame(height: 1200) }.foregroundStyle(Color.night)
             VStack(alignment: .leading, spacing: 14) {
                 Text(card.title).font(.loud(54, .largeTitle)).modifier(Tight()).padding(.bottom, 6).foregroundStyle(tint).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
                 Text(card.brief).font(.title3).fixedSize(horizontal: false, vertical: true)
                 VStack(alignment: .leading, spacing: 16) { ForEach(card.goals, id: \.self) { GoalRow(goal: $0, tint: tint) } }
+                if card.phase == "on" { note(T("q_auto")) }
                 if let z = quests.board?.prizes.first(where: { $0.id == card.prize }) { Reward(prize: z, tint: tint) } else if card.season > 1 { note(T("pz_season", ["x": p?.name ?? ""])) }
                 if !card.left.isEmpty { Label(card.left, systemImage: "clock").font(.headline).foregroundStyle(tint) }
                 actions(tint)
@@ -171,7 +190,7 @@ private struct Briefing: View {
         case "over":
             note(T("q_over")); Button(T("q_again")) { withAnimation(.snappy) { quests.accept() } }.buttonStyle(Big(fill: tint))
         case "won":
-            note(card.chase ? T("q_chase") : card.golden ? T("q_all") : T("q_won")); Button(T("q_collect")) { quests.collect() }.buttonStyle(Big(fill: tint))
+            note(card.chase ? T("q_chase") : card.golden ? T("q_all") : T("q_won")); Button(T(card.prize.isEmpty ? "q_collect" : "q_claim")) { quests.collect() }.buttonStyle(Big(fill: tint))
             if card.chase, card.session { Button(T("q_start"), action: start).buttonStyle(Big(fill: .raised, ink: .paper)) }
         default:
             if card.session { Button(T("q_start"), action: start).buttonStyle(Big(fill: tint)); note(T("q_swap")) }

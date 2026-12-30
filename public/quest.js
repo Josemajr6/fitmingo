@@ -59,11 +59,12 @@
 
   function briefing(c) {
     const p = phone.person(c.coach), t = p.color, z = quests.prize(c.prize), dim = k => `<p class="dim">${T(k)}</p>`, main = (k, act, x) => `<button class="btn ${x || ''}" ${x ? '' : `style="background:${t}"`} data-act="${act}">${T(k)}</button>`;
-    const does = c.phase === 'offer' ? main('q_accept', 'accept') + dim('q_week') : c.phase === 'over' ? dim('q_over') + main('q_again', 'accept') : c.phase === 'won' ? dim(c.chase ? 'q_chase' : c.goals[c.goals.length - 1].done ? 'q_all' : 'q_won') + main('q_collect', 'collect') + (c.chase && c.session ? main('q_start', 'session', 'alt') : '')
-      : c.session ? main('q_start', 'session') + dim('q_swap') : `<a class="btn" style="background:${t}" href="#/${c.coach === 'tray' ? 'food' : 'train'}">${T(c.coach === 'tray' ? 'go_food' : 'go_train')}</a>`;
-    return `<article class="brief" style="--c:${t}"><header><div><b>${esc(p.name)}</b><span>${T('q_of', { n: c.number })}${c.season > 1 ? '. ' + T('q_season', { n: c.season }) : ''}</span></div>${bust(p.face)}</header><div class="inside"><h1 class="loud big tint">${esc(c.title)}</h1><p class="lead">${esc(c.brief)}</p>${c.goals.map(g => goal(g, t)).join('')}
+    const does = c.phase === 'offer' ? main('q_accept', 'accept') + dim('q_week') : c.phase === 'over' ? dim('q_over') + main('q_again', 'accept') : c.phase === 'won' ? dim(c.chase ? 'q_chase' : c.goals[c.goals.length - 1].done ? 'q_all' : 'q_won') + main(z ? 'q_claim' : 'q_collect', 'collect') + (c.chase && c.session ? main('q_start', 'session', 'alt') : '')
+      : c.session ? main('q_start', 'session') + dim('q_swap') : `<a class="btn" style="background:${t}" href="#/${c.coach === 'tray' ? 'food' : 'train'}">${T(c.coach === 'tray' ? 'go_food' : 'go_train')}</a>`, auto = c.phase === 'on' ? dim('q_auto') : '';
+    return `<article class="brief" style="--c:${t}"><header><div><b>${esc(p.name)}</b><span>${T('q_of', { n: c.number })}${c.season > 1 ? '. ' + T('q_season', { n: c.season }) : ''}</span><button class="qhow" data-act="qhow">${T('qhBtn')}</button></div>${bust(p.face)}</header><div class="inside"><h1 class="loud big tint">${esc(c.title)}</h1><p class="lead">${esc(c.brief)}</p>${c.goals.map(g => goal(g, t)).join('')}${auto}
       ${z ? `<div class="reward">${art(z, 84)}<span><small class="tint">${T('pz_win')}</small><b>${esc(z.name)}</b><small class="dim">${esc(z.what)}</small></span></div>` : c.season > 1 ? `<p class="dim">${T('pz_season', { x: p.name })}</p>` : ''}${c.left ? `<p class="line start tint"><b>${icon('clock')}</b><b>${esc(c.left)}</b></p>` : ''}${does}</div></article>`;
   }
+  const how = () => `<ol class="how">${[1, 2, 3, 4].map(i => `<li><span class="loud">${i}</span><span><b>${T('qh' + i)}</b><small>${T(`qh${i}T`)}</small></span></li>`).join('')}</ol>`;
   const pips = path => `<span class="pips" role="img" aria-label="${path.filter(s => ['gold', 'done'].includes(s.state)).length} / ${path.length}">${path.map(s => `<i class="${s.state}"></i>`).join('')}</span>`;
   const coachTile = c => { const p = phone.person(c.key); return `<a class="coach ${c.hired ? 'on' : ''}" href="#/quest/coach/${c.key}" style="--c:${p.color}"><span class="shot">${c.hired || c.rec ? `<i class="tagline">${T(c.hired ? 'q_yours' : 'q_rec')}</i>` : ''}${bust(p.face)}</span><span class="who"><strong class="loud">${esc(c.name)}</strong><span>${esc(c.about)}</span>${pips(c.path)}</span></a>`; };
   function sent(t) { const d = App.midnight(Date.now()) - App.midnight(t); return d <= 0 ? App.hour(t) : d < 1.5 * 864e5 ? T('yesterday') : d < 6.5 * 864e5 ? App.words(t, { weekday: 'long' }) : App.words(t, { day: 'numeric', month: 'short' }); }
@@ -74,9 +75,9 @@
 
   function main() {
     shown = null; const b = quests.board(), won = b.prizes.filter(p => p.got), sec = k => `<h2 class="sec">${T(k)}</h2>`;
-    show(`<div class="page wide-page cols quest">${b.card ? `<section class="stick">${briefing(b.card)}</section>` : `<section class="stick intro"><h1 class="loud big">${T('q_pick')}</h1><p class="lead">${T('q_pickT')}</p></section>`}
+    show(`<div class="page wide-page cols quest">${b.card ? `<section class="stick">${briefing(b.card)}</section>` : `<section class="stick intro"><h1 class="loud big">${T('q_pick')}</h1><p class="lead">${T('q_pickT')}</p>${how()}</section>`}
       <section>${sec('q_team')}<div class="coaches">${b.coaches.map(coachTile).join('')}</div>${sec('pz_t')}<a class="tile prizes-row" href="#/quest/prizes"><span><b>${T('pz_n', { n: won.length, m: b.prizes.length })}</b><small class="dim">${T('pz_how')}</small></span><span class="thumbs">${(won.length ? won : b.prizes).filter(p => p.kind !== 'nick').slice(0, 3).map(p => art(p, 52)).join('')}</span></a>
-      ${sec('inbox')}${inboxCard()}${sec('q_jobs')}<div class="tile jobs">${S.o.missions.map(m => `${App.jobRow(m)}<p class="dim">${esc(m.why)}</p>`).join('')}<small class="dim">${T('resets')}</small></div></section></div>`, 'dark');
+      ${sec('inbox')}${inboxCard()}${sec('q_jobs')}<div class="tile jobs"><p>${T('q_jobsT')}</p>${S.o.missions.map(m => `${App.jobRow(m)}<p class="dim">${esc(m.why)}</p>`).join('')}<small class="dim">${T('resets')}</small></div></section></div>`, 'dark');
   }
   function coach(key) {
     const c = quests.board().coaches.find(x => x.key === key); if (!c) return go('quest'); const p = phone.person(key), ic = { gold: 'medal', done: 'check', now: 'left' };
