@@ -246,7 +246,7 @@ private struct FaceEditor: View {
                         Button { if let shut { want = shut } else { face[part] = i } } label: {
                             Group {
                                 if let c = now?.colors, c.indices.contains(i) { if c[i].isEmpty { Circle().strokeBorder(Color.dim, lineWidth: 2).overlay { Image(systemName: "slash.circle").foregroundStyle(Color.dim) } } else { Circle().fill(Color(hex: c[i])) } }
-                                else { Image(uiImage: model.avatar(seen.merging([part: i]) { $1 }, size: 300)).resizable().clipShape(.circle) }
+                                else { Image(uiImage: model.avatar(seen.merging([part: i]) { $1 }, size: 300, close: part)).resizable().clipShape(.circle) }
                             }.aspectRatio(1, contentMode: .fit).padding(4).opacity(shut == nil ? 1 : 0.45).overlay(Circle().stroke(face[part] == i ? Color.paper : .clear, lineWidth: 3))
                                 .overlay(alignment: .bottomTrailing) { if shut != nil { Image(systemName: "lock.fill").font(.caption.weight(.bold)).frame(width: 26, height: 26).background(Color.raised, in: .circle) } }
                         }.accessibilityLabel("\(now?.name ?? ""), \(T("option", ["n": i + 1]))\(shut == nil ? "" : ", " + T("pz_lock"))").accessibilityAddTraits(face[part] == i ? .isSelected : [])

@@ -55,7 +55,7 @@
 
   /* A reward as it will look: on your own character, as colors, as a name, or as the guest. */
   function art(p, size) {
-    if (p.part) return pic({ ...S.profile.face, ...(p.part === 'ink' ? { top: 1 } : {}), [p.part]: p.value }, size); /* bare arms show a tattoo */ if (p.kind === 'duo') return pic(phone.person(p.coach).face, size);
+    if (p.part) return pic({ ...S.profile.face, ...(p.part === 'ink' ? { top: 1 } : {}), [p.part]: p.value }, size, p.part); /* bare arms show a tattoo */ if (p.kind === 'duo') return pic(phone.person(p.coach).face, size);
     if (p.kind === 'style') return `<span class="face bands" style="--s:${size}px">${p.colors.map(c => `<i style="background:${c}"></i>`).join('')}</span>`; return `<span class="face nick" style="--s:${size}px">${esc(p.name)}</span>`;
   }
   const wearText = (p, on) => T(p.part ? (on ? 'pz_off' : 'pz_wear') : on ? 'pz_stop' : 'pz_use');

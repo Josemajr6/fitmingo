@@ -27,7 +27,7 @@ final class Script {
     func decode<T: Decodable>(_ name: String, _ arguments: [Any] = []) -> T? { try? JSONDecoder().decode(T.self, from: Data(string(name, arguments).utf8)) }
     func text(_ key: String, _ values: [String: Any] = [:]) -> String { string("text", [key, values]) }
 
-    func avatar(_ face: String?, size: Int, bare: Bool = false) -> CGImage? { SVGPainter.image(string("svg", [face ?? NSNull(), bare]), size: size) }
+    func avatar(_ face: String?, size: Int, bare: Bool = false, close: String = "") -> CGImage? { SVGPainter.image(string("svg", [face ?? NSNull(), bare, close]), size: size) }
 
     /// Hands raw pixels to the script without going through text.
     func bytes(_ data: Data) -> JSValue {

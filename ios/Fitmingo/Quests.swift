@@ -325,7 +325,7 @@ struct PrizeArt: View {
     var prize: Quests.Prize, size: CGFloat = 72
     var body: some View {
         Group {
-            if let part = prize.part { Image(uiImage: model.avatar(model.profile.face.merging(part == "ink" ? [part: prize.value, "top": 1] : [part: prize.value]) { $1 }, size: size > 100 ? 600 : 300)).resizable() }
+            if let part = prize.part { Image(uiImage: model.avatar(model.profile.face.merging(part == "ink" ? [part: prize.value, "top": 1] : [part: prize.value]) { $1 }, size: size > 100 ? 600 : 300, close: part)).resizable() }
             else if prize.kind == "style" { VStack(spacing: 0) { ForEach(prize.colors, id: \.self) { Color(hex: $0) } } }
             else if prize.kind == "duo" { let p = Phone.shared.person(prize.coach); Image(uiImage: model.avatar(p?.face, size: 300)).resizable() }
             else { Color.paper.overlay { Text(prize.name).font(.loud(size * 0.2)).multilineTextAlignment(.center).minimumScaleFactor(0.5).foregroundStyle(Color.night).padding(size * 0.1) } }

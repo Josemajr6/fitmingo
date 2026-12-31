@@ -116,11 +116,11 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
     func setLanguage(_ pick: Bool?) { let es = pick ?? Self.phoneSpanish; spanish = es; store.set(pick, forKey: "spanish"); script.call("lang", [es ? 0 : 1]); known = [:]; catalog = []; setRoutines(rawRoutines); if overview != nil { compute() } }
 
     /// Avatars are drawn once per look and size.
-    func avatar(_ face: FaceParts?, bare: Bool = false, size: Int = 256) -> UIImage {
-        let key = (face.map(json) ?? "coach") + "\(bare)\(size)"
+    func avatar(_ face: FaceParts?, bare: Bool = false, size: Int = 256, close: String = "") -> UIImage {
+        let key = (face.map(json) ?? "coach") + "\(bare)\(size)\(close)"
         if let hit = pictures[key] { return hit }
         if pictures.count > 300 { pictures = [:] }
-        let image = script.avatar(face.map(json), size: size, bare: bare).map { UIImage(cgImage: $0) } ?? UIImage()
+        let image = script.avatar(face.map(json), size: size, bare: bare, close: close).map { UIImage(cgImage: $0) } ?? UIImage()
         pictures[key] = image; return image
     }
 

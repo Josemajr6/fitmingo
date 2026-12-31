@@ -72,8 +72,8 @@ window.App = (function () {
   const icon = (name, color) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${ICON[name]}" fill="${color || 'currentColor'}"/></svg>`;
   const pictures = new Map();
   /* face null draws the coach. bare leaves the background out. */
-  function src(face, bare) { const k = J(face) + !!bare; let u = pictures.get(k); if (!u) { if (pictures.size > 400) pictures.clear(); u = Art.uri(Bridge.svg(face ? J(face) : null, !!bare)); pictures.set(k, u); } return u; }
-  const pic = (face, size) => `<span class="face" style="--s:${size || 48}px"><img alt="" src="${esc(src(face))}"></span>`;
+  function src(face, bare, part) { const k = J(face) + !!bare + (part || ''); let u = pictures.get(k); if (!u) { if (pictures.size > 400) pictures.clear(); u = Art.uri(Bridge.svg(face ? J(face) : null, !!bare, part)); pictures.set(k, u); } return u; }
+  const pic = (face, size, part) => `<span class="face" style="--s:${size || 48}px"><img alt="" src="${esc(src(face, false, part))}"></span>`;
   const bust = (face, cls) => `<img class="bust ${cls || ''}" alt="" src="${esc(src(face, true))}">`;
   function ring(value, key, tint) { const L = 2 * Math.PI * 31, c = tint || `var(--${key})`; return `<svg class="ring" viewBox="0 0 76 76" aria-hidden="true"><circle cx="38" cy="38" r="31" fill="none" stroke="#2b2b2e" stroke-width="7"/><circle class="arc" cx="38" cy="38" r="31" fill="none" stroke="${c}" stroke-width="7" stroke-dasharray="${L}" stroke-dashoffset="${L * (1 - value)}" transform="rotate(-90 38 38)"/><rect x="36.500" y="2.500" width="3" height="9" fill="#fff" transform="rotate(${value * 360} 38 38)"/><g transform="translate(24.500 24.500) scale(1.125)"><path fill-rule="evenodd" d="${ICON[key]}" fill="${c}"/></g></svg>`; }
   const meter = (value, color) => `<span class="bar"${color ? ` style="--c:${color}"` : ''}><i style="width:${Math.max(0, Math.min(1, value)) * 100}%"></i></span>`;

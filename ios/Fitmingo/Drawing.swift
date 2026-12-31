@@ -96,6 +96,9 @@ final class SVGPainter: NSObject, XMLParserDelegate {
 
     func parser(_ parser: XMLParser, didStartElement tag: String, namespaceURI: String?, qualifiedName: String?, attributes own: [String: String]) {
         switch tag {
+        case "svg": // a close-up shows only a piece of the picture
+            let v = (own["viewBox"] ?? "").split(separator: " ").compactMap { Double($0) }
+            if v.count == 4, v[2] > 0 { g.scaleBy(x: 100 / v[2], y: 100 / v[3]); g.translateBy(x: -v[0], y: -v[1]) }
         case "clipPath": clipId = own["id"]
         case "linearGradient": stops = []
         case "stop": if let c = cgColor(own["stop-color"] ?? "") { stops.append((CGFloat(Double(own["offset"] ?? "0") ?? 0), c)) }
