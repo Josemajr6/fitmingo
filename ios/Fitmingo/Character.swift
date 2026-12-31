@@ -217,20 +217,37 @@ private struct FaceEditor: View {
     @Environment(\.dismiss) private var dismiss
     @State var face: FaceParts
     var reference: UIImage?, done: (FaceParts) -> Void
-    @State private var part = "hair"
+    @State private var part: String
+    @State private var options: Options?
+    @State private var past: [FaceParts] = []
+    @State private var settled: FaceParts
+    @State private var picks = 0
     @State private var want: Quests.Prize?
+    init(face: FaceParts, reference: UIImage?, done: @escaping (FaceParts) -> Void) {
+        _face = State(initialValue: face); _settled = State(initialValue: face); _part = State(initialValue: reference == nil ? "look" : "hair"); self.reference = reference; self.done = done
+    }
+
+    /// Every change can be undone. A slider counts once, when it is let go.
+    private func change(_ to: FaceParts) { guard to != settled else { return }; past = past.suffix(60) + [settled]; face = to; settled = to; picks += 1 }
+
     var body: some View {
-        let options: Options? = model.script.decode("options"), all = options?.parts ?? [], now = all.first { $0.key == part }, group = now?.group ?? "hair"
-        /* One row for the groups and, under it, what each one holds. A hat would cover the hair being picked. */
-        let groups = all.enumerated().filter { i, p in i == 0 || all[i - 1].group != p.group }.map(\.element), parts = all.filter { p in p.group == group && (p.needs.map { (face[$0] ?? 0) > 0 } ?? true) }, seen = group == "hair" ? face.merging(["hat": 0]) { $1 } : face
+        let all = options?.parts ?? [], now = all.first { $0.key == part }, group = now?.group ?? "look", mid = options?.mid ?? 10
+        /* One row for the groups and, under it, what each one holds. */
+        let groups = all.enumerated().filter { i, p in i == 0 || all[i - 1].group != p.group }.map(\.element), parts = all.filter { p in p.group == group && (p.needs.map { (face[$0] ?? 0) > 0 } ?? true) }
+        /* What would cover the part being picked is taken off meanwhile. */
+        let off = Dictionary(uniqueKeysWithValues: (now?.clear ?? []).map { ($0, 0) }), seen = face.merging(off) { $1 }, small = settled.merging(off) { $1 }
+        let molds = ["hair", "beard", "glasses", "hat"].contains(part) && (face[part] ?? 0) == 0 ? [] : now?.molds ?? []
         VStack(alignment: .leading, spacing: 14) {
             if reference != nil { Text(T("fromPhoto")).font(.subheadline).foregroundStyle(Color.dim).padding(.horizontal, 20) }
             HStack(alignment: .bottom, spacing: -28) {
                 TurningFace(face: seen)
                 if let reference { Image(uiImage: reference).resizable().frame(width: 84, height: 84).clipShape(.circle).overlay(Circle().stroke(Color.night, lineWidth: 4)).accessibilityLabel(T("photoT")) }
-                Spacer()
-                Button { face = model.script.decode("random") ?? face; if let need = now?.needs, face[need] == 0 { part = need } } label: { Label(T("shuffle"), systemImage: "dice.fill").font(.subheadline.weight(.semibold)).padding(.horizontal, 14).frame(height: 44).background(Color.raised, in: .capsule) }.sensoryFeedback(.impact, trigger: face)
-            }.padding(.horizontal, 20)
+                Spacer(minLength: 28)
+                VStack(spacing: 8) {
+                    Button { if let f: FaceParts = model.script.decode("random") { change(f); if let need = now?.needs, face[need] == 0 { part = need } } } label: { Label(T("shuffle"), systemImage: "dice.fill").pill() }
+                    Button { if let f = past.popLast() { face = f; settled = f; picks += 1; if let need = now?.needs, face[need] == 0 { part = need } } } label: { Label(T("undo"), systemImage: "arrow.uturn.backward").pill() }.disabled(past.isEmpty).opacity(past.isEmpty ? 0.35 : 1)
+                }.fixedSize()
+            }.padding(.horizontal, 20).sensoryFeedback(.impact, trigger: picks)
             ScrollView(.horizontal) {
                 HStack(spacing: 22) { ForEach(groups) { g in Button(g.groupName) { part = g.key }.font(.loud(26)).frame(minHeight: 44).foregroundStyle(g.group == group ? Color.paper : Color.dim).overlay(alignment: .bottom) { Rectangle().fill(g.group == group ? Color.pink : .clear).frame(height: 4) }.accessibilityAddTraits(g.group == group ? .isSelected : []) } }.padding(.horizontal, 20)
             }.scrollIndicators(.hidden)
@@ -240,24 +257,38 @@ private struct FaceEditor: View {
                 }.scrollIndicators(.hidden)
             }
             ScrollView {
+                if !molds.isEmpty {
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 20), count: 2), alignment: .leading, spacing: 6) {
+                        ForEach(molds) { m in
+                            VStack(alignment: .leading, spacing: 0) {
+                                Text(m.name).font(.footnote).foregroundStyle(Color.dim).accessibilityHidden(true)
+                                Slider(value: Binding(get: { Double(face[m.key] ?? mid) }, set: { face[m.key] = Int($0.rounded()) }), in: 0...Double(mid * 2)) { moving in if !moving { change(face) } }.tint(.pink).accessibilityLabel(m.name)
+                            }
+                        }
+                        if molds.contains(where: { face[$0.key] ?? mid != mid }) { Button(T("unshape")) { change(face.merging(molds.map { ($0.key, mid) }) { $1 }) }.font(.subheadline.weight(.semibold)).underline().frame(minHeight: 44) }
+                    }.padding(.horizontal, 20).padding(.bottom, 8)
+                }
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: (now?.colors.isEmpty ?? true) ? 3 : 5), spacing: 12) {
-                    ForEach(0..<(now?.count ?? 0), id: \.self) { i in
-                        let shut = Quests.shared.locked(part, i)
-                        Button { if let shut { want = shut } else { face[part] = i } } label: {
+                    ForEach(now?.order ?? [], id: \.self) { i in
+                        let whole = now.flatMap { $0.faces.indices.contains(i) ? $0.faces[i] : nil }, shut = Quests.shared.locked(part, i), on = whole.map { $0 == settled } ?? (face[part] == i)
+                        Button { if let shut { want = shut } else { change(whole ?? face.merging([part: i]) { $1 }) } } label: {
                             Group {
                                 if let c = now?.colors, c.indices.contains(i) { if c[i].isEmpty { Circle().strokeBorder(Color.dim, lineWidth: 2).overlay { Image(systemName: "slash.circle").foregroundStyle(Color.dim) } } else { Circle().fill(Color(hex: c[i])) } }
-                                else { Option(face: seen.merging([part: i]) { $1 }, part: part) }
-                            }.aspectRatio(1, contentMode: .fit).padding(4).opacity(shut == nil ? 1 : 0.45).overlay(Circle().stroke(face[part] == i ? Color.paper : .clear, lineWidth: 3))
+                                else if let whole { Option(face: whole, part: "") }
+                                else { Option(face: small.merging([part: i]) { $1 }, part: part) }
+                            }.aspectRatio(1, contentMode: .fit).padding(4).opacity(shut == nil ? 1 : 0.45).overlay(Circle().stroke(on ? Color.paper : .clear, lineWidth: 3))
                                 .overlay(alignment: .bottomTrailing) { if shut != nil { Image(systemName: "lock.fill").font(.caption.weight(.bold)).frame(width: 26, height: 26).background(Color.raised, in: .circle) } }
-                        }.accessibilityLabel("\(now?.name ?? ""), \(T("option", ["n": i + 1]))\(shut == nil ? "" : ", " + T("pz_lock"))").accessibilityAddTraits(face[part] == i ? .isSelected : [])
+                        }.accessibilityLabel("\(now?.name ?? ""), \(T("option", ["n": i + 1]))\(shut == nil ? "" : ", " + T("pz_lock"))").accessibilityAddTraits(on ? .isSelected : [])
                     }
                 }.padding(.horizontal, 20).padding(.vertical, 4)
-            }
+            }.id(part)
             HStack(spacing: 10) { Button(T("cancel")) { dismiss() }.buttonStyle(Big(fill: .raised, ink: .paper)); Button(T("done")) { done(face); dismiss() }.buttonStyle(Big()) }.padding(.horizontal, 20)
         }.padding(.vertical, 16).background(Color.night).foregroundStyle(Color.paper)
+            .onAppear { if options == nil { options = model.script.decode("options") } }
             .sheet(item: $want) { PrizeSheet(prize: $0).presentationDetents([.height(430)]).presentationBackground(Color.card) }
     }
 }
+private extension View { func pill() -> some View { font(.subheadline.weight(.semibold)).padding(.horizontal, 14).frame(maxWidth: .infinity, minHeight: 44).background(Color.raised, in: .capsule) } }
 
 /// One choice of the creator, drawn when it comes into view.
 private struct Option: View {

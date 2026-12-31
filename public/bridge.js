@@ -211,7 +211,7 @@ var Bridge = (function () {
   const svg = (json, bare, part) => Art.avatar(json ? JSON.parse(json) : Face.COACH, bare, part);
   /* The same character for head.js: its parts as drawings and the numbers of the model. */
   const solid = (json, bare, part, turn) => { const s = Art.avatar(json ? JSON.parse(json) : Face.COACH, bare, part, true); return { art: s.art, back: s.back, numbers: Head.numbers(s, turn == null ? Head.TURN : turn) }; };
-  const options = () => J({ parts: Object.keys(Face.GROUPS).flatMap(g => Face.GROUPS[g].map(k => [g, k])).map(([g, k]) => ({ key: k, name: T('f_' + k), group: g, groupName: T('fg_' + g), needs: Face.NEEDS[k] || null, count: Face.PARTS[k], colors: { skin: Face.SKIN, hc: Face.HAIR, hx: ['', ...Face.HAIR], bc: ['', ...Face.HAIR], tc: Face.CLOTH, eyes: Face.EYE }[k] || [] })), icons: Art.ICON });
+  const options = () => J({ parts: [{ key: 'look', name: T('f_look'), group: 'look', groupName: T('fg_look'), needs: null, count: Face.LOOKS.length, order: Face.LOOKS.map((_, i) => i), colors: [], faces: Face.LOOKS, molds: [], clear: [] }, ...Object.keys(Face.GROUPS).flatMap(g => Face.GROUPS[g].map(k => [g, k])).map(([g, k]) => ({ key: k, name: T('f_' + k), group: g, groupName: T('fg_' + g), needs: Face.NEEDS[k] || null, count: Face.PARTS[k], order: Face.order(k), faces: [], molds: (Face.MOLD[k] || []).map(m => ({ key: m, name: T('f_' + m) })), clear: Face.clear(k), colors: { skin: Face.SKIN, hc: Face.HAIR, hx: ['', ...Face.HAIR], bc: ['', ...Face.HAIR], tc: Face.CLOTH, eyes: Face.EYE }[k] || [] }))], mid: Face.MID, icons: Art.ICON });
 
   /* ---------- video ---------- */
   let R = null;

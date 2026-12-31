@@ -50,7 +50,7 @@ struct CatalogItem: Decodable, Identifiable, Hashable { var id: String, title: S
 struct About: Decodable { var name: String, muscle: String, help = "", steps: [String], art: String?, near = false }
 struct Share: Decodable, Hashable { var key: String, title: String, value: Double, text: String? = nil }
 
-struct Options: Decodable { struct Part: Decodable, Identifiable { var key: String, name: String, group: String, groupName: String, needs: String?, count: Int, colors: [String]; var id: String { key } }; var parts: [Part] }
+struct Options: Decodable { struct Part: Decodable, Identifiable { var key: String, name: String, group: String, groupName: String, needs: String?, order: [Int], colors: [String], faces: [FaceParts], molds: [Mold], clear: [String]; var id: String { key } }; struct Mold: Decodable, Identifiable { var key: String, name: String; var id: String { key } }; var parts: [Part], mid: Int }
 
 func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputFormatting = .sortedKeys; return (try? e.encode(value)).map { String(decoding: $0, as: UTF8.self) } ?? "null" }
 
