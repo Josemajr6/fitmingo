@@ -6,7 +6,7 @@ import SwiftUI
     struct Person: Decodable, Identifiable { var key: String, name: String, face: FaceParts?, color: String, about: String; var id: String { key }; @MainActor var tint: Color { Color(hex: color) } }
     struct Message: Decodable, Identifiable, Equatable { var id: String, from: String, t: Double, text: String, action: String, replies: [String], retorts: [String]; var date: Date { Date(timeIntervalSince1970: t / 1000) } }
     struct Mood: Decodable, Identifiable { var key: String, text: String, icon: String, mood: Int; var id: String { key } }
-    private struct Kept: Codable { var seen: Set<String> = [], told: Set<String> = [], answers: [String: Int] = [:], said: String? }
+    private struct Kept: Codable { var seen: Set<String> = [], told: Set<String> = [], answers: [String: Int] = [:], said: String?, joined: Double? }
 
     private(set) var people: [Person] = []
     private(set) var messages: [Message] = []
@@ -25,6 +25,8 @@ import SwiftUI
         self.demo = demo; messages = []; typing = nil
         let old = demo ? nil : UserDefaults.standard.data(forKey: "phone").flatMap { try? JSONDecoder().decode(Kept.self, from: $0) }
         kept = old ?? Kept(); fresh = old == nil
+        /* The day they joined: from there on people write little by little, and never about what came before. */
+        if !demo, kept.joined == nil { kept.joined = Date.now.timeIntervalSince1970 * 1000; kept.said = nil }
     }
     func wipe() { if !demo { UserDefaults.standard.removeObject(forKey: "phone") }; messages = []; moods = []; kept = Kept(); fresh = true; demo = false; typing = nil; wanted = nil }
     private func save() { if !demo { UserDefaults.standard.set(try? JSONEncoder().encode(kept), forKey: "phone") } }
@@ -34,8 +36,8 @@ import SwiftUI
         people = model.script.decode("people") ?? []
         guard model.overview != nil else { return }
         Quests.shared.refresh()
-        if Pager.shared.coach { kept.said = model.script.string("tell", [kept.said ?? "", now, model.draft.map { json($0) } ?? ""]) }
-        messages = model.script.decode("inbox", [now, meal, Pager.shared.hungers, Pager.shared.missions, kept.said ?? ""]) ?? []
+        if Pager.shared.coach { kept.said = model.script.string("tell", [kept.said ?? "", now, model.draft.map { json($0) } ?? "", kept.joined ?? 0]) }
+        messages = model.script.decode("inbox", [now, meal, Pager.shared.hungers, Pager.shared.missions, kept.said ?? "", kept.joined ?? 0]) ?? []
         moods = model.script.decode("moods", [now, Diary.shared.hunger(), meal, model.profile.sex ?? "m"]) ?? []
         if fresh, !messages.isEmpty { fresh = false; kept.seen = Set(messages.filter { $0.t < now - 2 * 864e5 }.map(\.id)); kept.told = kept.seen }
         let ids = Set(messages.map(\.id)); if !ids.isEmpty { kept.seen.formIntersection(ids); kept.told.formIntersection(ids); kept.answers = kept.answers.filter { ids.contains($0.key) } }

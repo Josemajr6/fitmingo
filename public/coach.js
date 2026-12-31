@@ -35,10 +35,10 @@
     return { kind, v: { x: e.title, a: [a.w, a.r], b: [b.w, b.r], ...(by ? { by } : {}) }, fall: a.v / b.v };
   }
 
-  function tell(state, now, draft) {
+  function tell(state, now, draft, joined) { // nothing about what happened before they joined
     const s = read(state), has = id => s.m.some(m => m.id === id), W = Bridge.log().filter(w => end(w) <= now + 2 * MIN), soft = Bridge.easyWeek();
     const say = (id, t, k, v) => {
-      if (has(id) || t > now || t < now - 15 * DAY) return false; const o = pick(s, k, v && v.x), from = Bridge.trainer(t), key = from + '.' + k, n = lines(from, k).length, c = s.n[key] || 0; if (!o) s.n[key] = c + 1; s.m.push({ id, from, t, k, i: (s.r + c) % n, v: v || {}, ...(o ? { o } : {}) }); return true;
+      if (has(id) || t > now || t < (joined || 0) || t < now - 15 * DAY) return false; const o = pick(s, k, v && v.x), from = Bridge.trainer(t), key = from + '.' + k, n = lines(from, k).length, c = s.n[key] || 0; if (!o) s.n[key] = c + 1; s.m.push({ id, from, t, k, i: (s.r + c) % n, v: v || {}, ...(o ? { o } : {}) }); return true;
     };
     /* After each workout. */
     for (const w of W.slice(0, 4).reverse()) {

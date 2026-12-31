@@ -22,5 +22,10 @@ ok('two moods at most', moods(1, now - 7 * H, 'f', new Date(2026, 11, 31, 2).get
 ok('no missions or hunger when turned off', box(0, now, false, false).every(m => m.from !== 'gran' && m.from !== 'boss'));
 load([w(-.01, 'Bench Press (Barbell)', 9, 'new'), ...log]); ok('a workout saved this minute gets its message', box().some(m => m.id === 'w' + Math.floor((now - .99 * H) / 6e4) && m.t <= now) && moods(0, 0).includes('md_pump'), box().map(m => m.id));
 load([w(24 * 11, 'Bench Press (Barbell)', 20), w(24 * 13, 'Bench Press (Barbell)', 20)]); ok('the desk notices', box().filter(m => m.from === 'desk' && m.id[0] === 's').length === 1, box().map(m => m.id));
+/* Somebody with a long history who has just started with the app: one hello today, the rest little by little. */
+{ Lang.cur = 0; load(log); const J0 = new Date(2026, 11, 28, 17, 0).getTime(), D = 24 * H; let st = '', most = 0; const day = (n, h) => { const t = new Date(2026, 11, 28 + n, h).getTime(); st = Bridge.tell(st, t, '', J0); return JSON.parse(Bridge.inbox(t, 0, true, true, st, J0)); };
+  const first = day(0, 18); ok('first day: only hello', first.length === 1 && first[0].id === 'h0', first.map(m => m.id)); const who = [0, 1, 2, 3].map(n => new Set(day(n, 20).map(m => m.from)).size); print('people per day: ' + who.join(', ')); ok('one more person a day at most', who.every((n, i) => !i || n - who[i - 1] <= 1) && who[3] > 1, who); ok('nothing from before they joined', day(4, 20).every(m => m.t >= J0));
+  load([]); st = ''; ok('never trained: only hello', day(0, 18).length === 1 && day(2, 20).length === 1, day(2, 20)); Lang.cur = 0; load(log);
+  st = ''; ok('meals off: grandma never writes', JSON.parse(Bridge.inbox(J0 + 5 * D, 0, false, true, '', J0)).every(m => m.from !== 'gran')); ok('hello does not ring', !Bridge.rings('h0', false)); }
 load([]); ok('empty log, empty inbox', box().length === 0 && moods(0, 0).length === 0, box());
 print(bad ? bad + ' FAILED' : 'ALL PASSED');

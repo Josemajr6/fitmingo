@@ -7,10 +7,10 @@
   const phone = App.phone = (function () {
     let people = [], list = [], moods = [], kept = null, fresh = false, typing = null;
     const save = () => keep('sc_phone', kept), isNew = m => !kept.seen.includes(m.id);
-    function open() { const old = S.demo ? null : load('sc_phone'); kept = { seen: [], told: [], answers: {}, ...old }; fresh = !old; typing = null; list = []; }
+    function open() { const old = S.demo ? null : load('sc_phone'); kept = { seen: [], told: [], answers: {}, ...old }; if (!S.demo && !kept.joined) { kept.joined = Date.now(); kept.said = ''; } fresh = !old; typing = null; list = []; }
     function refresh() {
       const now = Date.now(), meal = App.eats() && App.diary.last() || 0; people = JSON.parse(Bridge.people()); quests.refresh();
-      if (S.prefs.coach) kept.said = Bridge.tell(kept.said || '', now, S.draft ? J(S.draft) : ''); list = JSON.parse(Bridge.inbox(now, meal, S.prefs.hungry && App.eats(), S.prefs.missions, kept.said || '')); moods = JSON.parse(Bridge.moods(now, App.diary.hunger(), meal, S.profile.sex || 'm'));
+      if (S.prefs.coach) kept.said = Bridge.tell(kept.said || '', now, S.draft ? J(S.draft) : '', kept.joined || 0); list = JSON.parse(Bridge.inbox(now, meal, S.prefs.hungry && App.eats(), S.prefs.missions, kept.said || '', kept.joined || 0)); moods = JSON.parse(Bridge.moods(now, App.diary.hunger(), meal, S.profile.sex || 'm'));
       if (fresh && list.length) { fresh = false; kept.seen = list.filter(m => m.t < now - 2 * 864e5).map(m => m.id); kept.told = kept.seen.slice(); }
       const ids = new Set(list.map(m => m.id)); if (ids.size) { kept.seen = kept.seen.filter(x => ids.has(x)); kept.told = kept.told.filter(x => ids.has(x)); for (const k in kept.answers) if (!ids.has(k)) delete kept.answers[k]; } save(); announce();
     }
