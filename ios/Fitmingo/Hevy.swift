@@ -37,7 +37,7 @@ actor Hevy {
         let data: Data, response: URLResponse
         do { (data, response) = try await session.data(for: request) } catch { throw HevyError(status: (error as? URLError)?.code == .notConnectedToInternet ? -1 : 0) }
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        guard (200..<300).contains(status) else { throw HevyError(status: status, message: ((try? JSONSerialization.jsonObject(with: data)) as? [String: Any])?["error"] as? String ?? "") }
+        guard (200..<300).contains(status) else { let said = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]; throw HevyError(status: status, message: said?["error"] as? String ?? said?["message"] as? String ?? "") }
         return data
     }
     private func exchange(_ path: String, _ body: [String: String]) async throws {

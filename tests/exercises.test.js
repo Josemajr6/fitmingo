@@ -24,6 +24,11 @@ for (const unit of ['kg', 'lb']) {
   e.ex[0].sets[1].b = '6-10'; const r = JSON.parse(Bridge.routineBody(JSON.stringify(e), 'New')).send.routine.exercises[0].sets[1]; ok(r.reps === null && r.rep_range.start === 6, 'typed range');
 }
 { const e = add('Bench Press (Barbell)', 'weight_reps'); e.sets = [{ type: 'normal', prev: '', a: '50', b: '5', done: true }]; const send = (d, start) => JSON.parse(Bridge.payload(JSON.stringify({ title: 't', start: 6e5, desc: d, ex: [e] }), 't', true, 36e5, start)).send.workout; ok('description is sent when written', send(' good day ').description === 'good day' && !('description' in send('  '))); ok('start can be changed', send('', 12e5).start_time === '1970-01-01T00:20:00Z' && send('').start_time === '1970-01-01T00:10:00Z'); }
+{ const at = Date.parse('2026-12-30T18:00:00Z'), day = n => new Date(at + n * 864e5).toISOString(), page = l => JSON.stringify({ workouts: l }), full = page([...Array(10)].map((x, i) => ({ id: 'a' + i, start_time: day(i + 1) })));
+  ok('a saved workout is found by id, in both shapes', Bridge.landed('{"workout":[{"id":"x"}]}', page([{ id: 'x', start_time: day(3) }]), at) === 'yes' && Bridge.landed('{"id":"x"}', page([{ id: 'x', start_time: day(3) }]), at) === 'yes');
+  ok('a saved workout is found by its start', Bridge.landed('', page([{ id: 'x', start_time: '2026-12-30T18:00:00+00:00' }]), at + 400) === 'yes');
+  ok('a missing workout is noticed', Bridge.landed('{"workout":[{"id":"x"}]}', page([{ id: 'y', start_time: day(-1) }]), at) === 'no' && Bridge.landed('{}', page([]), at) === 'no');
+  ok('an old workout may be on another page', Bridge.landed('{}', full, at) === 'unsure'); }
 { // the daily window
   const good = (m, c) => ok(c, m); Bridge.lang(0);
   const wd = (d, h, m) => +new Date(2026, 11, d, h, m || 0), lift = t => [{ id: 'x', title: 'x', start_time: new Date(t).toISOString(), end_time: new Date(t + 36e5).toISOString(), exercises: [{ title: 'Bench Press (Barbell)', exercise_template_id: 'b', sets: [{ type: 'normal', weight_kg: 60, reps: 5 }] }] }], real = Date.now;

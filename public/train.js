@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const { S, J, $, esc, icon, ring, meter, n, unit, parse, load, keep, store, show, routes, acts, go, render, sheet, heading: bar, note, up, choose, figure, about, clock, sound, api } = App, CH = { pink: 'var(--strength)' };
-  let rest = null, first = '', templates = null, listNote = '', list = [], picked = [], place = null, end = 0, before = null;
+  let rest = null, first = '', templates = null, listNote = '', list = [], picked = [], place = null, end = 0, before = null, said = '';
   const live = () => App.path()[1] !== 'edit', cur = () => live() ? S.draft : S.editing;
   const saveDraft = () => { if (S.draft) S.draft.touched = Date.now(); keep('sc_draft', S.draft); }, touch = () => { if (live()) saveDraft(); };
   const ticked = d => d.ex.reduce((k, e) => k + e.sets.filter(s => s.done).length, 0), volume = d => n(d.ex.filter(e => !e.c).flatMap(e => e.sets).filter(s => s.done && s.type !== 'warmup').reduce((k, s) => k + (parse(s.a) || 0) * (parse(s.b) || 0), 0));
@@ -132,15 +132,25 @@
   const cap = () => load('sc_cap') || 0, setCap = n => { store('sc_cap', n); App.plan(); };
   App.plan = () => Bridge.plan(S.routines.length, cap(), S.demo);
   const refused = (e, bad) => T(e.status === 401 ? 'signedOut' : e.status === 400 || e.status === 403 ? bad : e.status === 429 ? 'rate' : bad === 'saveBad' ? 'saveFail' : 'routineFail', { m: e.body && e.body.message || e.status });
+  /* A yes from Hevy is not enough: the workout has to be in the list afterwards. */
+  async function landed(reply, start) {
+    for (let i = 0; i < 2; i++) { if (i) await new Promise(r => setTimeout(r, 2000)); let page; try { page = await api('workouts?page=1'); } catch (e) { return 'unsure'; } const is = Bridge.landed(J(reply), J(page), start); if (is !== 'no') return is; }
+    return 'no';
+  }
   async function save(b) {
     const d = S.draft, title = $('#wt').value.trim() || T('freeName'), hidden = S.demo || $('#wv').value === '1', typed = $('#ws').value, from = typed && typed !== App.local(d.start) ? +new Date(typed) : d.start, mins = Math.min(600, Math.max(1, +$('#wm').dataset.m || 1)); d.desc = $('#wx').value;
     const body = JSON.parse(Bridge.payload(J(d), title, hidden, from + mins * 60000, from)); b.disabled = true; b.textContent = T('saving'); $('#serr').innerHTML = ''; up(b).classList.add('firm'); if (!S.demo) { S.prefs.hidden = hidden; App.savePrefs(); }
-    if (!S.demo) try { await api('workouts', body.send); } catch (e) { b.disabled = false; b.textContent = T('saveTo'); up(b).classList.remove('firm'); $('#serr').innerHTML = note(refused(e, 'saveBad')); return; }
+    const stay = text => { b.disabled = false; b.textContent = T('saveTo'); up(b).classList.remove('firm'); $('#serr').innerHTML = note(text); }; said = '';
+    if (!S.demo) {
+      let is; try { is = await landed(await api('workouts', body.send), from); } catch (e) { return stay(refused(e, 'saveBad')); }
+      if (is === 'no') return stay(T('saveGone'));
+      const u = S.session && S.session.username; said = [T(is === 'unsure' ? 'savedMaybe' : u ? 'savedIn' : 'savedOk', { u }), hidden ? T('savedMe') : ''].filter(Boolean).join(' ');
+    }
     before = S.o; S.workouts = [App.slim(body.keep), ...S.workouts].sort((x, y) => new Date(y.start_time) - new Date(x.start_time)); App.saveData(); S.draft = null; rest = null; keep('sc_draft', null); App.quests.mark(); App.compute(); passed();
   }
   function passed() {
     const a = before.stats, b = S.o.stats, lv = b.some((s, i) => s.level > a[i].level), quest = App.quests.moved(), job = S.o.missions.find(m => (before.missions.find(x => x.title === m.title) || { now: 0 }).now < m.now), c = App.quests.board().card; render(true); sound(job && job.done ? 'mission' : 'finish');
-    const d = sheet(`<h1 class="loud">${T(lv ? 'levelUp' : 'passed')}</h1>${b.map((s, i) => `<div class="score" style="background:var(--${s.key})"><span><b>${esc(s.name)}</b><span><strong class="loud" data-to="${Math.round(s.score)}">${Math.round(a[i].score)}</strong>${s.score - a[i].score > .05 ? ` <b>+${App.num(s.score - a[i].score)}</b>` : ''}</span>${esc(s.levelText)}</span><span class="disc">${ring(a[i].ring, s.key)}</span></div>`).join('')}${quest.length ? `<div class="card">${quest.slice(0, 2).map(g => App.goal(g, App.phone.person(c.coach).color)).join('')}</div>` : job ? `<div class="card">${App.jobRow(job)}</div>` : ''}<button class="btn" data-act="reelnow">${T('makeReel')}</button><button class="btn ghost" data-act="passedout" data-to="${quest.length ? 'quest' : 'fit'}">${T('close')}</button>`, 'passed');
+    const d = sheet(`<h1 class="loud">${T(lv ? 'levelUp' : 'passed')}</h1>${said ? `<p>${esc(said)}</p>` : ''}${b.map((s, i) => `<div class="score" style="background:var(--${s.key})"><span><b>${esc(s.name)}</b><span><strong class="loud" data-to="${Math.round(s.score)}">${Math.round(a[i].score)}</strong>${s.score - a[i].score > .05 ? ` <b>+${App.num(s.score - a[i].score)}</b>` : ''}</span>${esc(s.levelText)}</span><span class="disc">${ring(a[i].ring, s.key)}</span></div>`).join('')}${quest.length ? `<div class="card">${quest.slice(0, 2).map(g => App.goal(g, App.phone.person(c.coach).color)).join('')}</div>` : job ? `<div class="card">${App.jobRow(job)}</div>` : ''}<button class="btn" data-act="reelnow">${T('makeReel')}</button><button class="btn ghost" data-act="passedout" data-to="${quest.length ? 'quest' : 'fit'}">${T('close')}</button>`, 'passed');
     setTimeout(() => { d.querySelectorAll('.ring').forEach((r, i) => { r.querySelector('.arc').style.strokeDashoffset = 2 * Math.PI * 31 * (1 - b[i].ring); r.querySelector('rect').setAttribute('transform', `rotate(${b[i].ring * 360} 38 38)`); }); d.querySelectorAll('[data-to]').forEach(x => { if (x.tagName === 'STRONG') x.textContent = x.dataset.to; }); }, 450);
   }
 

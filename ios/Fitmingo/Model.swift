@@ -69,6 +69,8 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
     var prize: Won?
     var restUntil: Date?
     var before: Overview?
+    /// What became of the last workout in Hevy, for the screen after saving. Empty in the demo.
+    var saved = ""
     var notice = ""
     var reelKind = "char"
     var syncing = false
@@ -275,11 +277,26 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
     private func remind() { guard let until = restUntil else { return }; Task { await Pager.shared.rest(at: until) } }
     func skipRest() { restUntil = nil; Pager.shared.cancelRest() }
 
+    /// A yes from Hevy is not enough: the workout has to be in the list afterwards.
+    private func landed(_ reply: Data, _ start: Date) async -> String {
+        for i in 0..<2 {
+            if i > 0 { try? await Task.sleep(for: .seconds(2)) }
+            guard let page = try? await Hevy.shared.call("workouts?page=1&pageSize=10") else { return "unsure" }
+            let answer = script.string("landed", [String(decoding: reply, as: UTF8.self), String(decoding: page, as: UTF8.self), start.timeIntervalSince1970 * 1000])
+            if answer != "no" { return answer }
+        }
+        return "no"
+    }
     /// nil when saved, otherwise what to tell the person.
     func finish(title: String, hidden: Bool, start: Date, end: Date) async -> String? {
         guard let draft, let body = try? JSONSerialization.jsonObject(with: Data(script.string("payload", [json(draft), title, hidden, end.timeIntervalSince1970 * 1000, start.timeIntervalSince1970 * 1000]).utf8)) as? [String: Any], let send = body["send"], let keep = body["keep"] as? [String: Any] else { return T("saveFail") }
+        saved = ""
         if !demo {
-            do { _ = try await Hevy.shared.call("workouts", body: JSONSerialization.data(withJSONObject: send)) }
+            do {
+                let answer = await landed(try await Hevy.shared.call("workouts", body: JSONSerialization.data(withJSONObject: send)), start), user = await Hevy.shared.username
+                if answer == "no" { return T("saveGone") }
+                saved = [T(answer == "yes" ? user.isEmpty ? "savedOk" : "savedIn" : "savedMaybe", ["u": user]), hidden ? T("savedMe") : ""].filter { !$0.isEmpty }.joined(separator: " ")
+            }
             catch let e as HevyError { return e.status == 401 ? T("signedOut") : e.status == 400 || e.status == 403 ? T("saveBad", ["m": e.message.isEmpty ? "\(e.status)" : e.message]) : e.status == 429 ? T("rate") : T("saveFail") }
             catch { return T("saveFail") }
         }

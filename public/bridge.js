@@ -152,6 +152,14 @@ var Bridge = (function () {
     return J({ send: { workout: { ...w, exercises: all.map(e => e.body) } }, keep: { id: 'new-' + d.start, ...w, exercises: all.map(e => ({ ...e.body, title: e.title })) } });
   }
 
+  /* Is the workout really in Hevy? reply: what the save answered. page: the newest workouts, asked for afterwards.
+     'unsure' when the workout is older than that page, so it could be further down. */
+  function landed(reply, page, start) {
+    const got = JSON.parse(reply || 'null'), w = got && (got.workout || got), id = (Array.isArray(w) ? w[0] : w || {}).id, list = (JSON.parse(page || 'null') || {}).workouts || [], at = Math.floor(start / 1000), when = x => Math.floor(new Date(x.start_time) / 1000);
+    if (list.some(x => (id && x.id === id) || when(x) === at)) return 'yes';
+    return list.length >= 10 && list.every(x => when(x) > at) ? 'unsure' : 'no';
+  }
+
   /* ---------- character ---------- */
   const readFace = (px, edge) => J(Face.fix(Face.read({ getContext: () => ({ getImageData: () => ({ data: px }) }), ...Face.edges(edge) })));
   const svg = (json, bare) => Art.avatar(json ? JSON.parse(json) : COACH, bare);
@@ -181,5 +189,5 @@ var Bridge = (function () {
     return J({ workouts: d.workouts, routines: d.routines, profile: { name: Lang.cur ? 'Chad Flamingo' : 'Paco Flamenco', bw: 80, log: [82.4, 82, 81.3, 81.5, 80.9, 80.6, 80.2, 80].map((kg, i) => [Date.now() - (7 - i) * 12 * 864e5, kg]), scale: 1, unit: Lang.cur ? 'lb' : 'kg', face: Face.fix([1, 3, 1, 1, 2]) } }); };
   /* What the trainers need to write a workout. */
   const tools = () => ({ bw: P.bw, lb: lb(), kg: kgText, num: kg => String(Math.round(shown(kg) * 100) / 100), last: lastSets, before });
-  return { full, plan, shows, starters, windowAt, windowPlan, calls, missed, restNote, tools, kit: { timed, only, num, num2, day, shown, setText: setLine }, log: () => W || [], state: () => A, load, hours, draft, routineEdit, added, routineBody, catalog, about, detail, split, ready, payload, readFace, svg, options, reel, reelMenu, sound, frame, demo, fix: f => J(Face.fix(JSON.parse(f))), random: () => J(Face.random()), matrix: p => Face.matrix(p), text: (k, v) => T(k, v), lang: n => { Lang.cur = n; }, length: () => Reel.len(R) };
+  return { landed, full, plan, shows, starters, windowAt, windowPlan, calls, missed, restNote, tools, kit: { timed, only, num, num2, day, shown, setText: setLine }, log: () => W || [], state: () => A, load, hours, draft, routineEdit, added, routineBody, catalog, about, detail, split, ready, payload, readFace, svg, options, reel, reelMenu, sound, frame, demo, fix: f => J(Face.fix(JSON.parse(f))), random: () => J(Face.random()), matrix: p => Face.matrix(p), text: (k, v) => T(k, v), lang: n => { Lang.cur = n; }, length: () => Reel.len(R) };
 })();

@@ -557,6 +557,7 @@ struct Passed: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
             Text(T(up ? "levelUp" : "passed")).font(.loud(64, .largeTitle)).lineLimit(1).minimumScaleFactor(0.5).padding(.top, 12)
+            if !model.saved.isEmpty { Text(model.saved).font(.body).fixedSize(horizontal: false, vertical: true).padding(.bottom, 6) }
             ForEach(Array(zip(old, new)), id: \.0.key) { a, b in
                 HStack {
                     VStack(alignment: .leading) {
