@@ -28,7 +28,11 @@
 
 **Training.** Start one of your Hevy routines or an empty workout, tick off sets, rest with a timer and collect medals. The workout is saved to your Hevy account. Routines are still created and changed in Hevy.
 
-**And also:** a character creator that can start from a photo read on the device, a food diary that needs no API key, and 9:16 videos of your stats, drawn on your phone.
+![Characters in 3D, made of code](docs/characters.png)
+
+**Characters.** Modelled and lit by one small program that runs on the phone's graphics chip and in the browser. There are no 3D files. Pick hair, faces, clothes and hats, or start from a photo read on the device, and turn the head with a finger.
+
+**And also:** a food diary that needs no API key, and 9:16 videos of your stats, drawn on your device.
 
 ## How the scores work
 
@@ -62,7 +66,7 @@ For the iPhone app, open `ios/Fitmingo.xcodeproj` (iOS 17 or later, no packages)
 
 ## How it is built
 
-No frameworks and no dependencies. The rules, jokes, drawings and videos are plain JavaScript shared by both apps: the browser runs them directly, and the SwiftUI app runs the same files in JavaScriptCore and paints them with Core Graphics.
+No frameworks and no dependencies. The rules, jokes, drawings and videos are plain JavaScript shared by both apps: the browser runs them directly, and the SwiftUI app runs the same files in JavaScriptCore and paints them with Core Graphics and Metal.
 
 | Where | What |
 |---|---|
@@ -71,6 +75,7 @@ No frameworks and no dependencies. The rules, jokes, drawings and videos are pla
 | `public/quests.js`, `inbox.js` | Missions and messages, worked out from the log each time |
 | `public/voices.js`, `coach.js`, `lines.js`, `say-*.js` | What the trainers say, and when |
 | `public/face.js`, `art.js`, `reel.js` | Characters, icons and videos, all drawn in code |
+| `public/head.js`, `solid.js` | The 3D characters, and how the browser runs them (`Sculptor.swift` on the iPhone) |
 | `public/library.js`, `moves/` | Exercise list, steps and animations |
 | `ios/Fitmingo` | The native screens |
 
