@@ -105,8 +105,8 @@ struct VideoScreen: View {
 struct ReelOrder: Sendable {
     var workouts: String, profile: String, face: String, kind: String, hook: String, demo: Bool, spanish: Bool, kit: String, guest: String?, options: String, said: String
     @MainActor init(model: Model, hook: String, options: ReelOptions) {
-        said = Phone.shared.said; struct All: Encodable { var short: Bool, hide: [String], tune: String, color: String, said: String }
-        self.options = json(All(short: options.short, hide: options.hide, tune: options.tune, color: options.color, said: said))
+        said = Phone.shared.said; struct All: Encodable { var short: Bool, hide: [String], tune: String, color: String, said: String, guest: String? }
+        self.options = json(All(short: options.short, hide: options.hide, tune: options.tune, color: options.color, said: said, guest: Quests.shared.board?.prizes.first { $0.kind == "duo" && $0.on }?.coach))
         workouts = Model.string(model.workouts); profile = json(model.profile); face = json(model.profile.face); kind = model.reelKind; self.hook = hook; demo = model.demo; spanish = model.spanish
         let board = Quests.shared.board; kit = board?.kit ?? "{}"; guest = board?.prizes.first { $0.kind == "duo" && $0.on }.flatMap { Phone.shared.person($0.coach)?.face }.map(json)
     }

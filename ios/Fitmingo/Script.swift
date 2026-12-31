@@ -42,8 +42,11 @@ final class Script {
         call("reel", [kind, hook, person ?? NSNull(), coach ?? NSNull(), demo, kit, duo ?? NSNull(), options])
     }
     /// The soundtrack as mono samples at 44100 Hz, or nil without music.
-    func soundtrack() -> [Float]? {
-        let v = call("sound"), c = context.jsGlobalContextRef; guard v.isObject, let p = JSObjectGetTypedArrayBytesPtr(c, v.jsValueRef, nil) else { return nil }
+    func soundtrack() -> [Float]? { samples(call("sound")) }
+    /// Somebody murmurs these words.
+    func talk(_ who: String, _ text: String, most: Double) -> [Float]? { samples(call("talk", [who, text, most])) }
+    private func samples(_ v: JSValue) -> [Float]? {
+        let c = context.jsGlobalContextRef; guard v.isObject, let p = JSObjectGetTypedArrayBytesPtr(c, v.jsValueRef, nil) else { return nil }
         let n = JSObjectGetTypedArrayLength(c, v.jsValueRef, nil), o = JSObjectGetTypedArrayByteOffset(c, v.jsValueRef, nil); return Array(UnsafeBufferPointer(start: (p + o).assumingMemoryBound(to: Float.self), count: n))
     }
     var reelLength: Double { call("length").toDouble() }

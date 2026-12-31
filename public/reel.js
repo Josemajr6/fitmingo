@@ -15,6 +15,8 @@
     return out.map(([k, b]) => { const x = { k, b, t: at * BEAT }; at += b; return x; });
   }
   const len = d => { const p = plan(d), l = p[p.length - 1]; return l.t + l.b * BEAT; }, cuts = d => plan(d).slice(1).map(x => x.t);
+  /* Who talks in each scene, and for how long there is. */
+  const talks = d => plan(d).filter(x => /^(roast|said)/.test(x.k)).map(x => ({ t: x.t + .1, room: x.b * BEAT - .3, who: d.who, text: (d.kind === 'coach' ? d.said : d.lines)[+x.k.slice(-1)] || '' })), track = d => Tunes.over(Tunes.make(d.tune, len(d), cuts(d)), talks(d));
   const clamp = v => Math.max(0, Math.min(1, v)), ease = v => 1 - Math.pow(1 - clamp(v), 3);
   const font = (g, size, weight) => { g.font = `${weight || 800} ${size}px ${FONT}`; };
   const fill = (g, color) => { g.fillStyle = color; g.fillRect(0, 0, W, H); };
@@ -126,10 +128,10 @@
       document.addEventListener('visibilitychange', hide);
       rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); }; rec.onerror = () => { bad = 'error'; stop(); };
       rec.onstop = () => { document.removeEventListener('visibilitychange', hide); stream.getTracks().forEach(x => x.stop()); ctx.close(); if (bad || !chunks.length) return reject(new Error(bad || 'empty')); const mime = type.split(';')[0]; resolve(new File(chunks, 'fitmingo.' + (mime === 'video/mp4' ? 'mp4' : 'webm'), { type: mime })); };
-      rec.start(500); if (!quiet(d)) { const clip = Tunes.make(d.tune, LEN, cuts(d)), buf = ctx.createBuffer(1, clip.length, Tunes.RATE), n = ctx.createBufferSource(); buf.copyToChannel(clip, 0); n.buffer = buf; n.connect(dest); n.start(); } const t0 = performance.now();
+      rec.start(500); if (!quiet(d)) { const clip = track(d), buf = ctx.createBuffer(1, clip.length, Tunes.RATE), n = ctx.createBufferSource(); buf.copyToChannel(clip, 0); n.buffer = buf; n.connect(dest); n.start(); } const t0 = performance.now();
       (function tick() { if (rec.state === 'inactive') return; const t = (performance.now() - t0) / 1000; draw(g, Math.min(t, LEN), d); onProgress(Math.min(1, t / LEN)); if (t >= LEN) stop(); else requestAnimationFrame(tick); })();
     }));
   }
   function still(d) { return new Promise(r => { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; draw(cv.getContext('2d'), len(d) - .1, d); cv.toBlob(b => r(new File([b], 'fitmingo.png', { type: 'image/png' })), 'image/png'); }); }
-  window.Reel = { W, H, KINDS: Object.keys(PLAN), HIDE, PALETTE, len, cuts, draw, record, still, image, canRecord, card };
+  window.Reel = { W, H, KINDS: Object.keys(PLAN), HIDE, PALETTE, len, cuts, track, draw, record, still, image, canRecord, card };
 })();

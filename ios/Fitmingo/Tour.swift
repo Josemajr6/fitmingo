@@ -36,16 +36,17 @@ struct Tour: View {
 /// Your trainer on the whole screen: the first time, about what Hevy already says of you, and every Monday, about your week.
 struct Moment: Decodable, Equatable {
     struct Row: Codable, Hashable { var name: String, value: String, diff: String }
-    var id: String, kind: String, name: String, color: String, face: FaceParts?, text: String, title: String, sub: String, rows: [Row]
+    var id: String, kind: String, from: String, name: String, color: String, face: FaceParts?, text: String, title: String, sub: String, rows: [Row]
 }
 struct MomentScreen: View {
     @Environment(Model.self) private var model
+    @State private var voice = Voice()
     var moment: Moment
     var body: some View {
         let m = moment, tint = Color(hex: m.color)
         VStack(spacing: 0) {
             VStack(spacing: 14) {
-                Say(text: m.text, small: m.name, font: .title2)
+                Say(text: m.text, small: m.name, font: .title2, said: voice.said)
                 Image(uiImage: model.avatar(m.face, bare: true, size: 1100)).resizable().scaledToFit().frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom).accessibilityHidden(true)
             }.padding(.horizontal, 20).padding(.top, 12)
             VStack(alignment: .leading, spacing: 14) {
@@ -62,7 +63,7 @@ struct MomentScreen: View {
                 Button(T(m.kind == "first" ? "mo_go" : "mo_quest")) { if m.kind != "first" { model.tab = .quest }; close() }.buttonStyle(Big(fill: .raised, ink: .paper))
                 if m.kind != "first" { Button(T("mo_close"), action: close).font(.headline).frame(maxWidth: .infinity, minHeight: 44) }
             }.padding(20).frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true).background { Color.night.ignoresSafeArea() }
-        }.background { tint.ignoresSafeArea() }.accessibilityAddTraits(.isModal).onAppear { Sound.message.play() }
+        }.background { tint.ignoresSafeArea() }.accessibilityAddTraits(.isModal).task { await voice.say(m.from, m.text) }.onDisappear { voice.stop() }
     }
     private func close() { withAnimation(.snappy) { Phone.shared.dismiss(moment) } }
 }

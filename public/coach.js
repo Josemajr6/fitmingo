@@ -110,6 +110,7 @@
   /* The last things whoever trains you said about your workouts, and their face. */
   const worth = s => { const l = told(s).filter(m => m.replies.length).reverse(); return l.filter(m => m.from === l[0].from); };
   const quotes = s => { const l = worth(s).slice(0, 3).map(m => m.text); return l.length ? l : coachLines(Bridge.state()).slice(0, 3); };
+  const talker = s => (worth(s)[0] || { from: 'tito' }).from;
   const speaker = s => { const m = worth(s)[0], p = m && JSON.parse(Bridge.people()).find(x => x.key === m.from); return p && p.face ? J(p.face) : ''; };
-  Object.assign(Bridge, { tell, told, records, lastWeek, quotes, speaker });
+  Object.assign(Bridge, { tell, told, records, lastWeek, quotes, talker, speaker });
 })();

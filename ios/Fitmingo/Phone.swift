@@ -13,6 +13,7 @@ import SwiftUI
     private(set) var moods: [Mood] = []
     /// What your trainer has to say on the whole screen now, from moment.js.
     private(set) var moment: Moment?
+    @ObservationIgnored private let voice = Voice()
     /// The message whose answer is still being typed.
     private(set) var typing: String?
     /// Messages screens on show. They are light, so the clock above turns dark.
@@ -81,7 +82,7 @@ import SwiftUI
     func reply(_ m: Message, _ i: Int) {
         guard kept.answers[m.id] == nil else { return }
         withAnimation(.snappy) { kept.answers[m.id] = i; kept.times = (kept.times ?? [:]).merging([m.id: Date.now.timeIntervalSince1970 * 1000]) { $1 }; typing = m.id }; save(); Sound.reply.play()
-        Task { try? await Task.sleep(for: .seconds(1.3)); if typing == m.id { withAnimation(.snappy) { typing = nil }; Sound.message.play() } }
+        Task { try? await Task.sleep(for: .seconds(1.3)); if typing == m.id { withAnimation(.snappy) { typing = nil }; if m.retorts.indices.contains(i) { await voice.say(m.from, m.retorts[i], most: 2.2) } else { Sound.message.play() } } }
     }
 }
 

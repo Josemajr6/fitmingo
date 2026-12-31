@@ -25,4 +25,8 @@ for (const es of [true, false]) for (const full of [true, false]) {
   is('one workout', [w(0)], 'start,char,roast,week,coach'); ok('weeks fit the log', /time[56]/.test(open([w(12), w(20), w(33)])) && !/week/.test(open([w(12), w(20), w(33)])));
   { const x = open([w(1, 70), w(4), w(6), w(8)]); ok('a record at last', /week,pr,coach/.test(x) && !/start/.test(x), x); }
   Bridge.load(J2([w(12), w(20), w(33)]), J2({ bw: 80, scale: 1, unit: 'kg', name: 'Ana', face: {} })); const d = Bridge.reel('time', '', null, null, false, '{}', null, '{}'); ok('no empty weeks in the video', d.span === 5 || d.span === 6, d.span); for (let x = 0; x < Reel.len(d); x += .1) Reel.draw(g, x, d); }
+/* The voices: everybody has one, it fits, it is clean, and it is always the same. */
+{ const all = JSON.parse(Bridge.people()).map(p => p.key); ok('a voice for everybody', all.every(k => Tunes.VOICES.includes(k)), all);
+  for (const k of all) for (const t of ['166 series de torso y 6 de pierna en 28 días. Por arriba, portero de discoteca. Por abajo, flamenco.', 'Why? Yes, 5!', '...', '']) { const v = Tunes.talk(k, t, 2), top = v.reduce((m, x) => Math.max(m, Math.abs(x)), 0); ok('voice ' + k, v.length <= 2.01 * 44100 && top <= .81 && v.every(x => x === x) && (/[a-z]/i.test(t) ? top > .7 : !v.length), v.length + ' ' + top); }
+  const a = Tunes.talk('gran', 'Hola', 6), b = Tunes.talk('gran', 'Hola', 6); ok('the same words sound the same', a.length === b.length && a.every((x, i) => x === b[i])); }
 print(bad ? bad + ' FAILED' : 'ALL PASSED');

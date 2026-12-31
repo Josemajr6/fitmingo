@@ -100,10 +100,13 @@ struct Landing: View {
 /// What somebody says, over their head.
 struct Say: View {
     var text: String, small = "", font = Font.title3
+    /// How much of it has been said, from 0 to 1. The rest already takes its place.
+    var said = 1.0
+    private var words: AttributedString { var a = AttributedString(text); let n = Int((Double(a.characters.count) * said).rounded(.up)); if n < a.characters.count { a[a.index(a.startIndex, offsetByCharacters: max(0, n))...].foregroundColor = .clear }; return a }
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             if !small.isEmpty { Text(small).font(.footnote) }
-            Text(text).font(font.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+            Text(words).accessibilityLabel(text).font(font.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
         }.multilineTextAlignment(.leading).padding(.horizontal, 16).padding(.vertical, 14).frame(maxWidth: .infinity, alignment: .leading).foregroundStyle(Color.night)
             .background(Color.paper, in: .rect(cornerRadius: 18))
             .overlay(alignment: .bottom) { Path { p in p.move(to: .zero); p.addLine(to: CGPoint(x: 24, y: 0)); p.addLine(to: CGPoint(x: 12, y: 12)) }.fill(Color.paper).frame(width: 24, height: 12).offset(y: 11) }
