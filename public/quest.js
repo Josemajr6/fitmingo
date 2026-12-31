@@ -49,7 +49,7 @@
 
   const goal = (g, c) => `<div class="goal" style="--c:${g.gold ? 'var(--sun)' : c}"><span class="dot ${g.done ? 'ok' : ''}">${icon(g.gold ? 'medal' : 'check')}</span><div>${g.gold ? `<small class="tint">${T('q_gold')}</small>` : ''}<div class="line"><b>${esc(g.text)}</b><b class="${g.done ? 'tint' : ''}">${g.now} / ${g.goal}</b></div>${meter(g.now / Math.max(1, g.goal))}</div></div>`; App.goal = goal;
 
-  /* A reward as it will look: on your own character, as colours, as a name, or as the guest. */
+  /* A reward as it will look: on your own character, as colors, as a name, or as the guest. */
   function art(p, size) {
     if (p.part) return pic({ ...S.profile.face, [p.part]: p.value }, size); if (p.kind === 'duo') return pic(phone.person(p.coach).face, size);
     if (p.kind === 'style') return `<span class="face bands" style="--s:${size}px">${p.colors.map(c => `<i style="background:${c}"></i>`).join('')}</span>`; return `<span class="face nick" style="--s:${size}px">${esc(p.name)}</span>`;

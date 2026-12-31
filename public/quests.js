@@ -65,7 +65,7 @@
     log: ['Apunta dos comidas o más {n} días', 'Log two or more meals on {n} days'], prot: ['Llega a tu proteína {n} días', 'Reach your protein on {n} days'], kcal: ['Quédate cerca de tus calorías {n} días', 'Stay close to your calories on {n} days'] };
   const SAY = { won: ['«{t}», hecha. Ven a cobrar.|Objetivos cumplidos: «{t}». Pásate cuando quieras.', '“{t}”, done. Come and collect.|“{t}”: all goals met. Drop by whenever you like.'], rank: ['Sin fichar|Novato|Fichaje|Titular|Capitán|Leyenda', 'Unsigned|Rookie|Contender|Starter|Captain|Legend'],
     left: ['Quedan {n} días', '{n} days left'], left1: ['Último día', 'Last day'], star: ['Sale en tus vídeos', 'Stars in your videos'] };
-  /* What each mission pays. Six per trainer: a hat, a nickname, a place, video colours, an outfit and the trainer in your video. */
+  /* What each mission pays. Six per trainer: a hat, a nickname, a place, video colors, an outfit and the trainer in your video. */
   const KIND = ['hat', 'nick', 'bg', 'style', 'top', 'duo'];
   const PRIZE = {
     charly: [[21, ['Laureles de oro', 'Golden laurels']], [0, ['Leyenda del barrio', 'Block Legend']], [18, ['Mi calle', 'My street']], [['#9bdc86', '#f2e25c', '#5cc4b8', '#f6f1f4'], ['Verde barrio', 'Block green']], [16, ['Camisa de cuadros del barrio', 'Block flannel']]],
@@ -185,7 +185,7 @@
     if (act === 'hire' && COACH[coach] && s.coach !== coach) { s.hires = (s.hires || (s.coach ? [[0, s.coach]] : [])).concat([[now, coach]]).slice(-20); s.coach = coach; s.active = null; }
     if (act === 'accept' && s.coach && !(s.active && s.active.won)) { const ch = passed(s, s.coach); s.active = { coach: s.coach, ch, t0: now, until: plus(dayOf(now), 8) - 1, goals: goals(s.coach, ch, now, food), won: null }; }
     if (act === 'collect' && s.active && s.active.won) { const a = s.active, r = rows(a.goals, a.t0, Math.min(now, a.until), food); s.log.push({ coach: a.coach, ch: a.ch, t0: a.t0, t: a.won, gold: r[r.length - 1].done }); s.active = null; }
-    /* Nicknames, colours and guests go on and off; clothes live in the profile. */
+    /* Nicknames, colors and guests go on and off; clothes live in the profile. */
     if (act === 'wear') { const p = prizes(s).find(x => x.id === coach); if (p && p.got && !p.part) s.kit = { ...s.kit, [p.kind]: p.on ? '' : p.coach }; }
     return J(s);
   }

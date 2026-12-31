@@ -98,7 +98,7 @@ struct Big: ButtonStyle {
     var fill = Color.paper, ink = Color.night
     @Environment(\.isEnabled) private var on
     func makeBody(configuration c: Configuration) -> some View {
-        c.label.font(.body.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 52).background(fill, in: .rect(cornerRadius: 14)).foregroundStyle(ink).opacity(on ? c.isPressed ? 0.75 : 1 : 0.5)
+        c.label.font(.body.weight(.semibold)).minimumScaleFactor(0.8).padding(.horizontal, 10).frame(maxWidth: .infinity, minHeight: 52).background(fill, in: .rect(cornerRadius: 14)).foregroundStyle(ink).opacity(on ? c.isPressed ? 0.75 : 1 : 0.5)
     }
 }
 struct Press: ButtonStyle { func makeBody(configuration c: Configuration) -> some View { c.label.scaleEffect(c.isPressed ? 0.98 : 1).animation(.snappy(duration: 0.15), value: c.isPressed) } }

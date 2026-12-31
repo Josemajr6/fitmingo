@@ -81,7 +81,7 @@ Hammer Curl (Cable) | Martillo con cable: herramienta profesional. § A corded h
 Cross Body Hammer Curl | Cruzas el cuerpo y la meta. § You crossed your body and the line. | Te has cruzado con el fracaso y le has saludado. § You ran into failure and waved hello.
 Concentration Curl | Concentración total. No has oído ni el teléfono. § Total focus. You did not even hear the phone. | Concentración, decía. ¿En qué pensabas? § Concentration, it said. What were you thinking about?
 Preacher Curl (Barbell) | Amén. § Amen. | Ese sermón se ha quedado corto. § That sermon was too short.
-Preacher Curl (Dumbbell) | Predicas con el ejemplo. § You practise what you preach. | Penitencia: volver mejor. § Your penance: come back stronger.
+Preacher Curl (Dumbbell) | Predicas con el ejemplo. § You practice what you preach. | Penitencia: volver mejor. § Your penance: come back stronger.
 Preacher Curl (Machine) | La máquina se ha convertido. § The machine is a believer now. | Ni rezando subía. § Not even prayer moved it.
 Reverse Curl (Barbell) | Antebrazos de abrir cualquier bote. § Forearms that open any jar. | El bote de pepinillos sigue cerrado. § The pickle jar is still shut.
 Reverse Curl (Dumbbell) | Del revés y mejor que muchos del derecho. § Upside down and better than most the right way up. | Al revés te lo has tomado hoy. § You took it the wrong way round today.
@@ -150,7 +150,7 @@ Flutter Kicks | Con esas patadas cruzas la bahía. § With those kicks you could
 Dead Bug | Bicho muerto, récord vivo. § Dead bug, live record. | Has bordado el papel de bicho. § You really got into character.
 Burpee | Nadie quiere hacerlos y tú haces más. § Nobody wants them and you do more. | Te has tirado al suelo. Faltaba lo otro. § You got down on the floor. There was a second part.
 Jumping Jack | Has sacudido hasta las lámparas. § You shook the light fittings. | Salto de quien ha visto un charco. § The jump of someone avoiding a puddle.
-Ball Slams | El balón ha pedido perdón sin saber por qué. § The ball apologised without knowing why. | El balón ha botado de alegría. Mal síntoma. § The ball bounced happily. Bad sign.
+Ball Slams | El balón ha pedido perdón sin saber por qué. § The ball apologized without knowing why. | El balón ha botado de alegría. Mal síntoma. § The ball bounced happily. Bad sign.
 Wall Ball | La pared tiene tu marca. En los dos sentidos. § You left a mark on that wall. Both kinds. | La pared ha ganado a los puntos. § The wall won on points.
 Plank | Se podría cenar encima de ti. § One could have dinner on you. | La mesa cojeaba. § The table was wobbly.
 Side Plank | De lado y más firme que un muro. § On your side and steadier than a wall. | El muro tenía grietas. § The wall had cracks.
