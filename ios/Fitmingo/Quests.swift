@@ -4,8 +4,8 @@ import SwiftUI
 @MainActor @Observable final class Quests {
     static let shared = Quests()
     struct Goal: Decodable, Hashable { var text: String, now: Int, goal: Int, done: Bool, gold: Bool }
-    struct Card: Decodable, Equatable { var prize: String, coach: String, number: Int, season: Int, title: String, brief: String, goals: [Goal], phase: String, left: String, until: Double, nudge: String, chase: Bool, session: Bool; var golden: Bool { goals.last?.done == true } }
-    struct Step: Decodable, Hashable { var title: String, prize: String, state: String }
+    struct Card: Decodable, Equatable { var prize: String, extra: String, coach: String, number: Int, season: Int, title: String, brief: String, goals: [Goal], phase: String, left: String, until: Double, nudge: String, chase: Bool, session: Bool; var golden: Bool { goals.last?.done == true } }
+    struct Step: Decodable, Hashable { var title: String, prize: String, extra: String, golden: Bool, state: String }
     /// Something a mission pays with. part and value are set for what the character wears.
     struct Prize: Decodable, Identifiable, Equatable { var id: String, coach: String, kind: String, name: String, what: String, from: String, part: String?, value: Int, colors: [String], got: Bool, on: Bool }
     struct Coach: Decodable, Identifiable { var key: String, name: String, about: String, how: String, rec: Bool, hired: Bool, done: Int, season: Int, path: [Step]; var id: String { key } }
@@ -14,6 +14,8 @@ import SwiftUI
     private(set) var board: Board?
     /// The food trainer only makes sense for whoever logs meals.
     var coaches: [Coach] { (board?.coaches ?? []).filter { $0.key != "tray" || $0.hired || Model.shared.profile.meals } }
+    /// The rewards of the trainers on offer, and the gold ones.
+    var prizes: [Prize] { let keys = Set(coaches.map(\.key)); return (board?.prizes ?? []).filter { $0.coach.isEmpty || $0.got || keys.contains($0.coach) } }
     /// The mission just finished, while its screen is up.
     var won: Card?
     /// Goals before the workout being saved.
@@ -162,6 +164,7 @@ private struct Briefing: View {
     @Environment(Model.self) private var model
     var card: Quests.Card, start: () -> Void, help: () -> Void
     private var quests: Quests { .shared }
+    private func prize(_ id: String) -> Quests.Prize? { Quests.shared.board?.prizes.first { $0.id == id } }
     var body: some View {
         let p = Phone.shared.person(card.coach), tint = p?.tint ?? .sun
         VStack(alignment: .leading, spacing: 0) {
@@ -179,7 +182,9 @@ private struct Briefing: View {
                 Text(card.brief).font(.title3).fixedSize(horizontal: false, vertical: true)
                 VStack(alignment: .leading, spacing: 16) { ForEach(card.goals, id: \.self) { GoalRow(goal: $0, tint: tint) } }
                 if card.phase == "on" { note(T("q_auto")) }
-                if let z = quests.board?.prizes.first(where: { $0.id == card.prize }) { Reward(prize: z, tint: tint) } else if card.season > 1 { note(T("pz_season", ["x": p?.name ?? ""])) }
+                let z = prize(card.prize), x = prize(card.extra)
+                if z != nil || x != nil { HStack(alignment: .top, spacing: 14) { if let z { Reward(prize: z, tint: tint, label: "pz_win") }; if let x { Reward(prize: x, tint: .sun, label: "pz_winG") } } }
+                if card.season > 1 { note(T(quests.board?.prizes.contains { $0.coach == card.coach && !$0.got } == true ? "pz_left" : "pz_season", ["x": p?.name ?? ""])) }
                 if !card.left.isEmpty { Label(card.left, systemImage: "clock").font(.headline).foregroundStyle(tint) }
                 actions(tint)
             }.padding(18).frame(maxWidth: .infinity, alignment: .leading).background(Color(hex: 0x060607))
@@ -264,7 +269,7 @@ private struct CoachPage: View {
                                 let s = c.path[i], on = s.state != "lock"
                                 HStack(spacing: 16) {
                                     Text("\(i + 1)").font(.loud(36)).monospacedDigit().foregroundStyle(s.state == "now" ? tint : on ? .paper : Color(hex: 0x6d6b72)).frame(width: 30, alignment: .leading)
-                                    VStack(alignment: .leading, spacing: 2) { Text(s.title).font(.headline).foregroundStyle(on ? Color.paper : Color(hex: 0x9a989e)); Label(s.prize, systemImage: "gift.fill").labelStyle(Snug()).font(.subheadline).foregroundStyle(on ? tint : Color(hex: 0x9a989e)) }; Spacer()
+                                    VStack(alignment: .leading, spacing: 2) { Text(s.title).font(.headline).foregroundStyle(on ? Color.paper : Color(hex: 0x9a989e)); Label(s.prize, systemImage: "gift.fill").labelStyle(Snug()).font(.subheadline).foregroundStyle(on ? tint : Color(hex: 0x9a989e)); Label(s.extra, systemImage: "medal.fill").labelStyle(Snug()).font(.subheadline).foregroundStyle(s.golden ? Color.sun : Color(hex: 0x9a989e)) }; Spacer()
                                     Image(systemName: s.state == "gold" ? "medal.fill" : s.state == "done" ? "checkmark" : s.state == "now" ? "arrow.left" : "lock.fill").foregroundStyle(s.state == "gold" ? Color.sun : s.state == "now" ? tint : on ? .paper : Color(hex: 0x6d6b72))
                                         .accessibilityLabel(T(["gold": "q_wonGold", "done": "q_done", "now": "q_now"][s.state] ?? "q_lock"))
                                 }.frame(minHeight: 64).accessibilityElement(children: .combine)
@@ -298,6 +303,7 @@ private struct QuestWon: View {
                     Text(card.title).font(.loud(40)).foregroundStyle(tint).lineLimit(1).minimumScaleFactor(0.6)
                     ForEach(quests.fresh) { z in PrizeLine(prize: z, tint: tint) }
                     if quests.fresh.isEmpty { ForEach(card.goals.filter { !$0.gold }, id: \.self) { g in Label(g.text, systemImage: "checkmark").font(.headline) } }
+                    if !card.golden, let z = b?.prizes.first(where: { $0.id == card.extra && !$0.got }) { Text(T("pz_missed", ["x": z.name])).foregroundStyle(Color.dim).fixedSize(horizontal: false, vertical: true) }
                     if card.golden { Label(T("q_wonGold"), systemImage: "medal.fill").font(.headline).foregroundStyle(Color.sun) }
                     if let b { Text(b.rank + ". " + T("q_total", ["n": b.done, "g": b.gold])).foregroundStyle(Color.dim) }
                     Button(T("q_next")) { dismiss() }.buttonStyle(Big(fill: tint)).padding(.top, 4)
@@ -319,7 +325,7 @@ struct PrizeArt: View {
     var prize: Quests.Prize, size: CGFloat = 72
     var body: some View {
         Group {
-            if let part = prize.part { Image(uiImage: model.avatar(model.profile.face.merging([part: prize.value]) { $1 }, size: 300)).resizable() }
+            if let part = prize.part { Image(uiImage: model.avatar(model.profile.face.merging(part == "ink" ? [part: prize.value, "top": 1] : [part: prize.value]) { $1 }, size: size > 100 ? 600 : 300)).resizable() }
             else if prize.kind == "style" { VStack(spacing: 0) { ForEach(prize.colors, id: \.self) { Color(hex: $0) } } }
             else if prize.kind == "duo" { let p = Phone.shared.person(prize.coach); Image(uiImage: model.avatar(p?.face, size: 300)).resizable() }
             else { Color.paper.overlay { Text(prize.name).font(.loud(size * 0.2)).multilineTextAlignment(.center).minimumScaleFactor(0.5).foregroundStyle(Color.night).padding(size * 0.1) } }
@@ -329,11 +335,11 @@ struct PrizeArt: View {
 
 /// What the mission under way pays.
 private struct Reward: View {
-    var prize: Quests.Prize, tint: Color
+    var prize: Quests.Prize, tint: Color, label: String
     var body: some View {
-        HStack(spacing: 14) {
-            PrizeArt(prize: prize, size: 84)
-            VStack(alignment: .leading, spacing: 2) { Text(T("pz_win")).font(.subheadline).foregroundStyle(tint); Text(prize.name).font(.title3.weight(.bold)).fixedSize(horizontal: false, vertical: true); Text(prize.what).font(.subheadline).foregroundStyle(Color.dim) }
+        VStack(alignment: .leading, spacing: 8) {
+            PrizeArt(prize: prize, size: 96)
+            VStack(alignment: .leading, spacing: 2) { Text(T(label)).font(.subheadline).foregroundStyle(tint); Text(prize.name).font(.headline).fixedSize(horizontal: false, vertical: true) }
         }.frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .combine)
     }
 }
@@ -354,12 +360,12 @@ private struct PrizeLine: View {
 }
 @MainActor private func wearText(_ p: Quests.Prize, _ on: Bool) -> String { T(p.part != nil ? (on ? "pz_off" : "pz_wear") : on ? "pz_stop" : "pz_use") }
 
-/// The way in from the tab: the next things to win and how many are yours.
+/// The way in from the tab: the last things won and how many are yours.
 private struct PrizeRow: View {
     var body: some View {
-        let all = Quests.shared.board?.prizes ?? [], got = all.filter(\.got)
+        let all = Quests.shared.prizes, got = all.filter(\.got), shown = got.filter { $0.kind != "nick" }.suffix(3)
         HStack(spacing: 12) {
-            HStack(spacing: 6) { ForEach((got.filter { $0.kind != "nick" }.suffix(3) + all.filter { !$0.got }).prefix(3)) { z in PrizeArt(prize: z, size: 52) } }
+            HStack(spacing: 6) { ForEach(shown.isEmpty ? all.prefix(3) : shown) { z in PrizeArt(prize: z, size: 52) } }
             Text(T("pz_n", ["n": got.count, "m": all.count])).font(.headline); Spacer(); Image(systemName: "chevron.right").foregroundStyle(Color.dim)
         }.tile()
     }
@@ -369,7 +375,7 @@ private struct PrizePage: View {
     @State private var open: Quests.Prize?
     private var quests: Quests { .shared }
     var body: some View {
-        let all = quests.board?.prizes ?? []
+        let all = quests.prizes
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
                 VStack(alignment: .leading, spacing: 4) { Text(T("pz_t")).font(.loud(58, .largeTitle)).accessibilityAddTraits(.isHeader); Text(T("pz_n", ["n": all.filter(\.got).count, "m": all.count])).font(.title3); Text(T("pz_how")).foregroundStyle(Color.dim) }
@@ -382,12 +388,13 @@ private struct PrizePage: View {
     private func group(_ key: String, _ all: [Quests.Prize]) -> some View {
         let p = Phone.shared.person(key)
         return VStack(alignment: .leading, spacing: 12) {
-            Text(p?.name ?? T("pz_golds")).font(.loud(30)).foregroundStyle(p?.tint ?? .sun).accessibilityAddTraits(.isHeader)
+            let mine = all.filter { $0.coach == key }
+            HStack(alignment: .firstTextBaseline) { Text(p?.name ?? T("pz_golds")).font(.loud(30)).foregroundStyle(p?.tint ?? .sun).accessibilityAddTraits(.isHeader); Spacer(); Text("\(mine.filter(\.got).count) / \(mine.count)").font(.headline).monospacedDigit() }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: 3), spacing: 16) {
-                ForEach(all.filter { $0.coach == key }) { z in
+                ForEach(mine) { z in
                     Button { open = z } label: {
                         VStack(spacing: 6) {
-                            PrizeArt(prize: z, size: 92).opacity(z.got ? 1 : 0.45).overlay(alignment: .bottomTrailing) { mark(z) }
+                            PrizeArt(prize: z, size: 92).opacity(z.got ? 1 : 0.7).overlay(alignment: .bottomTrailing) { mark(z) }
                             Text(z.name).font(.footnote).multilineTextAlignment(.center).foregroundStyle(z.got ? Color.paper : Color(hex: 0xa5a3a9)).fixedSize(horizontal: false, vertical: true)
                         }.frame(maxWidth: .infinity)
                     }.buttonStyle(Press()).accessibilityLabel("\(z.name), \(z.got ? z.what : T("pz_lock"))")

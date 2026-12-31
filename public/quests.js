@@ -65,7 +65,7 @@
     log: ['Apunta dos comidas o más {n} días', 'Log two or more meals on {n} days'], prot: ['Llega a tu proteína {n} días', 'Reach your protein on {n} days'], kcal: ['Quédate cerca de tus calorías {n} días', 'Stay close to your calories on {n} days'] };
   const SAY = { won: ['«{t}», hecha. Ven a cobrar.|Objetivos cumplidos: «{t}». Pásate cuando quieras.', '“{t}”, done. Come and collect.|“{t}”: all goals met. Drop by whenever you like.'], rank: ['Sin fichar|Novato|Fichaje|Titular|Capitán|Leyenda', 'Unsigned|Rookie|Contender|Starter|Captain|Legend'],
     left: ['Quedan {n} días', '{n} days left'], left1: ['Último día', 'Last day'], star: ['Sale en tus vídeos', 'Stars in your videos'] };
-  /* What each mission pays. Six per trainer: a hat, a nickname, a place, video colors, an outfit and the trainer in your video. */
+  /* What each mission pays. Twelve per trainer: passing pays a hat, a nickname, a place, video colors, an outfit and the trainer in your video; the gold goal pays EXTRA. */
   const KIND = ['hat', 'nick', 'bg', 'style', 'top', 'duo'];
   const PRIZE = {
     charly: [[21, ['Laureles de oro', 'Golden laurels']], [0, ['Leyenda del barrio', 'Block Legend']], [18, ['Mi calle', 'My street']], [['#9bdc86', '#f2e25c', '#5cc4b8', '#f6f1f4'], ['Verde barrio', 'Block green']], [16, ['Camisa de cuadros del barrio', 'Block flannel']]],
@@ -74,6 +74,15 @@
     tony: [[18, ['Sombrero blanco', 'White fedora']], [0, ['Nunca Falla', 'Never Skips']], [21, ['Villa con piscina', 'Villa with a pool']], [['#ff9dc0', '#5fe0d5', '#ffe9b5', '#ffb6e6'], ['Villa rosa', 'Pink villa']], [19, ['Traje blanco', 'White suit']]],
     tray: [[19, ['Hamburguesa en la cabeza', 'Burger hat']], [0, ['Doble de Todo', 'Double Everything']], [22, ['Mesa del fondo', 'Corner booth']], [['#ffc93d', '#ff7a5c', '#9be07a', '#ffb46b'], ['Kétchup y mostaza', 'Ketchup and mustard']], [20, ['Camiseta de hamburguesa', 'Burger T-shirt']]],
     luz: [[20, ['Casco de moto', 'Motorbike helmet']], [0, ['Todoterreno', 'All-Terrain']], [23, ['Carretera al amanecer', 'Road at dawn']], [['#c3aeff', '#ff7fa5', '#ffb46b', '#8eeec3'], ['Amanecer', 'Dawn']], [21, ['Chupa de motera', 'Biker jacket']]] };
+  /* One more per mission for whoever also meets its gold goal, all in the trainer's own style. */
+  const MORE = ['neck', 'ink', 'glasses', 'hat', 'bg', 'top'], FIRST = { neck: 10, ink: 7, glasses: 14, hat: 22, bg: 24, top: 22 };
+  const EXTRA = {
+    charly: [['Cadena con disco', 'Weight plate chain'], ['Corona tatuada', 'Crown tattoo'], ['Gafas verde barrio', 'Block green shades'], ['Pañuelo del barrio', 'Block bandana'], ['Banco de press', 'Bench press rack'], ['Chándal del barrio', 'Block tracksuit']],
+    travis: [['Cadena del rayo', 'Lightning chain'], ['Cactus tatuado', 'Cactus tattoo'], ['Gafas con esparadrapo', 'Taped glasses'], ['Cubo en la cabeza', 'Bucket hat, literally'], ['Tormenta en el desierto', 'Desert storm'], ['Mono naranja', 'Orange jumpsuit']],
+    goran: [['Cadena del bolo', 'Bowling pin chain'], ['Bola de bolos tatuada', 'Bowling ball tattoo'], ['Gafas de esquí', 'Ski goggles'], ['Casco de bici', 'Bike helmet'], ['Cumbre nevada', 'Snowy summit'], ['Jersey de la abuela', 'Grandma’s sweater']],
+    tony: [['Diamante rosa', 'Pink diamond'], ['Flamenco tatuado', 'Flamingo tattoo'], ['Gafas rosas de piloto', 'Pink aviators'], ['Flotador de flamenco', 'Flamingo float'], ['Yate al atardecer', 'Yacht at sunset'], ['Albornoz rosa', 'Pink bathrobe']],
+    tray: [['Cadena de patatas fritas', 'French fries chain'], ['Hamburguesa tatuada', 'Burger tattoo'], ['Gafas de pizza', 'Pizza glasses'], ['Gorro de chef', 'Chef hat'], ['Lluvia de hamburguesas', 'Burger rain'], ['Delantal de la casa', 'House apron']],
+    luz: [['Llave de la moto', 'Motorbike key'], ['Luna tatuada', 'Moon tattoo'], ['Gafas de motera', 'Biker goggles'], ['Boina roja', 'Red beret'], ['Ciudad de neón', 'Neon city'], ['Mono de carreras', 'Racing suit']] };
   /* Gold medals pay apart. */
   const GOLD = [[3, 'glasses', 13, ['Gafas de oro', 'Gold shades']], [8, 'neck', 9, ['Cadena con barra de oro', 'Gold barbell chain']], [18, 'skin', 10, ['Piel de oro', 'Golden skin']]];
   const fill = (s, v) => { for (const k in v) s = s.split('{' + k + '}').join(v[k]); return s; }, name = k => T('c_' + k);
@@ -153,14 +162,17 @@
   const read = s => { try { const o = JSON.parse(s); if (o && Array.isArray(o.log)) return o; } catch (e) { } return { coach: null, active: null, log: [] }; };
   function prizes(s) {
     const gold = s.log.filter(x => x.gold).length, kit = s.kit || {}, out = [];
-    for (const k of KEYS) KIND.forEach((kind, i) => { const [v, label] = PRIZE[k][i] || [0, null], part = i % 2 ? null : kind, got = passed(s, k) > i;
-      out.push({ id: k + i, coach: k, kind, name: label ? L(label) : fill(T('pz_duoN'), { x: name(k) }), what: T('pz_' + kind), from: fill(T('pz_from'), { x: name(k), n: i + 1 }), part, value: part ? v : 0, colors: kind === 'style' ? v : [], got, on: got && !part && kit[kind] === k }); });
+    for (const k of KEYS) KIND.forEach((kind, i) => { const [v, label] = PRIZE[k][i] || [0, null], part = i % 2 ? null : kind, got = passed(s, k) > i, more = MORE[i];
+      out.push({ id: k + i, coach: k, kind, name: label ? L(label) : fill(T('pz_duoN'), { x: name(k) }), what: T('pz_' + kind), from: fill(T('pz_from'), { x: name(k), n: i + 1 }), part, value: part ? v : 0, colors: kind === 'style' ? v : [], got, on: got && !part && kit[kind] === k },
+        { id: k + i + 'g', coach: k, kind: more, name: L(EXTRA[k][i]), what: T('pz_x' + more), from: fill(T('pz_fromG'), { x: name(k), n: i + 1 }), part: more, value: FIRST[more] + KEYS.indexOf(k), colors: [], got: golden(s, k, i), on: false }); });
     GOLD.forEach(([n, part, value, label]) => out.push({ id: 'gold' + n, coach: '', kind: part, name: L(label), what: T('pz_' + part), from: fill(T('pz_gold'), { n, m: Math.min(n, gold) }), part, value, colors: [], got: gold >= n, on: false }));
     return out;
   }
   /* What the video wears: only things already won. */
   function kitOf(s) { const k = {}; for (const p of prizes(s)) if (p.on) k[p.kind] = p.coach; return k; }
   const look = kit => ({ nick: kit.nick ? L(PRIZE[kit.nick][1][1]) : '', colors: kit.style ? PRIZE[kit.style][3][0] : null });
+  /* Mission i of the trainer, passed with gold in any season. */
+  const golden = (s, k, i) => s.log.some(x => x.coach === k && x.gold && x.ch % SIZE === i);
   const passed = (s, k) => s.log.filter(x => x.coach === k).length, title = (k, ch) => L(COACH[k].m[ch % SIZE][0]);
   function check(s, now, food) { const a = s.active; if (a && !a.won) { const r = rows(a.goals, a.t0, Math.min(now, a.until), food); if (r.every(x => x.gold || x.done)) a.won = Math.min(now, a.until); } return s; }
 
@@ -172,12 +184,12 @@
     const food = JSON.parse(foodText || 'null'), s = kept = check(read(state), now, food), rec = best(now), ch = s.coach ? passed(s, s.coach) : 0; let card = null;
     if (s.coach) {
       const a = s.active, over = a && !a.won && now > a.until, list = a ? a.goals : goals(s.coach, ch, now, food), r = rows(list, a ? a.t0 : null, a ? Math.min(now, a.until) : now, food), days = a ? Math.ceil((a.until - now) / DAY) : 7;
-      card = { prize: ch < SIZE ? s.coach + ch : '', coach: s.coach, number: ch % SIZE + 1, season: Math.floor(ch / SIZE) + 1, title: title(s.coach, ch), brief: L(COACH[s.coach].m[ch % SIZE][1]), goals: r, phase: !a ? 'offer' : a.won ? 'won' : over ? 'over' : 'on', left: !a || a.won || over ? '' : days <= 1 ? L(SAY.left1) : fill(L(SAY.left), { n: days }), until: a ? a.until : 0, nudge: fill(L(NUDGE[s.coach][a ? 0 : 1]), { t: title(s.coach, ch) }), chase: !!a && !!a.won && now <= a.until && !r[r.length - 1].done, session: !!a && !over && !!plan(s, now) };
+      card = { prize: ch < SIZE ? s.coach + ch : '', extra: golden(s, s.coach, ch % SIZE) ? '' : s.coach + ch % SIZE + 'g', coach: s.coach, number: ch % SIZE + 1, season: Math.floor(ch / SIZE) + 1, title: title(s.coach, ch), brief: L(COACH[s.coach].m[ch % SIZE][1]), goals: r, phase: !a ? 'offer' : a.won ? 'won' : over ? 'over' : 'on', left: !a || a.won || over ? '' : days <= 1 ? L(SAY.left1) : fill(L(SAY.left), { n: days }), until: a ? a.until : 0, nudge: fill(L(NUDGE[s.coach][a ? 0 : 1]), { t: title(s.coach, ch) }), chase: !!a && !!a.won && now <= a.until && !r[r.length - 1].done, session: !!a && !over && !!plan(s, now) };
     }
     const n = s.log.length, gold = s.log.filter(x => x.gold).length;
     return J({ state: J(s), prizes: prizes(s), kit: J(kitOf(s)), card, done: n, gold, rank: L(SAY.rank).split('|')[n >= 24 ? 5 : n >= 12 ? 4 : n >= 6 ? 3 : n >= 2 ? 2 : n >= 1 ? 1 : 0], coaches: KEYS.map(k => {
       const p = passed(s, k), start = Math.floor(p / SIZE) * SIZE, mine = s.log.filter(x => x.coach === k);
-      return { key: k, name: name(k), about: L(COACH[k].about), how: L(COACH[k].how), rec: k === rec, hired: k === s.coach, done: p - start, season: start / SIZE + 1, path: COACH[k].m.map((m, i) => { const x = mine[start + i]; return { title: L(m[0]), prize: L((PRIZE[k][i] || [0, SAY.star])[1]), state: x ? (x.gold ? 'gold' : 'done') : start + i === p ? 'now' : 'lock' }; }) }; }) });
+      return { key: k, name: name(k), about: L(COACH[k].about), how: L(COACH[k].how), rec: k === rec, hired: k === s.coach, done: p - start, season: start / SIZE + 1, path: COACH[k].m.map((m, i) => { const x = mine[start + i]; return { title: L(m[0]), prize: L((PRIZE[k][i] || [0, SAY.star])[1]), extra: L(EXTRA[k][i]), golden: golden(s, k, i), state: x ? (x.gold ? 'gold' : 'done') : start + i === p ? 'now' : 'lock' }; }) }; }) });
   }
   /* hire, accept (also to try again), collect. Changing trainer drops the mission under way, never the finished ones. */
   function questAct(state, now, foodText, act, coach) {
