@@ -155,13 +155,13 @@ var Bridge = (function () {
   const plan = (paid, demo) => { since = demo || paid === 'pro' ? 0 : FREE; };
   const pays = () => !since;
   /* Each muscle's share, which Hevy gives everybody, or its sets, which are Hevy Pro's. */
-  const counted = l => { const all = l.reduce((k, m) => k + m.value, 0) || 1; return l.map(m => ({ ...m, text: pays() ? num(m.value) : Math.round(m.value / all * 100) + ' %' })); };
+  const counted = l => { const all = l.reduce((k, m) => k + m.value, 0) || 1; return l.map(m => ({ ...m, text: pays() ? num(m.value) : Math.round(m.value / all * 100) + T('pct') })); };
   const shows = t => !since || t > Date.now() - since * 864e5;
   /* Everything the exercise page shows, from the workouts we hold: one point per session, records, and each session's sets. */
   function detail(title) {
     const list = [];
     for (let i = W.length - 1; i >= 0; i--) { const sets = []; for (const e of W[i].exercises) if (e.title === title) sets.push(...e.sets); if (sets.length) list.push({ t: +new Date(W[i].start_time), title: W[i].title || '', all: sets, sets: sets.filter(s => s.type !== 'warmup') }); }
-    const every = list.flatMap(x => x.sets), c = every.length ? timed({ title, sets: every }) : /time|cardio/.test(Exercises.kind(title)), o = only(title, c, every), w = !c && every.some(s => s.weight_kg), U = ' ' + P.unit, big = v => comma(String(Math.round(v))), top = (l, f) => Math.max(0, ...l.map(f)), sum = (l, f) => l.reduce((n, s) => n + f(s), 0);
+    const every = list.flatMap(x => x.sets), c = every.length ? timed({ title, sets: every }) : /time|cardio/.test(Exercises.kind(title)), o = only(title, c, every), w = !c && every.some(s => s.weight_kg), U = ' ' + P.unit, big = v => String(Math.round(v)).replace(/\B(?=(\d{3})+$)/g, Lang.cur ? ',' : '.'), top = (l, f) => Math.max(0, ...l.map(f)), sum = (l, f) => l.reduce((n, s) => n + f(s), 0);
     const kg = s => shown(s.weight_kg || 0), vol = s => kg(s) * (s.reps || 0), min = s => (s.duration_seconds || 0) / per(o), km = s => (s.distance_meters || 0) / 1000, rm = s => shown(Bridge.kit.orm(s.weight_kg, s.reps));
     const text = s => setLine(s, c, o);
     const defs = c ? [['longest', l => top(l, min), v => num(v) + (o === 'a' ? ' s' : ' min')], ['far', l => sum(l, km), v => num2(v) + ' km']] : w ? [['heavy', l => top(l, kg), v => num(v) + U], ['orm', l => top(l, rm), v => num(v) + U], ['setVol', l => top(l, vol), v => big(v) + U], ['sesVol', l => sum(l, vol), v => big(v) + U]] : [['mostReps', l => top(l, s => s.reps || 0), v => big(v) + ' reps'], ['sesReps', l => sum(l, s => s.reps || 0), v => big(v) + ' reps']];

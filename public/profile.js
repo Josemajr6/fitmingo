@@ -7,7 +7,7 @@
   const chips = (act, list, on) => `<div class="chips">${list.map(([k, t]) => `<button data-act="${act}" data-k="${k}" aria-pressed="${k === on}">${esc(t)}</button>`).join('')}</div>`;
   const head = title => `<div class="wide">${App.back('me')}<h1 class="loud big">${esc(title)}</h1></div>`;
   const card = c => `<div class="pastwrap"><button class="ib" data-act="wmenu" data-id="${esc(c.id)}" aria-label="${esc(c.title)}, ${T('more')}">${icon('more')}</button><a class="card past" href="#/me/workout/${encodeURIComponent(c.id)}"><span><b>${esc(c.title)}</b><small class="dim">${esc(c.date)}</small></span>${nums(c)}${c.lines.map(l => `<span class="line start">${figure(l.title, 44)}<span>${esc(l.name)}</span></span>`).join('')}${c.more ? `<small class="dim">${c.more === 1 ? T('pf_more1') : T('pf_more', { n: c.more })}</small>` : ''}</a></div>`;
-  const bars = (list, text) => list.map(m => `<div class="job"><div class="line"><span>${esc(m.title)}</span><b>${esc(text(m))}</b></div>${meter(m.value / list[0].value, 'var(--strength)')}</div>`).join('');
+  const bars = (list, text, full) => list.map(m => `<div class="job"><div class="line"><span>${esc(m.title)}</span><b>${esc(text(m))}</b></div>${meter(full ? m.share / 100 : m.value / list[0].value, 'var(--strength)')}</div>`).join('');
 
   let shown = null;
   const read = i => { const l = shown.bars.length - 1, b = shown.bars[i = Math.max(0, Math.min(l, i))]; $('#pv-n').textContent = b.text; $('#pv-w').textContent = i === l ? T('pf_week') : T('pf_weekOf', { d: b.label }); document.querySelectorAll('.weekbars button').forEach((x, j) => x.setAttribute('aria-pressed', i === j)); };
@@ -38,7 +38,7 @@
   }
   function weight() {
     const l = get('weights', J(S.profile)), k = unit() === 'lb' ? LB : 1, now = App.num(S.profile.bw * k);
-    show(`<div class="page">${head(T('pf_body'))}<div><span class="dim">${T('weight')}</span><p class="loud big">${now} ${unit()}</p></div>${l.length > 1 ? `<div class="card">${App.line('kg', l, 'var(--cardio)', 0, p => p.text, true)}</div>` : ''}
+    show(`<div class="page">${head(T('pf_body'))}<div class="nowkg"><span class="dim">${T('weight')}</span><p class="loud big">${now} ${unit()}</p></div>${l.length > 1 ? `<div class="card">${App.line('kg', l, 'var(--cardio)', 0, p => p.text, true)}</div>` : ''}
       <form class="card" id="wform"><label class="kv"><span>${T('pf_today')} (${unit()})</span><input class="in num" id="wnew" inputmode="decimal" placeholder="${now}" autocomplete="off"></label><div id="werr"></div><button class="btn" style="background:var(--cardio)">${T('pf_weigh')}</button></form>
       ${l.length ? `<div class="card">${l.slice().reverse().slice(0, 30).map(x => `<div class="kv"><span class="dim">${esc(x.label)}</span><b>${esc(x.text)}</b></div>`).join('')}</div>` : ''}<small class="dim">${T('pf_bodyT')}</small></div>`);
   }
@@ -51,7 +51,7 @@
   App.weigh = kg => { S.profile = JSON.parse(Bridge.weigh(J(S.profile), kg, Date.now())); App.keep('sc_profile', S.profile); };
   function workout(id) {
     const w = get('workout', id); if (!w) return go('me');
-    show(`<div class="page cols"><div class="wide"><div class="line">${App.back('me')}<button class="ib" data-act="wmenu" data-id="${esc(id)}" aria-label="${esc(w.title)}, ${T('more')}">${icon('more')}</button></div><h1 class="loud big">${esc(w.title)}</h1></div><section><p class="dim">${esc(w.date)}</p>${nums(w)}${w.split.length ? `<div class="card"><h3>${T('pf_split')}</h3>${bars(w.split.slice(0, 6), m => m.share + ' %')}</div>` : ''}</section>
+    show(`<div class="page cols"><div class="wide"><div class="line">${App.back('me')}<button class="ib" data-act="wmenu" data-id="${esc(id)}" aria-label="${esc(w.title)}, ${T('more')}">${icon('more')}</button></div><h1 class="loud big">${esc(w.title)}</h1></div><section><p class="dim">${esc(w.date)}</p>${nums(w)}${w.split.length ? `<div class="card"><h3>${T('pf_split')}</h3>${bars(w.split.slice(0, 6), m => m.share + T('pct'), true)}</div>` : ''}</section>
       <section>${w.ex.map(e => `<div class="ex"><button class="exname" data-act="how" data-title="${esc(e.title)}">${figure(e.title, 48)}<b>${esc(e.name)}</b></button><div class="setlist">${e.sets.map(s => `<div><b>${esc(s.title)}</b><span>${esc(s.value)}</span></div>`).join('')}</div></div>`).join('')}</section></div>`);
   }
   routes.me = (page, id) => page === 'stats' ? stats() : page === 'exercises' ? used() : page === 'calendar' ? calendar() : page === 'weight' ? weight() : page === 'workout' ? workout(id) : main();
