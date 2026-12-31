@@ -497,7 +497,7 @@ private struct RoutineMenu: View {
             Button(role: .destructive) { gone = true } label: { Label(T("delR"), systemImage: "trash") }
         } label: { Dots(busy: busy) }.disabled(busy).accessibilityLabel("\(routine.title), \(T("more"))")
         .modifier(Full(on: $full))
-        .modifier(Trouble(text: $trouble)).modifier(Deleting(on: $gone, title: "delR") { done(); model.deleteInDemo(routine) })
+        .modifier(Trouble(text: $trouble)).modifier(Deleting(on: $gone, title: "delR", kind: "routine", id: routine.id) { done(); model.deleteInDemo(routine) })
     }
     private func copy() { busy = true; Task { defer { busy = false }; guard await model.room() else { full = true; return }; trouble = await model.duplicate(routine); if trouble == nil { done() } } }
 }
@@ -522,7 +522,7 @@ struct WorkoutMenu: View {
         } label: { Dots(busy: busy) }.disabled(busy).accessibilityLabel("\(title), \(T("more"))")
         .modifier(Full(on: $full))
         .alert(T("clashQ"), isPresented: $clash) { Button(T("backTo")) { model.folded = false; model.tab = .train }; Button(T("clashNew"), role: .destructive) { run { await model.again(id) } }; Button(T("cancel"), role: .cancel) {} }
-        .modifier(Trouble(text: $trouble)).modifier(Deleting(on: $gone, title: "delW") { done(); model.deleteInDemo(workout: id) })
+        .modifier(Trouble(text: $trouble)).modifier(Deleting(on: $gone, title: "delW", kind: "workout", id: id) { done(); model.deleteInDemo(workout: id) })
         .fullScreenCover(item: $past) { PastEditor(draft: $0.draft, first: $0.draft) }
     }
     private func run(_ go: @escaping () async -> String?) { busy = true; Task { trouble = await go(); busy = false } }
@@ -547,12 +547,14 @@ private struct Trouble: ViewModifier {
 private struct Deleting: ViewModifier {
     @Environment(Model.self) private var model
     @Binding var on: Bool
-    var title: String, demo: () -> Void
+    var title: String, kind: String, id: String, demo: () -> Void
+    @State private var user = ""
     func body(content: Content) -> some View {
         content.alert(T(model.demo ? "delDemo" : "delHevy"), isPresented: $on) {
-            if model.demo { Button(T("del"), role: .destructive, action: demo) } else { Button(T("openHevy")) { model.openHevy() } }
+            if model.demo { Button(T("del"), role: .destructive, action: demo) } else { Button(T("openHevy")) { model.openHevy(kind, id) } }
             Button(T("cancel"), role: .cancel) {}
-        } message: { if !model.demo { Text(T("delHevyT")) } }
+        } message: { if !model.demo { Text(T("delHevyT") + (user.isEmpty ? "" : " " + T("delWho", ["u": user]))) } }
+        .task { user = await Hevy.shared.username }
     }
 }
 
@@ -734,7 +736,7 @@ struct Passed: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
             Text(T(up ? "levelUp" : "passed")).font(.loud(64, .largeTitle)).lineLimit(1).minimumScaleFactor(0.5).padding(.top, 12)
-            if !model.saved.isEmpty { Text(model.saved).font(.body).fixedSize(horizontal: false, vertical: true); Button { model.openHevy() } label: { Label(T("seeHevy"), systemImage: "arrow.up.forward.app").fontWeight(.semibold).frame(minHeight: 44).contentShape(.rect) }.buttonStyle(.plain).padding(.bottom, 2) }
+            if !model.saved.isEmpty { Text(model.saved).font(.body).fixedSize(horizontal: false, vertical: true); Button { model.openHevy("workout", model.fresh) } label: { Label(T("seeHevy"), systemImage: "arrow.up.forward.app").fontWeight(.semibold).frame(minHeight: 44).contentShape(.rect) }.buttonStyle(.plain).padding(.bottom, 2) }
             ForEach(Array(zip(old, new)), id: \.0.key) { a, b in
                 HStack {
                     VStack(alignment: .leading) {

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const { S, J, $, esc, icon, ring, meter, n, unit, parse, load, keep, store, show, routes, acts, go, render, sheet, heading: bar, note, up, choose, figure, about, clock, sound, api } = App, CH = { pink: 'var(--strength)' };
-  let rest = null, first = '', templates = null, listNote = '', list = [], picked = [], place = null, end = 0, before = null, said = '';
+  let rest = null, first = '', templates = null, listNote = '', list = [], picked = [], place = null, end = 0, before = null, said = '', fresh = '';
   const live = () => App.path()[1] !== 'edit', cur = () => live() ? S.draft : S.editing;
   const saveDraft = () => { if (S.draft) S.draft.touched = Date.now(); keep('sc_draft', S.draft); }, touch = () => { if (live()) saveDraft(); };
   const ticked = d => d.ex.reduce((k, e) => k + e.sets.filter(s => s.done).length, 0), volume = d => n(d.ex.filter(e => !e.c).flatMap(e => e.sets).filter(s => s.done && s.type !== 'warmup').reduce((k, s) => k + (parse(s.a) || 0) * (parse(s.b) || 0), 0));
@@ -147,7 +147,7 @@
     const body = JSON.parse(Bridge.payload(J(d), title, hidden, from + mins * 60000, from)); b.disabled = true; b.textContent = T('saving'); $('#serr').innerHTML = ''; up(b).classList.add('firm'); if (!S.demo) { S.prefs.sees = sees; App.savePrefs(); }
     const stay = text => { b.disabled = false; b.textContent = T('saveTo'); up(b).classList.remove('firm'); $('#serr').innerHTML = note(text); }; said = '';
     if (!S.demo) {
-      let is; try { const reply = await api('workouts', body.send); body.keep.id = Bridge.idOf(J(reply)) || body.keep.id; is = await landed(reply, from); } catch (e) { return stay(refused(e, 'saveBad')); }
+      let is; try { const reply = await api('workouts', body.send); body.keep.id = Bridge.idOf(J(reply)) || body.keep.id; is = await landed(reply, from); fresh = body.keep.id; } catch (e) { return stay(refused(e, 'saveBad')); }
       if (is === 'no') return stay(T('saveGone'));
       const u = S.session && S.session.username; said = [T(is === 'unsure' ? 'savedMaybe' : u ? 'savedIn' : 'savedOk', { u }), hidden ? T('savedMe') : ''].filter(Boolean).join(' ');
     }
@@ -155,7 +155,7 @@
   }
   function passed() {
     const a = before.stats, b = S.o.stats, lv = b.some((s, i) => s.level > a[i].level), quest = App.quests.moved(), job = S.o.missions.find(m => (before.missions.find(x => x.title === m.title) || { now: 0 }).now < m.now), c = App.quests.board().card; render(true); sound(job && job.done ? 'mission' : 'finish');
-    const d = sheet(`<h1 class="loud">${T(lv ? 'levelUp' : 'passed')}</h1>${said ? `<p>${esc(said)}</p><a class="btn ghost" href="https://hevy.com/profile" target="_blank" rel="noopener">${T('seeHevy')}</a>` : ''}${b.map((s, i) => `<div class="score" style="background:var(--${s.key})"><span><b>${esc(s.name)}</b><span><strong class="loud" data-to="${Math.round(s.score)}">${Math.round(a[i].score)}</strong>${s.score - a[i].score > .05 ? ` <b>+${App.num(s.score - a[i].score)}</b>` : ''}</span>${esc(s.levelText)}</span><span class="disc">${ring(a[i].ring, s.key)}</span></div>`).join('')}${quest.length ? `<div class="card">${quest.slice(0, 2).map(g => App.goal(g, App.phone.person(c.coach).color)).join('')}</div>` : job ? `<div class="card">${App.jobRow(job)}</div>` : ''}<button class="btn" data-act="reelnow">${T('makeReel')}</button><button class="btn ghost" data-act="passedout" data-to="${quest.length ? 'quest' : 'fit'}">${T('close')}</button>`, 'passed');
+    const d = sheet(`<h1 class="loud">${T(lv ? 'levelUp' : 'passed')}</h1>${said ? `<p>${esc(said)}</p><a class="btn ghost" href="${hevyAt('workout', fresh)}" target="_blank" rel="noopener">${T('seeHevy')}</a>` : ''}${b.map((s, i) => `<div class="score" style="background:var(--${s.key})"><span><b>${esc(s.name)}</b><span><strong class="loud" data-to="${Math.round(s.score)}">${Math.round(a[i].score)}</strong>${s.score - a[i].score > .05 ? ` <b>+${App.num(s.score - a[i].score)}</b>` : ''}</span>${esc(s.levelText)}</span><span class="disc">${ring(a[i].ring, s.key)}</span></div>`).join('')}${quest.length ? `<div class="card">${quest.slice(0, 2).map(g => App.goal(g, App.phone.person(c.coach).color)).join('')}</div>` : job ? `<div class="card">${App.jobRow(job)}</div>` : ''}<button class="btn" data-act="reelnow">${T('makeReel')}</button><button class="btn ghost" data-act="passedout" data-to="${quest.length ? 'quest' : 'fit'}">${T('close')}</button>`, 'passed');
     setTimeout(() => { d.querySelectorAll('.ring').forEach((r, i) => { r.querySelector('.arc').style.strokeDashoffset = 2 * Math.PI * 31 * (1 - b[i].ring); r.querySelector('rect').setAttribute('transform', `rotate(${b[i].ring * 360} 38 38)`); }); d.querySelectorAll('[data-to]').forEach(x => { if (x.tagName === 'STRONG') x.textContent = x.dataset.to; }); }, 450);
   }
 
@@ -174,14 +174,15 @@
   const tell = text => choose(text, []);
   async function share(text) { try { if (navigator.share) return await navigator.share({ text }); await navigator.clipboard.writeText(text); tell(T('copied')); } catch (e) { if (e.name !== 'AbortError') sheet(`${bar(T('share'))}<textarea class="in" rows="10" readonly>${esc(text)}</textarea>`); } }
   /* Hevy has no way for other apps to delete, so the person does it there. Only the demo deletes here. True when deleted. */
-  async function remove() {
+  const hevyAt = (kind, id) => Bridge.place(kind, id, S.session && S.session.username);
+  async function remove(kind, id) {
     if (S.demo) return await choose(T('delDemo'), [{ text: T('del'), icon: 'trash', bad: true }]) === 0;
-    if (await choose(T('delHevy'), [{ text: T('openHevy') }], T('delHevyT')) === 0) { const u = S.session && S.session.username; S.away = true; open('https://hevy.com/' + (u ? 'user/' + encodeURIComponent(u) : ''), '_blank', 'noopener'); } return false;
+    const u = S.session && S.session.username; if (await choose(T('delHevy'), [{ text: T('openHevy') }], [T('delHevyT'), u ? T('delWho', { u }) : ''].join(' ').trim()) === 0) { S.away = true; open(hevyAt(kind, id), '_blank', 'noopener'); } return false;
   }
   const four = (a, b, c, d) => [{ text: T(a), icon: 'send' }, ...b, { text: T(c), icon: 'pencil' }, { text: T(d), icon: 'trash', bad: true }];
   async function rmenu(b) {
     const i = b.dataset.i, r = S.routines[i]; if (up(b)) up(b).close(); const k = await choose(r.title, four('shareR', [{ text: T('copyR'), icon: 'copy' }], 'editRoutine', 'delR'));
-    if (k === 0) return share(Bridge.shareText(J(r), false)); if (k === 2) return edit(r); if (k === 3) { if (await remove()) { S.routines.splice(i, 1); App.saveData(); render(); } return; } if (k !== 1 || !await room()) return;
+    if (k === 0) return share(Bridge.shareText(J(r), false)); if (k === 2) return edit(r); if (k === 3) { if (await remove('routine', r.id)) { S.routines.splice(i, 1); App.saveData(); render(); } return; } if (k !== 1 || !await room()) return;
     const title = T('copyOf', { t: r.title }), body = JSON.parse(Bridge.routineBody(Bridge.fork(J(r), title), title));
     if (S.demo) S.routines.unshift(body.keep); else try { await api('routines', body.send); await App.sync(true); } catch (e) { if (e.status === 403 && /limit/i.test(e.body && e.body.message || '')) { setPaid('free'); return tell(T('routineLimit')); } return tell(e.status === 403 ? T('noScope') : refused(e, 'routineBad')); }
     render();
@@ -190,7 +191,7 @@
   async function whole(id) { if (S.demo) return J(S.workouts.find(w => String(w.id) === id)); const got = await api('workouts?id=' + encodeURIComponent(id)); return Bridge.named(J(got.workout || got)); }
   async function wmenu(id) {
     const w = S.workouts.find(x => String(x.id) === id); if (!w) return; const k = await choose(w.title, four('shareW', [{ text: T('asRoutine'), icon: 'plus' }, { text: T('copyW'), icon: 'copy' }], 'editW', 'delW'));
-    if (k == null) return; if (k === 0) return share(Bridge.shareText(J(w), true)); if (k === 4) { if (await remove()) { S.workouts = S.workouts.filter(x => x !== w); App.saveData(); App.compute(); if (App.path()[1] === 'workout') go('me'); else render(); } return; }
+    if (k == null) return; if (k === 0) return share(Bridge.shareText(J(w), true)); if (k === 4) { if (await remove('workout', String(w.id))) { S.workouts = S.workouts.filter(x => x !== w); App.saveData(); App.compute(); if (App.path()[1] === 'workout') go('me'); else render(); } return; }
     if (k === 1 && !await room()) return; let raw; try { raw = await whole(id); } catch (e) { return tell(T(e.status === 401 ? 'signedOut' : e.status === 404 ? 'fixGone' : e.status === 429 ? 'rate' : 'fixLoad')); }
     if (k === 2) return begin(JSON.parse(Bridge.again(raw))); S.editing = k === 1 ? JSON.parse(Bridge.fork(raw, '')) : { ...JSON.parse(Bridge.workoutEdit(raw)), past: id }; if (k === 3) S.editing.ask = !S.demo && S.editing.hidden == null; first = J(S.editing); go('train/edit');
   }

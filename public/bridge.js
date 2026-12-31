@@ -205,6 +205,8 @@ var Bridge = (function () {
   /* Is the workout really in Hevy? reply: what the save answered. page: the newest workouts, asked for afterwards.
      'unsure' when the workout is older than that page, so it could be further down. */
   const idOf = reply => { const got = JSON.parse(reply || 'null'), w = got && (got.workout || got); return (Array.isArray(w) ? w[0] : w || {}).id || ''; };
+  /* Hevy's address for one workout or routine. On a phone it opens that very one in Hevy's app, even if its lists are not up to date. */
+  const place = (kind, id, user) => 'https://hevy.com/' + (/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id || '') ? kind + '/' + id : user ? 'user/' + encodeURIComponent(user) : 'profile');
   function landed(reply, page, start) {
     const id = idOf(reply), list = (JSON.parse(page || 'null') || {}).workouts || [], at = Math.floor(start / 1000), when = x => Math.floor(new Date(x.start_time) / 1000);
     if (list.some(x => (id && x.id === id) || when(x) === at)) return 'yes';
@@ -240,5 +242,5 @@ var Bridge = (function () {
     return J({ workouts: d.workouts, routines: d.routines, profile: { name: Lang.cur ? 'Chad Flamingo' : 'Paco Flamenco', bw: 80, log: [82.4, 82, 81.3, 81.5, 80.9, 80.6, 80.2, 80].map((kg, i) => [Date.now() - (7 - i) * 12 * 864e5, kg]), scale: 1, unit: Lang.cur ? 'lb' : 'kg', face: Face.fix([1, 3, 1, 1, 2]) } }); };
   /* What the trainers need to write a workout. */
   const tools = () => ({ bw: P.bw, lb: lb(), kg: kgText, num: kg => String(Math.round(shown(kg) * 100) / 100), last: lastSets, before });
-  return { entitle, named, idOf, landed, fork, again, workoutEdit, workoutBody, shareText, full, plan, pays, counted, shows, starters, windowAt, windowPlan, calls, missed, restNote, tools, kit: { timed, only, num, num2, day, shown, setText: setLine }, log: () => W || [], state: () => A, load, hours, draft, routineEdit, added, routineBody, catalog, about, detail, split, ready, payload, readFace, svg, options, reel, reelMenu, sound, frame, demo, fix: f => J(Face.fix(JSON.parse(f))), random: () => J(Face.random()), matrix: p => Face.matrix(p), text: (k, v) => T(k, v), lang: n => { Lang.cur = n; }, length: () => Reel.len(R) };
+  return { entitle, named, idOf, place, landed, fork, again, workoutEdit, workoutBody, shareText, full, plan, pays, counted, shows, starters, windowAt, windowPlan, calls, missed, restNote, tools, kit: { timed, only, num, num2, day, shown, setText: setLine }, log: () => W || [], state: () => A, load, hours, draft, routineEdit, added, routineBody, catalog, about, detail, split, ready, payload, readFace, svg, options, reel, reelMenu, sound, frame, demo, fix: f => J(Face.fix(JSON.parse(f))), random: () => J(Face.random()), matrix: p => Face.matrix(p), text: (k, v) => T(k, v), lang: n => { Lang.cur = n; }, length: () => Reel.len(R) };
 })();

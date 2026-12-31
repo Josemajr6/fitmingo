@@ -19,4 +19,5 @@ Bridge.plan('free', false); Bridge.load(JSON.stringify(got.workouts), prof); let
 ok('years without it is not never', /3 meses|3 months/.test(JSON.parse(Bridge.detail('Chest Fly (Machine)')).none) && JSON.parse(Bridge.detail('Squat (Barbell)')).none === T('noHist'));
 const dr = JSON.parse(Bridge.draft(JSON.stringify(plan1[0]))); dr.ex[0].sets[0] = { ...dr.ex[0].sets[0], a: '40', done: true, own: true }; ok('and beating it is a record', Object.keys(JSON.parse(Bridge.medals(JSON.stringify(dr)))).length === 1);
 ok('a workout read again gets the same title', JSON.parse(Bridge.named(JSON.stringify(past[0]))).exercises[0].title === 'Preacher Curl (Machine)');
+const uid = 'e887725c-9c4b-4c3e-9a73-3610b16e2d21'; ok('Hevy opens on the very workout', Bridge.place('workout', uid, 'ana') === 'https://hevy.com/workout/' + uid && Bridge.place('routine', uid, '') === 'https://hevy.com/routine/' + uid); ok('without its id, on the profile', Bridge.place('workout', 'local1', 'a b') === 'https://hevy.com/user/a%20b' && Bridge.place('workout', '', '') === 'https://hevy.com/profile');
 print(bad ? bad + ' FAILED' : 'ALL PASSED');

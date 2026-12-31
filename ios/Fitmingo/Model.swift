@@ -76,6 +76,8 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
     var before: Overview?
     /// What became of the last workout in Hevy, for the screen after saving. Empty in the demo.
     var saved = ""
+    /// Hevy's id for it.
+    @ObservationIgnored var fresh = ""
     var notice = ""
     var reelKind = "char"
     var syncing = false
@@ -343,9 +345,10 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
     /// Hevy has no way for other apps to delete, so the person does it there. Only the demo deletes here.
     func deleteInDemo(workout id: String) { guard demo else { return }; workouts.removeAll { $0["id"] as? String == id }; stamp += 1; compute() }
     func deleteInDemo(_ r: Routine) { guard demo else { return }; setRoutines(rawRoutines.filter { Self.string($0) != r.json }) }
-    func openHevy() {
+    /// `kind` is "workout" or "routine". place in bridge.js says why it goes to that very one.
+    func openHevy(_ kind: String, _ id: String) {
         away = true
-        Task { let user = await Hevy.shared.username, web = URL(string: "https://hevy.com/" + (user.isEmpty ? "" : "user/" + (user.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? "")))!; UIApplication.shared.open(URL(string: "hevy://")!) { if !$0 { UIApplication.shared.open(web) } } }
+        Task { guard let url = URL(string: script.string("place", [kind, id, await Hevy.shared.username])) else { return }; await UIApplication.shared.open(url) }
     }
 
     /// Returns false when the set still needs numbers.
@@ -386,7 +389,7 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
         saved = ""
         if !demo {
             do {
-                let reply = try await Hevy.shared.call("workouts", body: JSONSerialization.data(withJSONObject: send)), id = script.string("idOf", [String(decoding: reply, as: UTF8.self)]); if !id.isEmpty { keep["id"] = id }
+                let reply = try await Hevy.shared.call("workouts", body: JSONSerialization.data(withJSONObject: send)), id = script.string("idOf", [String(decoding: reply, as: UTF8.self)]); if !id.isEmpty { keep["id"] = id; fresh = id } else { fresh = "" }
                 let answer = await landed(reply, start), user = await Hevy.shared.username
                 if answer == "no" { return T("saveGone") }
                 saved = [T(answer == "yes" ? user.isEmpty ? "savedOk" : "savedIn" : "savedMaybe", ["u": user]), hidden ? T("savedMe") : ""].filter { !$0.isEmpty }.joined(separator: " ")
