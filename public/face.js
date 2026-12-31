@@ -13,9 +13,22 @@
   /* What costs nothing goes first. */
   const order = k => { const all = [...Array(PARTS[k]).keys()]; return [...all.filter(i => !won(k, i)), ...all.filter(i => won(k, i))]; };
   /* The creator shows them by group. A colour is offered only when there is something to paint. */
-  const GROUPS = { hair: ['hair', 'hz', 'hc', 'hx'], beard: ['beard', 'bc'], face: ['skin', 'shape', 'lid', 'eyes', 'brow', 'nose', 'mood'], extra: ['make', 'mark', 'glasses', 'ear'], hat: ['hat', 'htc'], body: ['build', 'top', 'tc', 'neck', 'ink'], bg: ['bg'] };
+  const GROUPS = { hair: ['hair', 'hz', 'hc', 'hx'], beard: ['beard', 'bc'], face: ['skin', 'shape', 'lid', 'eyes', 'brow', 'nose', 'mood'], extra: ['glasses', 'hat', 'htc', 'ear', 'make', 'mark'], body: ['top', 'tc', 'build', 'neck', 'ink'], bg: ['bg'] };
   const NEEDS = { hz: 'hair', hx: 'hair', bc: 'beard', htc: 'hat' };
   const groups = f => Object.keys(GROUPS).map(k => ({ key: k, parts: GROUPS[k].filter(p => !NEEDS[p] || f[NEEDS[p]]) }));
+  /* A colour has no page of its own: it goes over what it paints. Some clothes and hats come in their own colours. */
+  const TINT = { hair: 'hc', beard: 'bc', lid: 'eyes', hat: 'htc', top: 'tc' }, TINTS = Object.values(TINT), plain = {};
+  const dull = k => plain[k] || (plain[k] = !['hat', 'top'].includes(k) ? k === 'beard' ? [0] : [] : [...Array(PARTS[k]).keys()].filter(i => avatar({ ...base, [k]: i, [TINT[k]]: 7 }) === avatar({ ...base, [k]: i, [TINT[k]]: 8 })));
+  const tintOf = (f, k) => TINT[k] && !dull(k).includes(f[k]) ? TINT[k] : '';
+  const tabs = g => g.parts.filter(k => !TINTS.includes(k));
+  /* Touching the character opens what was touched. x and y go from 0 to 100 over the picture. */
+  function at(x, y, f) {
+    const d = Math.abs(x - 49), top = f.hat ? 'hat' : 'hair';
+    if (y > 79) return y < 87 && d < 11 && f.neck ? 'neck' : d < 40 ? 'top' : 'bg';
+    if (y < 36) return y > 8 && d < 30 ? top : 'bg';
+    if (d > 21) return y > 43 && y < 58 && d < 27 ? 'ear' : d < 33 && LONG.includes(f.hair) ? 'hair' : 'bg';
+    if (y < 44) return 'brow'; if (y < 52) return f.glasses ? 'glasses' : 'lid'; if (y < 59) return d < 6 ? 'nose' : 'skin'; if (y < 67) return d < 10 ? 'mood' : 'shape'; return f.beard ? 'beard' : 'shape';
+  }
   /* What a slider shapes, under the part it belongs to. From 0 to 20; 10 leaves the part as it is. */
   const MOLD = { hair: ['mvol'], beard: ['mbush'], skin: ['mshine', 'mflush'], shape: ['mwide', 'mlong', 'mjaw', 'mchin', 'mcheek', 'mears'], lid: ['meye', 'mgap', 'mtilt'], brow: ['mbrow', 'mfrown', 'mthick'], nose: ['mnose', 'mnlen', 'mnout'], mood: ['mmouth', 'mlips'], glasses: ['mslip'], hat: ['mlean'] }, MOLDS = Object.values(MOLD).flat(), MID = 10;
   /* Nothing to shape on a bald head, or on glasses that are not there. */
@@ -352,5 +365,29 @@
     if (CLOTH[f.tc] === BG[f.bg]) f.bg = f.tc === 3 ? 2 : 3; // same colour twice would hide the body
     return f;
   }
-  window.Face = { won, moldsOf, clear, order, PARTS, GROUPS, NEEDS, groups, FREE, base, SKIN, HAIR, BG, CLOTH, EYE, fix, random, place, matrix, edges, read, N, MOLD, MOLDS, MID, LOOKS, COACH: { skin: 3, hair: 0, beard: 5, glasses: 1, top: 1, bg: 2 } }; Art.avatar = avatar;
+  /* ---------- photo to character, on phones that can name what they see ----------
+     w: words from the phone's own model; g: proportions against the distance between the pupils; f: what the colours of the photo said. */
+  function like(w, g, f) {
+    const o = fix(f), has = (k, ...v) => v.includes(w[k]), pick = (k, t) => { if (w[k] in t) return t[w[k]]; };
+    const put = (k, v) => { if (v != null) o[k] = v; };
+    if (w.length) {
+      const long = has('length', 'long'), mid = has('length', 'shoulder', 'chin'), chin = has('length', 'chin'), curl = has('texture', 'curly', 'coily'), wavy = has('texture', 'wavy'), fringe = w.fringe === 'yes';
+      const cut = { 'bald on top': 38, receding: 39, afro: 6, dreadlocks: long || mid ? 13 : 33, 'two braids': 14, 'many braids': long || mid ? 34 : 33, 'two buns': curl ? 53 : 25, bun: long || mid || fringe ? 8 : 21, ponytail: 9, pigtails: curl ? 55 : 15, mohawk: curl ? 52 : 10, 'flat top': 24 }[w.style];
+      put('hair', has('length', 'bald') ? 0 : cut != null ? cut : has('length', 'shaved') ? 1 : long ? (curl ? 46 : wavy ? 17 : fringe ? 22 : 7) : mid ? (curl ? 31 : wavy ? (chin ? 54 : 17) : fringe ? (chin ? 11 : 16) : 28)
+        : curl ? (w.style === 'faded sides' ? 29 : 5) : { 'side part': 4, 'middle part': 36, 'swept up': 3, 'slicked back': 20, spiky: 35, 'faded sides': 26 }[w.style] || (wavy ? 18 : fringe ? 12 : 2));
+      put('hc', pick('color', { black: 0, 'dark brown': 1, brown: 2, 'light brown': 3, 'dark blond': 4, blond: 5, gray: 6, white: 11, red: 7, pink: 8, blue: 14, green: 15, purple: 10 }));
+    }
+    put('beard', pick('beard', { none: 0, stubble: 13, mustache: 2, goatee: 3, 'short beard': 15, 'full beard': 4, 'long beard': 7, 'mustache and stubble': 14 }));
+    put('glasses', pick('glasses', { none: 0, 'round glasses': 2, 'square glasses': 4, 'thin glasses': 6, sunglasses: 1, 'round sunglasses': 7 }));
+    put('hat', pick('hat', { none: 0, cap: 2, 'backwards cap': 3, beanie: 4, headband: 1, bandana: 8, 'cowboy hat': 6, 'straw hat': 10, 'bucket hat': 7, headphones: 5 }));
+    put('mood', pick('mood', { 'soft smile': 0, 'big smile': 1, serious: 0, angry: 2, surprised: 8, sad: 5, wink: 3, 'tongue out': 6, kiss: 14, smirk: 12 })); if (has('mood', 'serious')) { o.mood = 0; o.mmouth = 7; }
+    put('top', pick('top', { 't-shirt': 0, 'tank top': 1, hoodie: 2, polo: 10, 'plaid shirt': 9, 'striped shirt': 5, 'flowered shirt': 3, suit: 11, jacket: 7, sweater: 14, 'sports jersey': 6 }));
+    put('eyes', pick('eyes', { black: 13, brown: 1, hazel: 2, green: 3, blue: 4, gray: 5 })); put('shape', pick('face', { oval: 0, round: 2, square: 1, long: 4, heart: 5 })); put('brow', pick('brows', { thin: 0, normal: 1, thick: 2 }));
+    if (w.lips === 'yes' && !o.beard) o.make = 1; if (w.ear === 'yes') o.ear = 1; if (w.freckles === 'yes') o.mark = 1;
+    /* Usual proportions of a face, in distances between the pupils. Only a part of the difference is used: a phone held close stretches faces. */
+    const mold = (k, v, usual, gain) => { if (v > usual * .6 && v < usual * 1.6) o[k] = MID + Math.max(-6, Math.min(6, Math.round((v / usual - 1) * gain))); };
+    mold('mwide', g.face, 2.25, 50); mold('mlong', g.chin, 1.8, 50); mold('mnose', g.nose, .56, 30); mold('meye', g.eye, .44, 30); if (!has('mood', 'big smile', 'kiss', 'surprised') && o.mood !== 0) mold('mmouth', g.mouth, .8, 25);
+    if (CLOTH[o.tc] === BG[o.bg]) o.bg = o.tc === 3 ? 2 : 3; return fix(o);
+  }
+  window.Face = { TINT, tintOf, tabs, dull, at, like, won, moldsOf, clear, order, PARTS, GROUPS, NEEDS, groups, FREE, base, SKIN, HAIR, BG, CLOTH, EYE, fix, random, place, matrix, edges, read, N, MOLD, MOLDS, MID, LOOKS, COACH: { skin: 3, hair: 0, beard: 5, glasses: 1, top: 1, bg: 2 } }; Art.avatar = avatar;
 })();
