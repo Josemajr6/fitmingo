@@ -111,11 +111,20 @@ class ServerTest(unittest.TestCase):
         method, url, _, body = self.calls[-1]
         self.assertEqual((method, url, json.loads(body)), ("PUT", api.API_URL + "/v1/routines/ab-12", {"routine": {"title": "A"}}))
         count = len(self.calls)
-        for path, query in (("/api/routines", "id=../me"), ("/api/workouts", "id=abc")):
+        for path, query in (("/api/routines", "id=../me"), ("/api/workouts", "id=a/b")):
             self.assertEqual(self.req("POST", path, query, ok, b'{"routine":{},"workout":{}}')[0], 400)
         self.assertEqual(self.req("POST", "/api/routines", cookie=ok, body=b'{"routine":{}}', origin="https://evil.example")[0], 403)
         self.assertEqual(self.req("POST", "/api/exercise_templates", cookie=ok, body=b'{}')[0], 404)
         self.assertEqual(len(self.calls), count)
+        self.assertEqual(self.req("GET", "/api/exercise_templates", "id=ab", ok)[0], 400)
+        self.assertEqual(len(self.calls), count)
+        self.assertEqual(self.req("GET", "/api/workouts", "id=ab-12", ok)[0], 200)
+        self.assertEqual(self.calls[-1][:2], ("GET", api.API_URL + "/v1/workouts/ab-12"))
+        self.assertEqual(self.req("POST", "/api/workouts", "id=ab-12", ok, b'{"workout":{"title":"A"}}')[0], 200)
+        self.assertEqual(self.calls[-1][:2], ("PUT", api.API_URL + "/v1/workouts/ab-12"))
+        self.assertEqual(self.req("GET", "/api/user", "", ok)[0], 200)
+        self.assertEqual(self.calls[-1][:2], ("GET", api.API_URL + "/v1/user/info"))
+        self.assertEqual(self.req("POST", "/api/user", "", ok, b'{}')[0], 404)
         self.assertEqual(self.req("GET", "/api/exercise_templates", "page=2", ok)[0], 200)
         self.assertEqual(self.calls[-1][1], api.API_URL + "/v1/exercise_templates?page=2&pageSize=100")
 

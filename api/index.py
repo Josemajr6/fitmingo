@@ -241,7 +241,7 @@ def handle(environ):
     if path == "/api/logout" and method == "POST":
         return 200, {"ok": True}, clear_cookies()
 
-    if path in ("/api/workouts", "/api/routines", "/api/exercise_templates"):
+    if path in ("/api/workouts", "/api/routines", "/api/exercise_templates", "/api/user"):
         if personal_key():
             auth = {"api-key": personal_key()}
         elif cookies.get("sc_at"):
@@ -250,14 +250,21 @@ def handle(environ):
             return 401, {"error": "token_expired"}, []
         resource = path.rsplit("/", 1)[1]
         try:
+            item = query.get("id", [""])[0]  # one workout to read or change, or one routine to change
+            if item and (resource not in ("workouts", "routines") or not re.fullmatch(r"[A-Za-z0-9-]{1,64}", item)):
+                return 400, {"error": "bad_id"}, []
+            if resource == "user":  # only this one fact leaves the profile: does the person pay for Hevy Pro?
+                if method != "GET":
+                    return 404, {"error": "not_found"}, []
+                got = http("GET", f"{API_URL}/v1/user/info", auth)
+                return 200, {"is_pro": (got.get("data") or got).get("is_pro")}, []
             if method == "GET":
+                if item:
+                    return 200, http("GET", f"{API_URL}/v1/{resource}/{item}", auth), []
                 size = 100 if resource == "exercise_templates" else 10
                 url = f"{API_URL}/v1/{resource}?page={page_of(query)}&pageSize={size}"
                 return 200, http("GET", url, auth), []
             if method == "POST" and resource in ("workouts", "routines"):
-                item = query.get("id", [""])[0]  # an existing routine to change
-                if item and (resource != "routines" or not re.fullmatch(r"[A-Za-z0-9-]{1,64}", item)):
-                    return 400, {"error": "bad_id"}, []
                 try:
                     length = int(environ.get("CONTENT_LENGTH") or 0)
                     if not 0 < length <= MAX_BODY:
@@ -268,7 +275,7 @@ def handle(environ):
                     return 400, {"error": "bad_json"}, []
                 headers = {**auth, "Content-Type": "application/json"}
                 if item:
-                    return 200, http("PUT", f"{API_URL}/v1/routines/{item}", headers, body), []
+                    return 200, http("PUT", f"{API_URL}/v1/{resource}/{item}", headers, body), []
                 return 201, http("POST", f"{API_URL}/v1/{resource}", headers, body), []
         except Upstream as err:
             if err.status == 401:
