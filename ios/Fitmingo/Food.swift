@@ -322,7 +322,7 @@ private struct Analyse: View {
         guard scans else { failed = T("wrNone"); return }
         work = Task {
             do { guess = try await Brain.look(photo, words) }
-            catch let e as BrainError { failed = e.text } catch is CancellationError {} catch { failed = T("aiErr") }
+            catch let e as BrainError { if let typed, !typed.items.isEmpty { guess = typed } else { failed = e.text } } catch is CancellationError {} catch { failed = T("aiErr") }
             work = nil
         }
     }

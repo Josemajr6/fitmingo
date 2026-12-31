@@ -9,7 +9,7 @@ struct Guess: Decodable, Equatable {
     /// Words of a typed meal that the table does not have.
     var missing: [String]? = nil
 }
-struct BrainError: Error { var text: String }
+struct BrainError: Error { var text: String, passing = false }
 
 /// Reads a photo or a description of a meal with Apple Intelligence, on the phone itself. Nothing is sent anywhere.
 enum Brain {
@@ -44,7 +44,10 @@ enum Brain {
         Write every name in \(es ? "Spanish from Spain" : "English"), short and plain. sure is how confident you are about the amounts.
         """
         let ask = text.isEmpty ? (es ? "¿Qué comida o bebida hay en esta foto, si es que hay alguna?" : "What food or drink is in this photo, if any?") : text
-        let answer = try await onDevice(rules, ask, text, picture)
+        /* The first question after a while can fail while the phone loads its model, so it is asked once more. */
+        let answer: String
+        do { answer = try await onDevice(rules, ask, text, picture) }
+        catch let e as BrainError where e.passing { try await Task.sleep(for: .seconds(2)); answer = try await onDevice(rules, ask, text, picture) }
         guard let g: Guess = Model.shared.script.decode("guessLocal", [answer]) else { throw BrainError(text: T("aiErrNo")) }
         return g
     }
@@ -64,12 +67,12 @@ enum Brain {
                 if text.isEmpty { throw BrainError(text: T("aiNoFood")) }
                 if !(try await sees(nil, text)) { throw BrainError(text: T("aiErrNo")) }
             }
-        } catch let e as BrainError { throw e } catch is CancellationError { throw CancellationError() } catch { throw BrainError(text: T("aiErr")) }
+        } catch let e as BrainError { throw e } catch is CancellationError { throw CancellationError() } catch { throw BrainError(text: T("aiErr"), passing: true) }
         let session = LanguageModelSession(instructions: rules)
         do {
             let r = try await session.respond(generating: Plate.self) { ask; if let cg = picture?.cgImage { Attachment(cg) } }.content
             return json(Wire(name: r.name, sure: r.sure, items: r.items.map { .init(name: $0.name, grams: $0.grams, kcal: $0.kcal, protein: $0.protein, carbs: $0.carbs, fat: $0.fat) }))
-        } catch { throw BrainError(text: T("aiErr")) }
+        } catch { throw BrainError(text: T("aiErr"), passing: true) }
     }
     @available(iOS 27, *) @MainActor private static func sees(_ picture: UIImage?, _ text: String) async throws -> Bool {
         if let cg = picture?.cgImage {
