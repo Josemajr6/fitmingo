@@ -11,7 +11,7 @@
   /* part: the character, or the gear's settings. The first time asks for both at once. */
   App.settings = function (first, part) {
     const p = S.profile || {}, us = /-(US|LR|MM)$/i.test(navigator.language);
-    form = { first: !!first, me: !!first || part === 'me', set: !!first || part !== 'me', name: p.name || (S.session && S.session.username) || '', unit: p.unit || (us ? 'lb' : 'kg'), scale: p.scale || 1, sex: p.sex || '', food: first ? 'n' : p.food === false ? 'n' : 'y', rest: (p.rest || []).slice(), hour: p.hour == null ? 540 : p.hour, face: Face.fix(p.face || {}) }; form.w = p.bw ? two(form.unit === 'lb' ? p.bw * LB : p.bw) : ''; settings();
+    form = { first: !!first, me: !!first || part === 'me', set: !!first || part !== 'me', name: p.name || (S.session && S.session.username) || '', unit: p.unit || (us ? 'lb' : 'kg'), scale: p.scale || 1, sex: p.sex || '', food: first ? '' : p.food === false ? 'n' : 'y', rest: (p.rest || []).slice(), hour: p.hour == null ? 540 : p.hour, face: Face.fix(p.face || {}) }; form.w = p.bw ? two(form.unit === 'lb' ? p.bw * LB : p.bw) : ''; settings();
   };
   function settings() {
     const lang = load('sc_lang'), web = window.Notification, link = (t, u) => `<a href="${u}" target="_blank" rel="noopener">${T(t)}</a>`;
@@ -63,7 +63,7 @@
 
   function save() {
     hold(); const w = parse(form.w), kg = w && (form.unit === 'lb' ? w / LB : w), k = form.unit === 'lb' ? LB : 1, bad = t => { $('#ferr').innerHTML = note(t); $('#ferr').scrollIntoView({ block: 'center' }); };
-    if (form.me) { if (!kg || kg < 35 || kg > 250) return bad(T('badWeight', { a: Math.round(35 * k), b: Math.round(250 * k) })); if (!form.sex) return bad(T('bodyNeed')); }
+    if (form.me) { if (!kg || kg < 35 || kg > 250) return bad(T('badWeight', { a: Math.round(35 * k), b: Math.round(250 * k) })); if (!form.sex) return bad(T('bodyNeed')); if (form.first && !form.food) return bad(T('mealsNeed')); }
     const first = form.first, was = S.profile || {}, moved = form.me && !(Math.abs(kg - was.bw) < .06 && was.log); S.profile = { ...was, name: form.name.trim() || 'Player 1', bw: moved ? kg : was.bw, unit: form.unit, scale: form.scale, sex: form.sex, face: form.face, rest: form.rest, hour: form.hour, food: form.food === 'y' }; if (!App.eats() && App.path()[0] === 'food') location.hash = '#/fit'; if (moved) App.weigh(kg); else keep('sc_profile', S.profile); if (first) App.arrive(); else { App.compute(); render(); }
   }
   Object.assign(acts, {
