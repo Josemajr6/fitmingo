@@ -58,12 +58,12 @@ final class Sculptor {
         func texture(_ format: MTLPixelFormat, _ w: Int, _ h: Int, _ use: MTLTextureUsage = .shaderRead) -> MTLTexture? {
             let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: w, height: h, mipmapped: false); d.usage = use; return device.makeTexture(descriptor: d)
         }
-        guard let colors = texture(.rgba8Unorm, n * 4, n * 3), let depth = texture(.r16Float, n * 4, n * 3), let out = texture(.rgba8Unorm, big, big, [.renderTarget, .shaderRead]) else { return nil }
-        if layers.count > 150 { layers = [:] }
+        guard let colors = texture(.rgba8Unorm, n * 8, n * 6), let depth = texture(.r16Float, n * 4, n * 3), let out = texture(.rgba8Unorm, big, big, [.renderTarget, .shaderRead]) else { return nil }
+        if layers.count > 60 { layers = [:] }
         for (i, svg) in art.enumerated() {
             let l = layers[svg] ?? Self.layer(svg); layers[svg] = l
             let place = MTLRegionMake2D(i % 4 * n, i / 4 * n, n, n)
-            colors.replace(region: place, mipmapLevel: 0, withBytes: l.0, bytesPerRow: n * 4); depth.replace(region: place, mipmapLevel: 0, withBytes: l.1, bytesPerRow: n * 2)
+            colors.replace(region: MTLRegionMake2D(i % 4 * n * 2, i / 4 * n * 2, n * 2, n * 2), mipmapLevel: 0, withBytes: l.0, bytesPerRow: n * 8); depth.replace(region: place, mipmapLevel: 0, withBytes: l.1, bytesPerRow: n * 2)
         }
         let pass = MTLRenderPassDescriptor(); pass.colorAttachments[0].texture = out; pass.colorAttachments[0].loadAction = .clear; pass.colorAttachments[0].storeAction = .store
         guard let work = queue.makeCommandBuffer(), let e = work.makeRenderCommandEncoder(descriptor: pass) else { return nil }
@@ -78,19 +78,17 @@ final class Sculptor {
         into.draw(person, in: all); return into.makeImage()
     }
 
-    /// The colours of a part, and how far every point is from its outline in the drawing's units: above zero inside.
+    /// The colours of a part, with twice the detail, and how far every point is from its outline in the drawing's units: above zero inside.
     private static func layer(_ svg: String) -> ([UInt8], [Float16]) {
-        let n = side; var px = [UInt8](repeating: 0, count: n * n * 4), none = [Float16](repeating: -40, count: n * n)
-        guard !svg.isEmpty, let g = bitmap(n, n), let picture = SVGPainter.image(svg, size: n), let data = g.data else { return (px, none) }
-        g.draw(picture, in: CGRect(x: 0, y: 0, width: n, height: n))
-        for y in 0..<n { px.withUnsafeMutableBytes { $0.baseAddress!.advanced(by: y * n * 4).copyMemory(from: data.advanced(by: y * g.bytesPerRow), byteCount: n * 4) } }
+        let n = side; var none = [Float16](repeating: -40, count: n * n)
+        guard !svg.isEmpty, let px = pixels(svg, n), let fine = pixels(svg, n * 2) else { return ([UInt8](repeating: 0, count: n * n * 16), none) }
         var out = [Float](repeating: 0, count: n * n), ins = out, any = false
         for i in 0..<n * n {
             let a = max(0, min(1, (Float(px[i * 4 + 3]) / 255 - 0.62) / 0.36)), e = 0.5 - a
             if a > 0 { any = true }
             out[i] = a >= 1 ? 0 : a <= 0 ? 1e10 : e > 0 ? e * e : 0; ins[i] = a >= 1 ? 1e10 : a <= 0 ? 0 : e < 0 ? e * e : 0
         }
-        guard any else { return (px, none) }
+        guard any else { return (fine, none) }
         spread(&out); spread(&ins)
         var d = (0..<n * n).map { (min(ins[$0].squareRoot(), 200) - min(out[$0].squareRoot(), 200)) * 112 / Float(n) }
         for _ in 0..<2 {
@@ -103,7 +101,15 @@ final class Sculptor {
             } }
         }
         for i in 0..<n * n { none[i] = Float16(d[i]) }
-        return (px, none)
+        return (fine, none)
+    }
+
+    private static func pixels(_ svg: String, _ n: Int) -> [UInt8]? {
+        guard let g = bitmap(n, n), let picture = SVGPainter.image(svg, size: n), let data = g.data else { return nil }
+        var px = [UInt8](repeating: 0, count: n * n * 4)
+        g.draw(picture, in: CGRect(x: 0, y: 0, width: n, height: n))
+        for y in 0..<n { px.withUnsafeMutableBytes { $0.baseAddress!.advanced(by: y * n * 4).copyMemory(from: data.advanced(by: y * g.bytesPerRow), byteCount: n * 4) } }
+        return px
     }
 
     /// Squared distance to the nearest zero, first by columns and then by rows.

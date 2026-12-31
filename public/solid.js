@@ -24,6 +24,7 @@ precision highp float; precision highp int; uniform vec4 U[20]; uniform highp sa
     stage.addEventListener('webglcontextlost', () => { gl = null; });
   }
 
+  /* The colours have twice the detail of the outlines. */
   /* How far every point is from the outline of a part, in the drawing's units: above zero inside. */
   const v = new Int32Array(N), z = new Float64Array(N + 1), o = new Float64Array(N);
   function pass(f, from, step) {
@@ -41,10 +42,10 @@ precision highp float; precision highp int; uniform vec4 U[20]; uniform highp sa
     for (let n = 0; n < 2; n++) { const t = d.slice(); for (let y = 1; y < N - 1; y++) for (let x = 1; x < N - 1; x++) { const i = y * N + x; d[i] = t[i] / 4 + (t[i - 1] + t[i + 1] + t[i - N] + t[i + N]) / 8 + (t[i - N - 1] + t[i - N + 1] + t[i + N - 1] + t[i + N + 1]) / 16; } }
     return d;
   }
-  const layers = new Map(), none = () => ({ px: new Uint8Array(N * N * 4), d: new Float32Array(N * N).fill(-40) });
+  const layers = new Map(), none = () => ({ px: new Uint8Array(N * N * 16), d: new Float32Array(N * N).fill(-40) });
   async function layer(svg) {
-    let l = layers.get(svg); if (l) return l; if (layers.size > 150) layers.clear();
-    if (!svg) l = none(); else { const c = board(N, N), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(await load(uri(svg)), 0, 0, N, N); const px = g.getImageData(0, 0, N, N).data; l = { d: distances(px), px: new Uint8Array(px.length) }; for (let i = 0; i < px.length; i += 4) { const a = px[i + 3] / 255; l.px[i] = px[i] * a; l.px[i + 1] = px[i + 1] * a; l.px[i + 2] = px[i + 2] * a; l.px[i + 3] = px[i + 3]; } }
+    let l = layers.get(svg); if (l) return l; if (layers.size > 60) layers.clear();
+    if (!svg) l = none(); else { const c = board(N, N), g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(await load(uri(svg)), 0, 0, N, N); const d = distances(g.getImageData(0, 0, N, N).data); c.width = c.height = N * 2; g.drawImage(await load(uri(svg)), 0, 0, N * 2, N * 2); const px = g.getImageData(0, 0, N * 2, N * 2).data; l = { d, px: new Uint8Array(px.length) }; for (let i = 0; i < px.length; i += 4) { const a = px[i + 3] / 255; l.px[i] = px[i] * a; l.px[i + 1] = px[i + 1] * a; l.px[i + 2] = px[i + 2] * a; l.px[i + 3] = px[i + 3]; } }
     layers.set(svg, l); return l;
   }
 
@@ -52,8 +53,8 @@ precision highp float; precision highp int; uniform vec4 U[20]; uniform highp sa
   async function carve(face, bare, part, size, turn) {
     const s = Art.avatar(face, bare, part, true), list = await Promise.all(s.art.map(layer)), back = bare ? null : await load(uri(s.back)); if (!gl) start();
     const big = Math.min(size * 2, 1600); if (stage.width !== big) stage.width = stage.height = big;
-    const fill = (unit, inside, format, type, key, blank) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.texImage2D(gl.TEXTURE_2D, 0, inside, N * 4, N * 3, 0, format, type, blank); list.forEach((l, i) => gl.texSubImage2D(gl.TEXTURE_2D, 0, i % 4 * N, (i >> 2) * N, N, N, format, type, l[key])); };
-    fill(0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, 'px', null); fill(1, gl.R16F, gl.RED, gl.FLOAT, 'd', null);
+    const fill = (unit, inside, format, type, key, N) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.texImage2D(gl.TEXTURE_2D, 0, inside, N * 4, N * 3, 0, format, type, null); list.forEach((l, i) => gl.texSubImage2D(gl.TEXTURE_2D, 0, i % 4 * N, (i >> 2) * N, N, N, format, type, l[key])); };
+    fill(0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, 'px', N * 2); fill(1, gl.R16F, gl.RED, gl.FLOAT, 'd', N);
     gl.viewport(0, 0, big, big); gl.uniform4fv(at, new Float32Array(Head.numbers(s, turn == null ? Head.TURN : turn))); gl.drawArrays(gl.TRIANGLES, 0, 3);
     if (gl.isContextLost()) { gl = null; throw new Error('lost'); }
     const c = board(size, size), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; if (back) { g.drawImage(back, 0, 0, size, size); g.beginPath(); g.arc(size / 2, size / 2, size / 2, 0, 7); g.clip(); } g.drawImage(stage, 0, 0, size, size); return c;
