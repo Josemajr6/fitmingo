@@ -22,12 +22,15 @@ import UserNotifications
     var blocked: Bool { get async { await center.notificationSettings().authorizationStatus == .denied } }
 
     /// With the app open they look the same as outside it.
-    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent n: UNNotification) async -> UNNotificationPresentationOptions { [.banner, .list, .sound] }
-    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive r: UNNotificationResponse) async {
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent n: UNNotification, withCompletionHandler done: @escaping (UNNotificationPresentationOptions) -> Void) { done([.banner, .list, .sound]) }
+    /// Not the async version of this method: iOS would get its answer outside the main thread, and closes the app for it.
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive r: UNNotificationResponse, withCompletionHandler done: @escaping () -> Void) {
         let id = r.notification.request.identifier
-        await MainActor.run {
-            if id.hasPrefix("chat_") { Phone.shared.wanted = String(id.dropFirst(5)); Model.shared.tab = .quest; return }
-            Model.shared.tab = id == "hungry" ? .food : ["mission", "quest"].contains(id) ? .quest : id.hasPrefix("w_") ? .home : .train; if id == "live" || id == "rest" { Model.shared.folded = false } }
+        DispatchQueue.main.async { MainActor.assumeIsolated { Pager.open(id) }; done() }
+    }
+    private static func open(_ id: String) {
+        if id.hasPrefix("chat_") { Phone.shared.wanted = String(id.dropFirst(5)); Model.shared.tab = .quest; return }
+        Model.shared.tab = id == "hungry" ? .food : ["mission", "quest"].contains(id) ? .quest : id.hasPrefix("w_") ? .home : .train; if id == "live" || id == "rest" { Model.shared.folded = false }
     }
 
     func rest(at date: Date) async {
