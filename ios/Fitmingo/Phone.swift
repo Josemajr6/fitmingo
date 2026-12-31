@@ -206,7 +206,7 @@ struct Thread: View {
                 VStack(alignment: .leading, spacing: 9) {
                     pill(T("inboxLock"), icon: "lock").padding(.top, 14)
                     ForEach(Array(list.enumerated()), id: \.element.id) { n, m in
-                        if n == 0 || !Calendar.current.isDate(list[n - 1].date, inSameDayAs: m.date), m.id != fresh { pill(sent(m.date, clock: false)) }
+                        if n == 0 || !Calendar.current.isDate(list[n - 1].date, inSameDayAs: m.date) { pill(sent(m.date, clock: false)) }
                         if m.id == fresh { pill(T("inboxFresh")) }
                         bubble(m.text, action: m.id == list.last?.id ? m.action : "")
                         if let i = phone.answer(m) {
