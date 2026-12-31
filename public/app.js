@@ -35,7 +35,7 @@
     const d = load('sc_draft'), p = S.profile; S.draft = d && d.ex && d.ex.every(x => 'only' in x) ? d : null; if (!(p && p.bw && p.sex)) { landing(''); return App.settings(true); } App.arrive();
   }
   /* Everything kept in this browser about the account. Language and alert choices stay. */
-  function wipe() { ['sc_data', 'sc_draft', 'sc_refreshed', 'sc_food', 'sc_quests', 'sc_under', 'sc_phone', 'sc_told', 'sc_profile', 'sc_cap'].forEach(k => store(k, null)); S.workouts = []; S.routines = []; S.profile = null; }
+  function wipe() { ['sc_data', 'sc_draft', 'sc_refreshed', 'sc_food', 'sc_quests', 'sc_under', 'sc_phone', 'sc_told', 'sc_profile', 'sc_cap', 'sc_paid'].forEach(k => store(k, null)); S.workouts = []; S.routines = []; S.profile = null; }
   async function logout() {
     if (!S.demo) { if (await App.choose(T('logout'), [{ text: T('logout'), bad: true }], T('logoutWhy')) !== 0) return; try { await call('logout', {}); } catch (e) { /* cookies expire on their own */ } wipe(); S.session.connected = S.session.personalKey; }
     App.leaveTraining(); const was = S.demo; S.demo = false; S.profile = load('sc_profile'); S.workouts = []; S.routines = []; S.o = null; history.replaceState(null, '', '/'); if (was && S.session.connected) return boot(); landing('');
@@ -58,7 +58,9 @@
   setInterval(alerts, 45000);
   /* A new day, or coming back after a while: levels and messages move on. */
   let day = new Date().toDateString();
-  document.addEventListener('visibilitychange', () => { if (document.hidden || !S.o) return; const t = new Date().toDateString(); if (t !== day) { day = t; compute(); if (!App.over.querySelector('dialog') && !(S.draft && !S.folded) && !S.editing) render(); } alerts(); });
+  /* After going to Hevy to delete something, or a good while away, what changed there shows here too. */
+  async function back() { const c = load('sc_data'); if (S.demo || !S.away && c && Date.now() - c.at < 10 * 60000) return; S.away = false; try { await App.sync(true); compute(); if (!App.over.querySelector('dialog') && !(S.draft && !S.folded) && !S.editing) render(); } catch (e) { /* the last copy stays */ } }
+  document.addEventListener('visibilitychange', () => { if (document.hidden || !S.o) return; back(); const t = new Date().toDateString(); if (t !== day) { day = t; compute(); if (!App.over.querySelector('dialog') && !(S.draft && !S.folded) && !S.editing) render(); } alerts(); });
 
   (async () => {
     const q = new URLSearchParams(location.search), err = q.get('error'); if (location.search) history.replaceState(null, '', '/' + location.hash);

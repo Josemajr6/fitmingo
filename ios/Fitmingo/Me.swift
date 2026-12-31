@@ -40,9 +40,9 @@ struct MePage: View {
                 }
                 Text(T("pf_workouts")).font(.headline)
                 if cards.isEmpty { Text(T("pf_none")).foregroundStyle(Color.dim) }
-                ForEach(cards) { c in Button { open(.workout(c.id)) } label: { CardView(card: c) }.buttonStyle(Press()) }
+                ForEach(cards) { c in Button { open(.workout(c.id)) } label: { CardView(card: c) }.buttonStyle(Press()).overlay(alignment: .topTrailing) { WorkoutMenu(id: c.id, title: c.title).padding(6) } }
                 if !end, !cards.isEmpty { Button(T("pf_load"), action: more).buttonStyle(Big(fill: .raised, ink: .paper)) }
-                Text(T("pf_span")).font(.footnote).foregroundStyle(Color.dim)
+                Text(T(model.pays ? "pf_span" : "pf_span3")).font(.footnote).foregroundStyle(Color.dim)
             }.padding(16).padding(.bottom, 16)
         }
         .background(Color.night).navigationTitle(T("pf_open")).navigationBarTitleDisplayMode(.inline)
@@ -52,7 +52,7 @@ struct MePage: View {
         }
         .sheet(item: $sheet) { CharacterForm(first: false, settings: $0 == .settings) }
         .onChange(of: Phone.shared.wanted) { _, who in if who != nil { sheet = nil } }
-        .task(id: "\(model.workouts.count)\(model.profile.unit)\(model.spanish)") { data = model.script.decode("profile", [Date.now.timeIntervalSince1970 * 1000]); cards = []; end = false; more() }
+        .task(id: "\(model.stamp)\(model.workouts.count)\(model.profile.unit)\(model.spanish)") { data = model.script.decode("profile", [Date.now.timeIntervalSince1970 * 1000]); cards = []; end = false; more() }
     }
     private func more() { let next: [Card] = model.script.decode("list", [cards.count, 10]) ?? []; cards += next; end = next.count < 10 }
     private func number(_ key: String, _ value: String, _ said: String? = nil) -> some View {
@@ -88,7 +88,7 @@ struct CardView: View {
     var card: Card
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) { Text(card.title).font(.headline); Text(card.date).font(.subheadline).foregroundStyle(Color.dim) }
+            VStack(alignment: .leading, spacing: 2) { Text(card.title).font(.headline).padding(.trailing, 36); Text(card.date).font(.subheadline).foregroundStyle(Color.dim) }
             Numbers(card: card)
             ForEach(Array(card.lines.enumerated()), id: \.offset) { _, l in HStack(spacing: 12) { Figure(title: l.title, size: 44); Text(l.name).font(.subheadline).multilineTextAlignment(.leading) } }
             if card.more > 0 { Text(card.more == 1 ? T("pf_more1") : T("pf_more", ["n": card.more])).font(.subheadline).foregroundStyle(Color.dim) }
@@ -112,6 +112,7 @@ private struct Muscles: View {
 
 struct WorkoutPage: View {
     @Environment(Model.self) private var model
+    @Environment(\.dismiss) private var dismiss
     var id: String
     @State private var how: Titled?
     private struct Detail: Decodable {
@@ -121,7 +122,7 @@ struct WorkoutPage: View {
         var title: String, date: String, split: [Part], ex: [Exercise]
     }
     var body: some View {
-        let d: Detail? = model.script.decode("workout", [id]), c: Card? = model.script.decode("workout", [id])
+        let _ = model.stamp, d: Detail? = model.script.decode("workout", [id]), c: Card? = model.script.decode("workout", [id])
         ScrollView {
             if let d, let c {
                 VStack(alignment: .leading, spacing: 22) {
@@ -138,7 +139,7 @@ struct WorkoutPage: View {
                     }
                 }.padding(16)
             }
-        }.background(Color.night).navigationTitle(T("pf_detail")).navigationBarTitleDisplayMode(.inline).sheet(item: $how) { ExercisePage(title: $0.id) }
+        }.background(Color.night).navigationTitle(T("pf_detail")).navigationBarTitleDisplayMode(.inline).toolbar { if let d { ToolbarItem(placement: .topBarTrailing) { WorkoutMenu(id: id, title: d.title) { dismiss() } } } }.sheet(item: $how) { ExercisePage(title: $0.id) }
     }
 }
 
@@ -162,8 +163,8 @@ struct StatisticsPage: View {
                     }
                     if !d.muscles.isEmpty {
                         VStack(alignment: .leading, spacing: 14) {
-                            Text(T("pf_perM")).font(.headline); BodyMap(value: Dictionary(uniqueKeysWithValues: d.muscles.map { ($0.key, $0.value) }), sex: model.profile.sex ?? "m")
-                            Muscles(list: d.muscles) { $0.value.formatted(.number.precision(.fractionLength(0...1)).locale(Locale(identifier: model.spanish ? "es" : "en"))) }
+                            Text(T(model.pays ? "pf_perM" : "pf_shareM")).font(.headline); BodyMap(value: Dictionary(uniqueKeysWithValues: d.muscles.map { ($0.key, $0.value) }), sex: model.profile.sex ?? "m")
+                            Muscles(list: d.muscles) { $0.text ?? "" }
                             Text(T("muscleHow")).font(.footnote).foregroundStyle(Color.dim)
                         }.card()
                     }

@@ -20,7 +20,7 @@ Needs Python 3.9+ and nothing else.
     cp .env.example .env
     python3 dev.py        # http://localhost:8765
 
-Fill in `.env` with an OAuth app from https://developers.hevy.com/apps. The redirect URI is `BASE_URL` + `/api/callback`. Scopes: `modify-workout` (read history, save workouts), `modify-routine` (read, create and edit routines) and `read-exercise` (the full exercise list). With only `read-routine` instead of the last two, everything works except saving routines and browsing exercises you have never used.
+Fill in `.env` with an OAuth app from https://developers.hevy.com/apps. The redirect URI is `BASE_URL` + `/api/callback`. Scopes: `modify-workout` (read history, save workouts), `modify-routine` (read, create and edit routines), `read-exercise` (the full exercise list) and `read-profile` (whether the account is Hevy Pro; without it Hevy still refuses a fifth routine on free accounts, and history stays at three months). With only `read-routine` instead of the last two, everything works except saving routines and browsing exercises you have never used.
 
 The web app has the same sections as the iOS app: stats, training, missions, food and video. It follows the device's language, and the layout switches to a sidebar on a computer. Alerts show only while the page is open, and meal photos can only be analysed in the iOS app.
 

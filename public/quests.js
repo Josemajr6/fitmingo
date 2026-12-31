@@ -217,7 +217,7 @@
     } else {
       /* Rusty after three weeks without a movement: ten per cent less. */
       const lastOf = key => Math.max(0, ...W.filter(w => w.exercises.some(e => pattern(e) === key)).map(w => ms(w.start_time))), fit = l => now - lastOf(l.key) > 21 * DAY ? .9 : 1;
-      const add = (l, reps, spare, n, goal) => { const kg = goal ? goal.kg : weight(l, share(reps, spare) * fit(l)), heavy = typeof l.f === 'number' && l.f < 2 && kg >= 30, warm = heavy ? [[.5, 8], [.75, 4]].map(([p, r]) => ({ w: true, a: o.num(weight({ ...l, max: kg * l.f }, p)), b: String(r) })) : []; put(l.title, l.template, 150, false, null, warm.concat(Array.from({ length: n }, () => ({ a: kg > 0 || typeof l.f === 'number' ? o.num(kg) : '', b: String(reps) })))); };
+      const add = (l, reps, spare, n, goal) => { const kg = goal ? goal.kg : weight(l, share(reps, spare) * fit(l)), heavy = typeof l.f === 'number' && l.f < 2 && kg >= 30, warm = heavy && Bridge.pays() ? [[.5, 8], [.75, 4]].map(([p, r]) => ({ w: true, a: o.num(weight({ ...l, max: kg * l.f }, p)), b: String(r) })) : []; put(l.title, l.template, 150, false, null, warm.concat(Array.from({ length: n }, () => ({ a: kg > 0 || typeof l.f === 'number' ? o.num(kg) : '', b: String(reps) })))); };
       const list = a.coach === 'travis' ? u.lifts.filter(l => l.key === 'squat' || l.key === 'hinge') : u.lifts;
       for (const g of a.goals) if (g.k === 'lift' && count(g, a.t0, now) < g.n) { const l = list.find(x => x.title === g.title); if (l) add(l, g.r, 0, g.n, g); }
       for (const l of list.slice(0, 3)) add(l, soft ? 5 : 8, soft ? 8 : 4, soft ? 2 : 3);

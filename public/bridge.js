@@ -89,17 +89,47 @@ var Bridge = (function () {
     const prev = lastSets(id), c = type ? /duration/.test(type) : timed({ title, sets: prev }), o = only(title, c, prev, type), sets = prev.length ? prev : c ? [{}] : [{}, {}, {}];
     return J({ title, id, sup: null, rest: c ? 0 : 90, c, only: o, note: '', pinned: [], sets: sets.map(s => ({ type: s.type || 'normal', prev: before(prev.length ? s : null, c, o), ...cell(s, c, o), done: false })) });
   }
-  function routineBody(json, title) {
-    const d = JSON.parse(json), old = d.raw ? JSON.parse(d.raw) : null, kg = v => { const n = parse(v); return n == null ? null : Math.round((lb() ? n / LB : n) * 100) / 100; };
-    const ex = d.ex.map(e => { const raw = e.raw ? JSON.parse(e.raw) : {}, out = { exercise_template_id: e.id, superset_id: e.sup == null ? null : e.sup, rest_seconds: e.rest || null };
-      if (raw.pinned_notes) out.pinned_notes = raw.pinned_notes.map(n => ({ content: n.content })); else if (e.note != null ? e.note : raw.notes) out.notes = e.note != null ? e.note : raw.notes;
+  /* The exercises as Hevy wants them. Numbers nobody touched go back exactly as they came.
+     past: a workout already done. It has effort, but no rests or rep ranges. */
+  function pieces(d, past) {
+    const kg = v => { const n = parse(v); return n == null ? null : Math.round((lb() ? n / LB : n) * 100) / 100; };
+    return d.ex.map(e => { const raw = e.raw ? JSON.parse(e.raw) : {}, out = { exercise_template_id: e.id, superset_id: e.sup == null ? null : e.sup, ...(past ? {} : { rest_seconds: e.rest || null }) };
+      if (raw.pinned_notes && (!past || raw.pinned_notes.length || !e.note)) out.pinned_notes = raw.pinned_notes.map(n => ({ content: n.content })); else if (e.note != null ? e.note : raw.notes) out.notes = e.note != null ? e.note : raw.notes;
       out.sets = e.sets.map(s => { const o = s.raw ? JSON.parse(s.raw) : {}, was = cell(o, e.c, e.only), set = { type: s.type, weight_kg: o.weight_kg == null ? null : o.weight_kg, reps: o.reps == null ? null : o.reps, distance_meters: o.distance_meters == null ? null : o.distance_meters, duration_seconds: o.duration_seconds == null ? null : o.duration_seconds, custom_metric: o.custom_metric == null ? null : o.custom_metric };
-        if (o.rep_range) set.rep_range = { start: o.rep_range.start, end: o.rep_range.end };
+        if (past) set.rpe = o.rpe == null ? null : o.rpe; else if (o.rep_range) set.rep_range = { start: o.rep_range.start, end: o.rep_range.end };
         if (s.a !== was.a) { if (e.c) set.duration_seconds = parse(s.a) ? Math.round(parse(s.a) * per(e.only)) : null; else set.weight_kg = kg(s.a); }
-        if (s.b !== was.b) { if (e.c) set.distance_meters = parse(s.b) ? Math.round(parse(s.b) * 1000) : null; else { const m = /^\s*(\d+)\s*-\s*(\d+)\s*$/.exec(s.b); set.reps = m ? null : parse(s.b) ? Math.round(parse(s.b)) : null; delete set.rep_range; if (m) set.rep_range = { start: +m[1], end: +m[2] }; } }
+        if (s.b !== was.b) { if (e.c) set.distance_meters = parse(s.b) ? Math.round(parse(s.b) * 1000) : null; else { const m = !past && /^\s*(\d+)\s*-\s*(\d+)\s*$/.exec(s.b); set.reps = m ? null : parse(s.b) ? Math.round(parse(s.b)) : null; delete set.rep_range; if (m) set.rep_range = { start: +m[1], end: +m[2] }; } }
         return set; }); return out; });
+  }
+  function routineBody(json, title) {
+    const d = JSON.parse(json), old = d.raw ? JSON.parse(d.raw) : null, ex = pieces(d);
     const send = { title, exercises: ex }; if (!old || old.folder_id !== undefined) send.folder_id = old ? old.folder_id : null;
     return J({ send: { routine: send }, keep: { ...(old || { id: 'new-' + Date.now() }), title, exercises: ex.map((e, i) => ({ ...e, title: d.ex[i].title, ...(d.ex[i].raw ? JSON.parse(d.ex[i].raw) : {}) })) } });
+  }
+  /* A new routine made from a workout, or from another routine. */
+  function fork(json, title) {
+    const from = JSON.parse(json), d = JSON.parse(routineEdit(json)); d.raw = null; d.title = title || d.title;
+    d.ex.forEach((e, i) => { if (from.exercises[i].rest_seconds === undefined && !e.c) e.rest = 90; }); return J(d);
+  }
+  /* The same workout once more: its own numbers, and what was lifted last time beside them. */
+  function again(json) {
+    const from = JSON.parse(json), d = JSON.parse(draft(json));
+    d.ex.forEach((e, i) => { e.note = ''; e.sets.forEach((s, k) => { const o = from.exercises[i].sets[k]; if (o) Object.assign(s, cell(o, e.c, e.only)); }); }); return J(d);
+  }
+  /* A past workout being edited. json: the whole workout, as Hevy keeps it. */
+  function workoutEdit(json) {
+    const w = JSON.parse(json), start = +new Date(w.start_time); return J({ ...JSON.parse(routineEdit(json)), start, desc: w.description || '', ...(typeof w.is_private === 'boolean' ? { hidden: w.is_private } : {}), mins: Math.max(1, Math.round((new Date(w.end_time) - start) / 60000)) });
+  }
+  /* Hevy never says whether a workout is private, and takes silence for public: priv always has to be asked. */
+  function workoutBody(json, title, priv, start, mins) {
+    const d = JSON.parse(json), old = JSON.parse(d.raw), iso = t => new Date(t).toISOString().replace(/\.\d+Z$/, 'Z'), was = JSON.parse(workoutEdit(d.raw)), long = mins === was.mins ? new Date(old.end_time) - new Date(old.start_time) : mins * 60000, used = { ...d, ex: d.ex.map(e => ({ ...e, sets: e.sets.filter(s => s.a || s.b || s.raw) })).filter(e => e.sets.length) }, ex = pieces(used, true);
+    const w = { title, description: (d.desc || '').trim() || null, start_time: iso(start), end_time: iso(start + Math.max(long, 60000)) };
+    return J({ send: { workout: { ...w, is_private: priv, exercises: ex } }, keep: { ...old, ...w, exercises: ex.map((e, i) => ({ ...e, title: used.ex[i].title })) } });
+  }
+  /* What is sent to a friend. */
+  function shareText(json, past) {
+    const r = JSON.parse(json), mins = past ? Math.max(1, Math.round((new Date(r.end_time) - new Date(r.start_time)) / 60000)) : 0;
+    return [r.title, past ? `${day(+new Date(r.start_time))}, ${mins >= 60 ? Math.floor(mins / 60) + ' h ' : ''}${mins % 60} min` : '', '', ...r.exercises.map(e => { const c = timed(e), o = only(e.title, c, e.sets), name = Exercises.name(e.title); return past ? `${name}: ${e.sets.map(s => setLine(s, c, o)).join(', ')}` : `${e.sets.length} × ${name}`; }), '', 'Fitmingo for Hevy', 'https://fitmingo.vercel.app'].filter((x, i) => x || i !== 1).join('\n');
   }
   /* Everything that can be added: Hevy's list when we may read it, plus whatever the person already uses. */
   function catalog(templates, routines, isDemo) {
@@ -113,11 +143,16 @@ var Bridge = (function () {
   const about = title => { const r = Exercises.find(title), m = Exercises.muscles(title); return J({ name: Exercises.name(title), muscle: names(m.main), help: names(m.help), steps: Exercises.how(title), art: r && r[2] ? r[2] : null, near: !!(r && r[3]) }); };
   /* One logged set in words. */
   const setLine = (s, c, o) => c ? [s.duration_seconds ? num(s.duration_seconds / per(o)) + (o === 'a' ? ' s' : ' min') : '', s.distance_meters ? num2(s.distance_meters / 1000) + ' km' : ''].filter(Boolean).join(', ') || '–' : `${s.weight_kg ? kgText(s.weight_kg) + ' × ' : ''}${s.reps || 0}${s.weight_kg ? '' : ' reps'}`;
-  /* What Hevy keeps for its paying members stays there: a free account holds four routines and shows three months of history.
-     cap: 0 when nothing is known, -1 when they say they have Hevy Pro, or how many routines there were when Hevy refused one more. */
+  /* What Hevy keeps for its paying members stays there: a free account holds four routines, shows three months of history,
+     and has no set count per muscle and no worked-out warm-ups.
+     paid is what Hevy itself says about the account, never the person: 'pro', 'free', or '' when it has not told us.
+     With '' the fifth routine is Hevy's to accept or refuse, and history stays at three months. */
   const FREE = { routines: 4, days: 92 }; let since = 0;
-  const full = (n, cap) => cap < 0 ? false : cap > 0 ? n >= cap : n === FREE.routines;
-  const plan = (n, cap, demo) => { since = demo || cap < 0 || !cap && n > FREE.routines ? 0 : FREE.days; };
+  const full = (n, paid) => paid === 'free' && n >= FREE.routines;
+  const plan = (paid, demo) => { since = demo || paid === 'pro' ? 0 : FREE.days; };
+  const pays = () => !since;
+  /* Each muscle's share, which Hevy gives everybody, or its sets, which are Hevy Pro's. */
+  const counted = l => { const all = l.reduce((k, m) => k + m.value, 0) || 1; return l.map(m => ({ ...m, text: pays() ? num(m.value) : Math.round(m.value / all * 100) + ' %' })); };
   const shows = t => !since || t > Date.now() - since * 864e5;
   /* What a first routine usually has, for whoever has no favourites yet. */
   const starters = () => J(['Bench Press (Barbell)', 'Squat (Barbell)', 'Lat Pulldown (Cable)', 'Shoulder Press (Dumbbell)', 'Deadlift (Barbell)', 'Bicep Curl (Dumbbell)']);
@@ -139,7 +174,7 @@ var Bridge = (function () {
   /* Ticked sets per muscle in the workout under way. A helping muscle gets half a set. */
   function split(json) {
     const n = {}; for (const e of JSON.parse(json).ex) { const k = e.sets.filter(s => s.done && s.type !== 'warmup').length, m = Exercises.muscles(e.title); if (!k) continue; for (const x of m.main) n[x] = (n[x] || 0) + k; for (const x of m.help) n[x] = (n[x] || 0) + k / 2; }
-    return J(Object.keys(n).sort((a, b) => n[b] - n[a]).map(k => ({ key: k, title: Exercises.muscleName(k), value: n[k] })));
+    return J(counted(Object.keys(n).sort((a, b) => n[b] - n[a]).map(k => ({ key: k, title: Exercises.muscleName(k), value: n[k] }))));
   }
   /* Hours trained per week over the last 28 days, or since the first workout if that is sooner. */
   function hours(now) { let h = 0, first = now, n = 0; for (const w of W) { const a = +new Date(w.start_time), b = +new Date(w.end_time); if (now - a > 28 * 864e5 || a > now) continue; n++; first = Math.min(first, a); h += Math.min(3, Math.max(0, b - a) / 36e5); } const wk = Math.min(4, Math.max(1, (now - first) / 6048e5)); return J({ hours: n ? h / wk : 0, sessions: n ? n / wk : 0 }); }
@@ -154,8 +189,9 @@ var Bridge = (function () {
 
   /* Is the workout really in Hevy? reply: what the save answered. page: the newest workouts, asked for afterwards.
      'unsure' when the workout is older than that page, so it could be further down. */
+  const idOf = reply => { const got = JSON.parse(reply || 'null'), w = got && (got.workout || got); return (Array.isArray(w) ? w[0] : w || {}).id || ''; };
   function landed(reply, page, start) {
-    const got = JSON.parse(reply || 'null'), w = got && (got.workout || got), id = (Array.isArray(w) ? w[0] : w || {}).id, list = (JSON.parse(page || 'null') || {}).workouts || [], at = Math.floor(start / 1000), when = x => Math.floor(new Date(x.start_time) / 1000);
+    const id = idOf(reply), list = (JSON.parse(page || 'null') || {}).workouts || [], at = Math.floor(start / 1000), when = x => Math.floor(new Date(x.start_time) / 1000);
     if (list.some(x => (id && x.id === id) || when(x) === at)) return 'yes';
     return list.length >= 10 && list.every(x => when(x) > at) ? 'unsure' : 'no';
   }
@@ -189,5 +225,5 @@ var Bridge = (function () {
     return J({ workouts: d.workouts, routines: d.routines, profile: { name: Lang.cur ? 'Chad Flamingo' : 'Paco Flamenco', bw: 80, log: [82.4, 82, 81.3, 81.5, 80.9, 80.6, 80.2, 80].map((kg, i) => [Date.now() - (7 - i) * 12 * 864e5, kg]), scale: 1, unit: Lang.cur ? 'lb' : 'kg', face: Face.fix([1, 3, 1, 1, 2]) } }); };
   /* What the trainers need to write a workout. */
   const tools = () => ({ bw: P.bw, lb: lb(), kg: kgText, num: kg => String(Math.round(shown(kg) * 100) / 100), last: lastSets, before });
-  return { landed, full, plan, shows, starters, windowAt, windowPlan, calls, missed, restNote, tools, kit: { timed, only, num, num2, day, shown, setText: setLine }, log: () => W || [], state: () => A, load, hours, draft, routineEdit, added, routineBody, catalog, about, detail, split, ready, payload, readFace, svg, options, reel, reelMenu, sound, frame, demo, fix: f => J(Face.fix(JSON.parse(f))), random: () => J(Face.random()), matrix: p => Face.matrix(p), text: (k, v) => T(k, v), lang: n => { Lang.cur = n; }, length: () => Reel.len(R) };
+  return { idOf, landed, fork, again, workoutEdit, workoutBody, shareText, full, plan, pays, counted, shows, starters, windowAt, windowPlan, calls, missed, restNote, tools, kit: { timed, only, num, num2, day, shown, setText: setLine }, log: () => W || [], state: () => A, load, hours, draft, routineEdit, added, routineBody, catalog, about, detail, split, ready, payload, readFace, svg, options, reel, reelMenu, sound, frame, demo, fix: f => J(Face.fix(JSON.parse(f))), random: () => J(Face.random()), matrix: p => Face.matrix(p), text: (k, v) => T(k, v), lang: n => { Lang.cur = n; }, length: () => Reel.len(R) };
 })();

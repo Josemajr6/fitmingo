@@ -165,3 +165,5 @@ a.past.card{font-size:16px}a.past.card:hover{background:#1d1a26}.end{flex:none!i
 #won{position:fixed;z-index:9;top:calc(env(safe-area-inset-top) + 62px);left:var(--side);right:0;margin:0 auto;width:max-content;max-width:min(calc(100% - 32px),420px);display:flex;align-items:center;gap:12px;padding:8px 20px 8px 8px;border-radius:32px;background:var(--raised);box-shadow:0 0 0 1px #ffc92e;animation:drop .3s ease-out}#won span{display:grid;min-width:0}#won b,#won strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#won strong{color:#ffc92e;display:flex;align-items:center;gap:6px;font-weight:600}#won .medal{width:20px;height:20px;flex:none}@keyframes drop{from{transform:translateY(-30px);opacity:0}}
 .goldrow{display:flex;align-items:center;gap:12px;min-height:56px}.goldrow .medal{flex:none}.goldrow span{flex:1}.goldrow em{font-style:normal;color:var(--cardio);font-weight:600}
 @media (prefers-reduced-motion:reduce){.kind.gold.new .medal,#won{animation:none}}
+
+.pastwrap{position:relative}.pastwrap>.ib{position:absolute;top:8px;right:8px;z-index:1}.pastwrap>a>span:first-child{padding-right:44px}

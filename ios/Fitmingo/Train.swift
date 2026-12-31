@@ -20,7 +20,7 @@ private struct Pick: View {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 12) {
                         tile("emptyW", "bolt.fill", .lilac) { begin { model.startEmpty() } }
-                        tile("newRoutine", "plus", .mint) { if model.routinesFull { full = true } else { model.edit(nil) } }
+                        tile("newRoutine", "plus", .mint) { Task { if await model.room() { model.edit(nil) } else { full = true } } }
                     }.fixedSize(horizontal: false, vertical: true)
                     Text(T("myRoutines")).font(.title3.weight(.semibold)).padding(.top, 12).accessibilityAddTraits(.isHeader)
                     ForEach(model.routines) { r in card(r) }
@@ -33,7 +33,7 @@ private struct Pick: View {
                     Button(T("backTo")) { model.folded = false }
                     Button(T("clashNew"), role: .destructive) { model.skipRest(); model.draft = nil; clash?(); clash = nil }
                 }
-                .alert(T("routineMax", ["n": model.routines.count]), isPresented: $full) { Button(T("havePro")) { model.hasPro(); model.edit(nil) }; Button(T("cancel"), role: .cancel) {} } message: { Text(T("routineMaxT")) }
+                .modifier(Full(on: $full))
                 .fullScreenCover(isPresented: Binding(get: { model.editing != nil && open == nil }, set: { if !$0 { model.editing = nil } })) { RoutineEditor() }
         }
     }
@@ -54,9 +54,7 @@ private struct Pick: View {
                         Text(r.names.joined(separator: ", ")).font(.subheadline).foregroundStyle(Color.dim).lineLimit(2)
                     }.multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
                 }
-                Menu {
-                    Button { model.edit(r) } label: { Label(T("editRoutine"), systemImage: "pencil") }
-                } label: { Image(systemName: "ellipsis").frame(width: 44, height: 44).contentShape(.rect) }.accessibilityLabel(T("more"))
+                RoutineMenu(routine: r) { model.edit(r) }
             }
             HStack(spacing: 8) { ForEach(Array(r.titles.prefix(4).enumerated()), id: \.offset) { Figure(title: $0.element, size: 58) } }
             Button(T("startRoutine")) { begin { model.start(r) } }.buttonStyle(Big(fill: .pink))
@@ -74,7 +72,7 @@ private struct RoutinePage: View {
         let d: Draft? = model.script.decode("routineEdit", [routine.json])
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                HStack { Button(T("close")) { dismiss() }; Spacer(); Button(T("editRoutine")) { dismiss(); model.edit(routine) }.fontWeight(.semibold) }.frame(minHeight: 44)
+                HStack { Button(T("close")) { dismiss() }; Spacer(); RoutineMenu(routine: routine, done: { dismiss() }) { dismiss(); model.edit(routine) } }.frame(minHeight: 44)
                 Text(routine.title).font(.loud(44, .largeTitle))
                 Button(T("startRoutine")) { dismiss(); start() }.buttonStyle(Big(fill: .pink))
                 ForEach(Array((d?.ex ?? []).enumerated()), id: \.offset) { _, x in
@@ -107,6 +105,8 @@ private struct ExerciseBlock: View {
     @Environment(Model.self) private var model
     @Binding var draft: Draft
     var e: Int, live: Bool
+    /// A workout already done has no rests.
+    var past = false
     var focus: FocusState<String?>.Binding
     @State private var resting = false
     @State private var gold: Won?
@@ -130,7 +130,7 @@ private struct ExerciseBlock: View {
                     } label: { Image(systemName: "ellipsis").frame(width: 44, height: 44).contentShape(.rect) }.accessibilityLabel("\(name), \(T("more"))")
                 }
                 HStack(spacing: 8) {
-                    chip(x.rest == 0 ? T("restOff") : T("restOf", ["t": clock(x.rest)]), "timer") { resting = true }
+                    if !past { chip(x.rest == 0 ? T("restOff") : T("restOf", ["t": clock(x.rest)]), "timer") { resting = true } }
                     if canNote(x), !noting { chip(T("note"), "note.text.badge.plus") { noting = true } }
                 }
                 ForEach(x.pinned ?? [], id: \.self) { n in Label(n, systemImage: "pin.fill").font(.subheadline).foregroundStyle(Color.dim) }
@@ -261,12 +261,12 @@ private struct MuscleSheet: View {
         let list: [Share] = model.draft.flatMap { model.script.decode("split", [json($0)]) } ?? [], top = list.first?.value ?? 1
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                HStack { Text(T("muscleT")).font(.loud(34)); Spacer(); Button(T("close")) { dismiss() }.fontWeight(.semibold).frame(minHeight: 44) }
+                HStack { Text(T(model.pays ? "muscleT" : "pf_shareM")).font(.loud(34)); Spacer(); Button(T("close")) { dismiss() }.fontWeight(.semibold).frame(minHeight: 44) }
                 BodyMap(value: Dictionary(uniqueKeysWithValues: list.map { ($0.key, $0.value) }), sex: model.profile.sex ?? "m")
                 if list.isEmpty { Text(T("muscleNone")).foregroundStyle(Color.dim) }
                 ForEach(list, id: \.self) { m in
                     VStack(alignment: .leading, spacing: 6) {
-                        HStack { Text(m.title); Spacer(); Text(m.value.formatted(.number.precision(.fractionLength(0...1)).locale(Locale(identifier: model.spanish ? "es" : "en")))).fontWeight(.semibold).monospacedDigit() }
+                        HStack { Text(m.title); Spacer(); Text(m.text ?? "").fontWeight(.semibold).monospacedDigit() }
                         GeometryReader { g in Capsule().fill(Color.pink).frame(width: max(8, g.size.width * m.value / top)) }.frame(height: 8)
                     }.accessibilityElement(children: .combine)
                 }
@@ -455,6 +455,139 @@ private struct RoutineEditor: View {
             }
         }
     }
+}
+
+/// What Hevy offers for a routine: share, duplicate, edit and delete.
+private struct RoutineMenu: View {
+    @Environment(Model.self) private var model
+    var routine: Routine, done: () -> Void = {}, edit: () -> Void
+    @State private var busy = false
+    @State private var full = false
+    @State private var gone = false
+    @State private var trouble: String?
+    var body: some View {
+        Menu {
+            ShareLink(item: model.shareText(routine)) { Label(T("shareR"), systemImage: "square.and.arrow.up") }
+            Button(action: copy) { Label(T("copyR"), systemImage: "plus.square.on.square") }
+            Button(action: edit) { Label(T("editRoutine"), systemImage: "pencil") }
+            Button(role: .destructive) { gone = true } label: { Label(T("delR"), systemImage: "trash") }
+        } label: { Dots(busy: busy) }.disabled(busy).accessibilityLabel("\(routine.title), \(T("more"))")
+        .modifier(Full(on: $full))
+        .modifier(Trouble(text: $trouble)).modifier(Deleting(on: $gone, title: "delR") { done(); model.deleteInDemo(routine) })
+    }
+    private func copy() { busy = true; Task { defer { busy = false }; guard await model.room() else { full = true; return }; trouble = await model.duplicate(routine); if trouble == nil { done() } } }
+}
+/// What Hevy offers for a past workout: share, save as routine, copy, edit and delete.
+struct WorkoutMenu: View {
+    @Environment(Model.self) private var model
+    var id: String, title: String, done: () -> Void = {}
+    @State private var busy = false
+    @State private var full = false
+    @State private var gone = false
+    @State private var clash = false
+    @State private var trouble: String?
+    @State private var past: Past?
+    private struct Past: Identifiable { let id = UUID(); var draft: Draft }
+    var body: some View {
+        Menu {
+            ShareLink(item: model.shareText(workout: id)) { Label(T("shareW"), systemImage: "square.and.arrow.up") }
+            Button { run { if await model.room() { return await model.asRoutine(id) }; full = true; return nil } } label: { Label(T("asRoutine"), systemImage: "list.clipboard") }
+            Button { if model.draft == nil { run { await model.again(id) } } else { clash = true } } label: { Label(T("copyW"), systemImage: "plus.square.on.square") }
+            Button { run { let got = await model.past(id); past = got.0.map { Past(draft: $0) }; return got.1 } } label: { Label(T("editW"), systemImage: "pencil") }
+            Button(role: .destructive) { gone = true } label: { Label(T("delW"), systemImage: "trash") }
+        } label: { Dots(busy: busy) }.disabled(busy).accessibilityLabel("\(title), \(T("more"))")
+        .modifier(Full(on: $full))
+        .alert(T("clashQ"), isPresented: $clash) { Button(T("backTo")) { model.folded = false; model.tab = .train }; Button(T("clashNew"), role: .destructive) { run { await model.again(id) } }; Button(T("cancel"), role: .cancel) {} }
+        .modifier(Trouble(text: $trouble)).modifier(Deleting(on: $gone, title: "delW") { done(); model.deleteInDemo(workout: id) })
+        .fullScreenCover(item: $past) { PastEditor(draft: $0.draft, first: $0.draft) }
+    }
+    private func run(_ go: @escaping () async -> String?) { busy = true; Task { trouble = await go(); busy = false } }
+}
+private struct Dots: View {
+    var busy: Bool
+    var body: some View { ZStack { if busy { ProgressView() } else { Image(systemName: "ellipsis") } }.frame(width: 44, height: 44).contentShape(.rect) }
+}
+/// Hevy says the account is free and already has its four routines.
+private struct Full: ViewModifier {
+    @Environment(Model.self) private var model
+    @Environment(\.openURL) private var visit
+    @Binding var on: Bool
+    func body(content: Content) -> some View {
+        content.alert(T("routineMax", ["n": model.routines.count]), isPresented: $on) { Button(T("seePro")) { visit(URL(string: "https://hevy.com/plans")!) }; Button(T("cancel"), role: .cancel) {} } message: { Text(T("routineMaxT")) }
+    }
+}
+private struct Trouble: ViewModifier {
+    @Binding var text: String?
+    func body(content: Content) -> some View { content.alert(text ?? "", isPresented: Binding(get: { text != nil }, set: { if !$0 { text = nil } })) { Button("OK") {} } }
+}
+private struct Deleting: ViewModifier {
+    @Environment(Model.self) private var model
+    @Binding var on: Bool
+    var title: String, demo: () -> Void
+    func body(content: Content) -> some View {
+        content.alert(T(model.demo ? "delDemo" : "delHevy"), isPresented: $on) {
+            if model.demo { Button(T("del"), role: .destructive, action: demo) } else { Button(T("openHevy")) { model.openHevy() } }
+            Button(T("cancel"), role: .cancel) {}
+        } message: { if !model.demo { Text(T("delHevyT")) } }
+    }
+}
+
+/// A past workout, changed in place and saved back to Hevy.
+private struct PastEditor: View {
+    @Environment(Model.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    @State var draft: Draft
+    var first: Draft
+    @State private var panel: Panel?
+    @State private var problem: String?
+    @State private var busy = false
+    @State private var asking = false
+    @State private var timing = false
+    @FocusState private var focus: String?
+    var body: some View {
+        NavigationStack {
+            ScrollViewReader { reader in
+                ScrollView {
+                    LazyVStack(alignment: .leading, spacing: 30) {
+                        VStack(alignment: .leading, spacing: 14) {
+                            TextField(T("wname"), text: $draft.title, axis: .vertical).font(.loud(38, .largeTitle)).lineLimit(1...3).focused($focus, equals: "title").accessibilityLabel(T("wname"))
+                            if let problem { Notice(text: problem) }
+                            TextField(T("descHint"), text: Binding(get: { draft.desc ?? "" }, set: { draft.desc = $0 }), axis: .vertical).lineLimit(2...10).focused($focus, equals: "desc").padding(14).background(Color.raised, in: .rect(cornerRadius: 12)).accessibilityLabel(T("descName"))
+                            VStack(spacing: 0) {
+                                DatePicker(T("whenT"), selection: Binding(get: { Date(timeIntervalSince1970: draft.start / 1000) }, set: { draft.start = $0.timeIntervalSince1970 * 1000 }), in: ...Date.now).frame(minHeight: 54); line
+                                Button { focus = nil; timing = true } label: { HStack { Text(T("dur")); Spacer(); Text(span((draft.mins ?? 1) * 60, exact: false)).monospacedDigit().foregroundStyle(Color.mint) }.frame(minHeight: 54).contentShape(.rect) }.buttonStyle(.plain).accessibilityHint(T("editDur"))
+                                if !model.demo {
+                                    line
+                                    HStack { Text(T("visT")); Spacer(); Picker(T("visT"), selection: $draft.hidden) { if draft.hidden == nil { Text(T("visPick")).tag(Bool?.none) }; Text(T("visAll")).tag(Bool?.some(false)); Text(T("visMe")).tag(Bool?.some(true)) }.labelsHidden() }.frame(minHeight: 54)
+                                }
+                            }.padding(.horizontal, 14).background(Color.card, in: .rect(cornerRadius: 14))
+                            if !model.demo, first.hidden == nil { Text(T("visWhy")).font(.footnote).foregroundStyle(Color.dim) }
+                        }.id("top")
+                        ForEach(draft.ex.indices, id: \.self) { e in ExerciseBlock(draft: $draft, e: e, live: false, past: true, focus: $focus, info: { panel = .how($0) }, swap: { panel = .swap($0) }) }
+                        Button { focus = nil; panel = .add } label: { Label(T("addEx"), systemImage: "plus") }.buttonStyle(Big(fill: .pink))
+                    }.padding(16)
+                }
+                .scrollDismissesKeyboard(.interactively).background(Color.night).navigationTitle(T("editW")).navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button(T("cancel")) { if draft == first { dismiss() } else { asking = true } }.disabled(busy) }
+                    ToolbarItem(placement: .confirmationAction) { Button(T(busy ? "saving" : "save")) { focus = nil; busy = true; problem = nil; Task { problem = await model.savePast(draft); busy = false; if problem == nil { dismiss() } else { withAnimation { reader.scrollTo("top", anchor: .top) } } } }.fontWeight(.semibold).disabled(busy) }
+                    ToolbarItemGroup(placement: .keyboard) { Spacer(); Button(T("done")) { focus = nil } }
+                }
+            }
+        }
+        .foregroundStyle(Color.paper).environment(\.locale, Locale(identifier: model.spanish ? "es" : "en")).task { if model.catalog.isEmpty { await model.loadCatalog() } }
+        .confirmationDialog(T("leaveEdit"), isPresented: $asking, titleVisibility: .visible) { Button(T("leaveYes"), role: .destructive) { dismiss() } }
+        .sheet(isPresented: $timing) { DurationWheel(minutes: draft.mins ?? 1, live: false) { draft.mins = $0 } }
+        .sheet(item: $panel) { p in
+            switch p {
+            case .how(let t): ExercisePage(title: t)
+            case .add: ExercisePicker(single: false) { put($0, in: &draft, at: nil, live: false) }
+            case .swap(let i): ExercisePicker(single: true) { put($0, in: &draft, at: i, live: false) }
+            case .muscles, .time, .timer: EmptyView()
+            }
+        }
+    }
+    private var line: some View { Rectangle().fill(Color.raised).frame(height: 1) }
 }
 
 extension Date: @retroactive Identifiable { public var id: TimeInterval { timeIntervalSince1970 } }

@@ -30,7 +30,7 @@
     const l = W().filter(w => t0(w) > now - days * DAY && t0(w) <= now), best = {};
     for (const w of l) for (const e of w.exercises) for (const s of e.sets.filter(real)) if (s.weight_kg && s.reps && !(best[e.title] && best[e.title].weight_kg >= s.weight_kg)) best[e.title] = s;
     const times = {}; for (const w of l) for (const e of new Set(w.exercises.map(e => e.title))) times[e] = (times[e] || 0) + 1;
-    return J({ facts: [[T('pf_workouts'), String(l.length)], [T('pf_time'), total(sum(l, minutes))], [T('volume'), big(K.shown(sum(l, kilos))) + ' ' + unit()], [T('setsN'), big(sum(l, w => sets(w).length))]].map(([title, value]) => ({ title, value })), muscles: muscles(l.flatMap(w => w.exercises)),
+    return J({ facts: [[T('pf_workouts'), String(l.length)], [T('pf_time'), total(sum(l, minutes))], [T('volume'), big(K.shown(sum(l, kilos))) + ' ' + unit()], [T('setsN'), big(sum(l, w => sets(w).length))]].map(([title, value]) => ({ title, value })), muscles: Bridge.counted(muscles(l.flatMap(w => w.exercises))),
       best: Object.keys(best).sort((a, b) => times[b] - times[a]).slice(0, 5).map(k => ({ title: k, name: Exercises.name(k), value: K.setText(best[k], false, null) })) });
   }
   /* Every exercise done, the most frequent first. */

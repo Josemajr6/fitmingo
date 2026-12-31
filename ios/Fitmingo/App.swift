@@ -39,7 +39,7 @@ struct Root: View {
         .task { if !began { began = true; Brain.forget(); Pager.shared.start(); if model.phase == .loading, model.overview == nil { await model.launch() } } }
         .onAppear { TapAway.shared.attach() }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in TapAway.shared.attach() }
-        .onChange(of: scene) { _, now in if now == .active, model.phase == .ready { model.compute() } }
+        .onChange(of: scene) { _, now in if now == .active, model.phase == .ready { model.compute(); Task { await model.back() } } }
     }
 }
 
