@@ -15,7 +15,7 @@ final class Script {
             #endif
         }
         context.evaluateScript("var window = this, navigator = { language: '\(spanish ? "es" : "en")' };")
-        for name in ["engine", "demo", "text", "library", "exercises", "art", "face", "reel", "tunes", "bridge", "foods", "food", "quests", "voices", "lines1", "lines2", "lines3", "lines4", "lines5", "coach", "medals", "inbox", "me"] {
+        for name in ["engine", "demo", "text", "library", "exercises", "art", "face", "reel", "tunes", "bridge", "foods", "food", "quests", "voices", "lines1", "lines2", "lines3", "lines4", "lines5", "coach", "medals", "inbox", "me", "moment"] {
             let url = folder?.appendingPathComponent(name + ".js") ?? Bundle.main.url(forResource: name, withExtension: "js")!
             context.evaluateScript(try! String(contentsOf: url, encoding: .utf8), withSourceURL: url)
         }

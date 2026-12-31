@@ -30,7 +30,7 @@ import UserNotifications
     }
     private static func open(_ id: String) {
         if id.hasPrefix("chat_") { Phone.shared.wanted = String(id.dropFirst(5)); Model.shared.tab = .quest; return }
-        Model.shared.tab = id == "hungry" ? .food : ["mission", "quest"].contains(id) ? .quest : id.hasPrefix("w_") ? .home : .train; if id == "live" || id == "rest" { Model.shared.folded = false }
+        Model.shared.tab = id == "hungry" ? .food : ["mission", "quest"].contains(id) ? .quest : id.hasPrefix("w_") || id == "week" ? .home : .train; if id == "live" || id == "rest" { Model.shared.folded = false }
     }
 
     func rest(at date: Date) async {
@@ -101,6 +101,10 @@ import UserNotifications
                 for n in (model.script.decode("windowPlan", [Date.now.timeIntervalSince1970 * 1000, model.draft != nil]) as [Note]?) ?? [] {
                     guard !Task.isCancelled else { return }; await add(n.id, from: "tito", text: n.text, at: Date(timeIntervalSince1970: n.at / 1000))
                 }
+            }
+            /* Monday at ten the week's verdict is ready. */
+            if coach, !Task.isCancelled, model.overview?.status != "new", let at = Calendar.current.nextDate(after: .now, matching: DateComponents(hour: 10, minute: 0, weekday: 2), matchingPolicy: .nextTime) {
+                await add("week", from: model.script.string("trainer", [at.timeIntervalSince1970 * 1000]), text: T("p_week"), at: at)
             }
             /* The trainer: the evening before the last day, or the next one if a mission waits to be accepted. */
             var asked = false // one reminder about missions, not two

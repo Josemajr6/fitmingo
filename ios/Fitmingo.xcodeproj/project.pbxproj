@@ -29,6 +29,7 @@
 		000000000000000000C300E3 /* coach.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300E2 /* coach.js */; };
 		000000000000000000C300E5 /* tunes.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300E4 /* tunes.js */; };
 		000000000000000000C300E7 /* medals.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300E6 /* medals.js */; };
+		000000000000000000C300F7 /* moment.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300F6 /* moment.js */; };
 		000000000000000000C300E9 /* lines1.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300E8 /* lines1.js */; };
 		000000000000000000C300EB /* lines2.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300EA /* lines2.js */; };
 		000000000000000000C300ED /* lines3.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300EC /* lines3.js */; };
@@ -84,6 +85,7 @@
 		000000000000000000C300E2 /* coach.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = coach.js; path = ../public/coach.js; sourceTree = "<group>"; };
 		000000000000000000C300E4 /* tunes.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = tunes.js; path = ../public/tunes.js; sourceTree = "<group>"; };
 		000000000000000000C300E6 /* medals.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = medals.js; path = ../public/medals.js; sourceTree = "<group>"; };
+		000000000000000000C300F6 /* moment.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = moment.js; path = ../public/moment.js; sourceTree = "<group>"; };
 		000000000000000000C300E8 /* lines1.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = lines1.js; path = ../public/lines1.js; sourceTree = "<group>"; };
 		000000000000000000C300EA /* lines2.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = lines2.js; path = ../public/lines2.js; sourceTree = "<group>"; };
 		000000000000000000C300EC /* lines3.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = lines3.js; path = ../public/lines3.js; sourceTree = "<group>"; };
@@ -155,6 +157,7 @@
 			children = (
 				000000000000000000A10000 /* engine.js */,
 				000000000000000000C300E6 /* medals.js */,
+				000000000000000000C300F6 /* moment.js */,
 				000000000000000000C300E4 /* tunes.js */,
 				000000000000000000C300E2 /* coach.js */,
 				000000000000000000C300E8 /* lines1.js */,
@@ -286,6 +289,7 @@
 			files = (
 				000000000000000000C30001 /* bridge.js in Resources */,
 				000000000000000000C300E7 /* medals.js in Resources */,
+				000000000000000000C300F7 /* moment.js in Resources */,
 				000000000000000000C300E5 /* tunes.js in Resources */,
 				000000000000000000C300E3 /* coach.js in Resources */,
 				000000000000000000C300E9 /* lines1.js in Resources */,
@@ -403,7 +407,7 @@
 				INFOPLIST_FILE = Fitmingo/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Fitmingo;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Saves the video you made to your photos.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Saves the video or picture you made to your photos.";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -423,7 +427,7 @@
 				INFOPLIST_FILE = Fitmingo/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Fitmingo;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
-				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Saves the video you made to your photos.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Saves the video or picture you made to your photos.";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				INFOPLIST_KEY_UIUserInterfaceStyle = Dark;
 				LD_RUNPATH_SEARCH_PATHS = (

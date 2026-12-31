@@ -26,10 +26,10 @@
   /* One line, shrunk until it fits. */
   function put(g, text, x, y, size, color, max, weight, align) { do { font(g, size, weight); size -= 4; } while (size > 24 && g.measureText(text).width > max); g.textAlign = align || 'left'; g.fillStyle = color; g.fillText(text, x, y); }
   /* A paragraph from the top down. shown limits how many words are visible. Returns the y below it. */
-  function say(g, text, y, size, color, rows, shown) {
+  function say(g, text, y, size, color, rows, shown, lead = 1.02) {
     font(g, size, 800); let l = lines(g, text, MAX); while ((l.length > rows || l.some(x => g.measureText(x).width > MAX)) && size > 60) { size -= 6; font(g, size, 800); l = lines(g, text, MAX); }
     g.textAlign = 'left'; g.fillStyle = color; let n = shown == null ? 1e3 : shown;
-    l.forEach((x, i) => { const w = x.split(' '), part = w.slice(0, Math.max(0, n)).join(' '); n -= w.length; g.fillText(part, L, y + size * .8 + i * size * 1.02); }); return y + l.length * size * 1.02;
+    l.forEach((x, i) => { const w = x.split(' '), part = w.slice(0, Math.max(0, n)).join(' '); n -= w.length; g.fillText(part, L, y + size * .8 + i * size * lead); }); return y + l.length * size * lead;
   }
   const person = (g, img, size, x, t) => { if (img) g.drawImage(img, x, H - size + Math.abs(Math.sin(t / BEAT * Math.PI)) * 16, size, size); };
   const load = (d, l) => (l.kg && !d.hide.includes('kilos') ? `${Math.round(l.kg * (d.unit === 'lb' ? 2.20462 : 1) * 10) / 10} ${d.unit} × ${l.reps}` : `× ${l.reps}`).replace('.', Lang.cur ? '.' : ',');
@@ -104,6 +104,13 @@
     if (k === 'hook') hook(g, d, s, d.kind === 'roast' ? d.duo || d.coachBody : d.kind === 'coach' ? d.coachBody : d.body, C[{ time: 'discipline', week: 'cardio', pr: 'sun', coach: 'cardio' }[d.kind] || 'strength']);
     else if (/^(roast|said)/.test(k)) roast(g, d, s, i3); else ({ day, from, back, strength, cardio, discipline, build, weeks, wdays, wnums, wmus, before, after, more, end })[k](g, d, s, b);
   }
+  /* A still picture of what somebody said, with the numbers it comes from when there are any. */
+  function card(g, d) {
+    const F = 1500, n = d.rows.length, foot = n ? F : 1770; g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; fill(g, d.color); put(g, d.name, L, 150, 64, INK, d.demo ? 700 : W - 2 * L, 600); if (d.demo) put(g, 'DEMO', W - L, 150, 54, INK, 200, 800, 'right');
+    const low = say(g, d.text, 205, 124, INK, 6, null, 1.1), h = Math.min(1150, foot - low + 90); if (d.body && h > 200) g.drawImage(d.body, (W - h) / 2, foot - h, h, h);
+    g.fillStyle = INK; g.fillRect(0, foot, W, H - foot); const w = (W - 2 * L) / Math.max(1, n); d.rows.forEach((r, i) => { put(g, r.value, L + i * w, F + 150, 130, d.color, w - 30, 900); put(g, r.name, L + i * w, F + 215, 50, PAPER, w - 30, 600); });
+    if (d.sub) put(g, d.sub, L, H - 70, 46, '#b9b6c0', 520, 500); put(g, 'Fitmingo for Hevy', d.sub ? W - L : L, H - 70 + (n ? 0 : 10), 52, PAPER, 460, 700, d.sub ? 'right' : 'left');
+  }
   const image = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
   const quiet = d => d.tune === 'none', canRecord = () => !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream && window.AudioContext);
 
@@ -124,5 +131,5 @@
     }));
   }
   function still(d) { return new Promise(r => { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; draw(cv.getContext('2d'), len(d) - .1, d); cv.toBlob(b => r(new File([b], 'fitmingo.png', { type: 'image/png' })), 'image/png'); }); }
-  window.Reel = { W, H, KINDS: Object.keys(PLAN), HIDE, PALETTE, len, cuts, draw, record, still, image, canRecord };
+  window.Reel = { W, H, KINDS: Object.keys(PLAN), HIDE, PALETTE, len, cuts, draw, record, still, image, canRecord, card };
 })();

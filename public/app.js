@@ -20,7 +20,7 @@
   function waiting() { screen = waiting; const tips = T('tips').split('|'); alone(`<div class="wait"><div>${bust(null)}</div><p class="loud" role="status">${T('loading')}</p><p>${esc(tips[Math.floor(Math.random() * tips.length)])}</p></div>`); }
   function failed(e) { screen = () => failed(e); alone(`<div class="wait"><div>${bust(null)}</div><p role="alert">${T(e.status === 429 ? 'rate' : 'loadFail')}</p><button class="btn" data-act="reload">${T('retry')}</button><button class="btn ghost" data-act="logout">${T('logout')}</button></div>`); }
 
-  App.arrive = () => { screen = null; App.closeAll(); App.diary.open(); App.phone.open(); App.quests.open(); compute(); render(true); if (!load('sc_tour')) tour(); };
+  App.arrive = () => { screen = null; App.closeAll(); App.diary.open(); App.phone.open(); App.quests.open(); compute(); render(true); if (!load('sc_tour')) tour(); moment(); };
 
   /* The tour: one screen per section, the first time. Settings opens it again. */
   const TOUR = [[1, '', 'stats', 'navFit'], [2, 'charly', 'train', 'navTrain'], [3, 'travis', 'quest', 'navQuest'], [4, 'gran', 'food', 'navFood'], [5, 'goran', 'video', 'navReel']], stops = () => TOUR.filter(x => x[0] !== 4 || App.eats());
@@ -29,11 +29,23 @@
   const levels = () => `<ul class="lvls">${S.o.stats.map(s => `<li style="--c:var(--${s.key})"><span>${esc(s.name)}</span><span class="five" aria-hidden="true">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= s.level ? 'done' : ''}" style="animation-delay:${i * 90}ms"></i>`).join('')}</span><b>${s.level}/5</b></li>`).join('')}</ul>`;
   function tourPage() {
     const all = stops(), [k, who, ic, tab] = all[step], p = App.phone.person(who), n = step + 1, last = n === all.length;
-    return `<div class="wonq" style="--c:${p ? p.color : 'var(--strength)'}"><div class="up"><div class="line"><b class="line start">${App.icon(ic)}${T(tab)}</b>${last ? '' : `<button class="ib wide" data-act="close">${T('ttSkip')}</button>`}</div>${k === 1 ? `<p class="say">${esc(S.o.coach)}</p>` : ''}${bust(p ? p.face : S.profile.face)}</div><div class="low"><h1 class="loud big tint" tabindex="-1">${T('tt' + k)}</h1>${k === 1 ? levels() : ''}<p class="lead">${T(k === 4 ? 'tt4W' : `tt${k}T`)}</p><span class="pips" role="img" aria-label="${T('ttOf', { n, m: all.length })}">${all.map((_, i) => `<i class="${i < n ? 'done' : ''}"></i>`).join('')}</span><button class="btn" style="background:var(--c)" data-act="${last ? 'close' : 'tournext'}">${T(last ? 'ttGo' : 'ttNext')}</button></div></div>`;
+    return `<div class="wonq" style="--c:${p ? p.color : 'var(--strength)'}"><div class="up"><div class="line"><b class="line start">${App.icon(ic)}${T(tab)}</b>${last ? '' : `<button class="ib wide" data-act="close">${T('ttSkip')}</button>`}</div>${k === 1 && S.o.status === 'new' ? `<p class="say">${esc(S.o.coach)}</p>` : ''}${bust(p ? p.face : S.profile.face)}</div><div class="low"><h1 class="loud big tint" tabindex="-1">${T('tt' + k)}</h1>${k === 1 ? levels() : ''}<p class="lead">${T(k === 4 ? 'tt4W' : `tt${k}T`)}</p><span class="pips" role="img" aria-label="${T('ttOf', { n, m: all.length })}">${all.map((_, i) => `<i class="${i < n ? 'done' : ''}"></i>`).join('')}</span><button class="btn" style="background:var(--c)" data-act="${last ? 'close' : 'tournext'}">${T(last ? 'ttGo' : 'ttNext')}</button></div></div>`;
+  }
+  /* Your trainer on the whole screen: the first time, about what Hevy already says of you, and every Monday, about your week. */
+  let talking = null, ready = null;
+  function moment() {
+    const m = App.phone.moment(); if (!m || talking || over.querySelector('dialog:not(.tour)')) return; talking = m; ready = null; picture(m).then(f => { ready = f; });
+    App.sheet(`<div class="wonq" style="--c:${m.color}"><div class="up"><p class="say"><small>${esc(m.name)}</small>${esc(m.text)}</p>${bust(m.face)}</div><div class="low"><div><h1 class="loud big tint">${esc(m.title)}</h1><span class="dim">${esc(m.sub)}</span></div><div class="three">${m.rows.map(r => `<span><b class="loud">${esc(r.value)}</b>${esc(r.name)}${r.diff ? `<small class="dim">${esc(r.diff)}</small>` : ''}</span>`).join('')}</div><button class="btn" style="background:var(--c)" data-act="sharemoment">${T('mo_share')}</button><button class="btn alt" data-act="${m.kind === 'first' ? 'close' : 'momentquest'}">${T(m.kind === 'first' ? 'mo_go' : 'mo_quest')}</button>${m.kind === 'first' ? '' : `<button class="btn ghost" data-act="close">${T('mo_close')}</button>`}</div></div>`, 'full tour', () => { App.phone.dismiss(m); talking = null; if (App.tab() === 'quest') render(); });
+  }
+  /* One thing somebody said, as a picture for a story. */
+  async function picture(m) { const cv = document.createElement('canvas'); cv.width = Reel.W; cv.height = Reel.H; Bridge.card(cv.getContext('2d'), JSON.stringify(m), await Reel.image(App.src(m.face, true)), S.demo); return new Promise(r => cv.toBlob(b => r(new File([b], 'fitmingo.png', { type: 'image/png' })), 'image/png')); }
+  async function give(f) {
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { try { return await navigator.share({ files: [f] }); } catch (e) { if (e.name === 'AbortError') return; } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   }
   function demo() {
     const d = JSON.parse(Bridge.demo()); S.demo = true; S.notice = ''; S.workouts = d.workouts; S.routines = d.routines; S.draft = null; S.told = null; S.reel = { kind: 'char' };
-    S.profile = { ...d.profile, sex: 'm', face: Face.fix({ build: 2, skin: 2, mood: 1, hair: 1, hc: 0, beard: 2, top: 4, tc: 3, bg: 0 }) }; history.replaceState(null, '', '#/fit'); App.arrive();
+    S.profile = { ...d.profile, sex: 'm', food: false, face: Face.fix({ build: 2, skin: 2, mood: 1, hair: 1, hc: 0, beard: 2, top: 4, tc: 3, bg: 0 }) }; history.replaceState(null, '', '#/fit'); App.arrive();
   }
   /* The session ended. The diary, missions and character stay for the next sign-in. */
   const expired = () => { ['sc_data', 'sc_refreshed'].forEach(k => store(k, null)); S.workouts = []; S.routines = []; S.session.connected = false; landing(T('signedOut')); };
@@ -49,7 +61,7 @@
     App.leaveTraining(); const was = S.demo; S.demo = false; S.profile = load('sc_profile'); S.workouts = []; S.routines = []; S.o = null; history.replaceState(null, '', '/'); if (was && S.session.connected) return boot(); landing('');
   }
   async function refresh(b) { b.classList.add('spin'); try { await sync(true); S.notice = ''; } catch (e) { if (e.status === 401) return expired(); S.notice = T(e.status === 429 ? 'rate' : e.status ? 'stale' : 'offline'); } if (S.o) { compute(); render(); } }
-  Object.assign(acts, { tour: () => { App.closeAll(); tour(); }, tournext: b => { step++; const box = App.up(b).querySelector('.in-sheet'); box.innerHTML = tourPage(); box.querySelector('h1').focus({ preventScroll: true }); }, nextline: () => next(true), demo, logout, refresh, reload: () => boot(true), lang: () => { App.setLanguage(1 - Lang.cur); landing(); }, credits: () => App.sheet(App.heading(T('credits')) + App.credits()) });
+  Object.assign(acts, { sharemoment: async () => give(ready || await picture(talking)), momentquest: b => { App.up(b).close(); App.go('quest'); }, sharesaid: async b => { const m = App.phone.all().find(x => x.id === b.dataset.id); if (m) give(await picture(JSON.parse(Bridge.message(m.from, m.text)))); }, tour: () => { App.closeAll(); tour(); }, tournext: b => { step++; const box = App.up(b).querySelector('.in-sheet'); box.innerHTML = tourPage(); box.querySelector('h1').focus({ preventScroll: true }); }, nextline: () => next(true), demo, logout, refresh, reload: () => boot(true), lang: () => { App.setLanguage(1 - Lang.cur); landing(); }, credits: () => App.sheet(App.heading(T('credits')) + App.credits()) });
 
   /* The device changed language while the page was open. */
   addEventListener('languagechange', () => { if (load('sc_lang') != null) return; App.setLanguage(); if (S.o) { compute(); render(); } else if (screen) screen(); });
@@ -68,7 +80,7 @@
   let day = new Date().toDateString();
   /* After going to Hevy to delete something, or a good while away, what changed there shows here too. */
   async function back() { const c = load('sc_data'); if (S.demo || !S.away && c && Date.now() - c.at < 10 * 60000) return; S.away = false; try { await App.sync(true); compute(); if (!App.over.querySelector('dialog') && !(S.draft && !S.folded) && !S.editing) render(); } catch (e) { /* the last copy stays */ } }
-  document.addEventListener('visibilitychange', () => { if (document.hidden || !S.o) return; back(); const t = new Date().toDateString(); if (t !== day) { day = t; compute(); if (!App.over.querySelector('dialog') && !(S.draft && !S.folded) && !S.editing) render(); } alerts(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden || !S.o) return; back(); const t = new Date().toDateString(); if (t !== day) { day = t; compute(); if (!App.over.querySelector('dialog') && !(S.draft && !S.folded) && !S.editing) { render(); moment(); } } alerts(); });
 
   (async () => {
     const q = new URLSearchParams(location.search), err = q.get('error'); if (location.search) history.replaceState(null, '', '/' + location.hash);

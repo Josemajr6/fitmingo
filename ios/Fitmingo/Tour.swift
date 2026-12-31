@@ -11,7 +11,7 @@ struct Tour: View {
         let s = stops[step], p = Phone.shared.person(s.who), tint = p?.tint ?? .stat("strength"), last = step == stops.count - 1
         VStack(spacing: 0) {
             VStack(spacing: 14) {
-                if s.n == 1, let line = model.overview?.coach, !line.isEmpty { Say(text: line).padding(.horizontal, 20) }
+                if s.n == 1, model.overview?.status == "new", let line = model.overview?.coach, !line.isEmpty { Say(text: line).padding(.horizontal, 20) }
                 Image(uiImage: model.avatar(p?.face ?? model.profile.face, bare: true, size: 1100)).resizable().scaledToFit().frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom).accessibilityHidden(true)
             }.padding(.top, 56)
                 .overlay(alignment: .top) {
@@ -31,6 +31,56 @@ struct Tour: View {
     }
     private func move(_ by: Int) { guard stops.indices.contains(step + by) else { return }; step += by; heading = true }
     private func close() { UserDefaults.standard.set(true, forKey: "toured"); withAnimation(.snappy) { model.touring = false } }
+}
+
+/// Your trainer on the whole screen: the first time, about what Hevy already says of you, and every Monday, about your week.
+struct Moment: Decodable, Equatable {
+    struct Row: Codable, Hashable { var name: String, value: String, diff: String }
+    var id: String, kind: String, name: String, color: String, face: FaceParts?, text: String, title: String, sub: String, rows: [Row]
+}
+struct MomentScreen: View {
+    @Environment(Model.self) private var model
+    var moment: Moment
+    var body: some View {
+        let m = moment, tint = Color(hex: m.color)
+        VStack(spacing: 0) {
+            VStack(spacing: 14) {
+                Say(text: m.text, small: m.name, font: .title2)
+                Image(uiImage: model.avatar(m.face, bare: true, size: 1100)).resizable().scaledToFit().frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom).accessibilityHidden(true)
+            }.padding(.horizontal, 20).padding(.top, 12)
+            VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 14) {
+                    Text(m.title).font(.loud(46, .largeTitle)).modifier(Tight()).minimumScaleFactor(0.6).lineLimit(2).foregroundStyle(tint).accessibilityAddTraits(.isHeader)
+                    Text(m.sub).foregroundStyle(Color.dim)
+                }
+                HStack(alignment: .top, spacing: 12) {
+                    ForEach(m.rows, id: \.self) { r in
+                        VStack(alignment: .leading, spacing: 1) { Text(r.value).font(.loud(38)).lineLimit(1).minimumScaleFactor(0.5); Text(r.name).font(.subheadline); if !r.diff.isEmpty { Text(r.diff).font(.footnote).foregroundStyle(Color.dim) } }.frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .combine)
+                    }
+                }.padding(.bottom, 4)
+                ShareLink(item: Postcard(m), preview: SharePreview(m.text, image: Image(uiImage: model.avatar(m.face)))) { Label(T("mo_share"), systemImage: "square.and.arrow.up") }.buttonStyle(Big(fill: tint))
+                Button(T(m.kind == "first" ? "mo_go" : "mo_quest")) { if m.kind != "first" { model.tab = .quest }; close() }.buttonStyle(Big(fill: .raised, ink: .paper))
+                if m.kind != "first" { Button(T("mo_close"), action: close).font(.headline).frame(maxWidth: .infinity, minHeight: 44) }
+            }.padding(20).frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true).background { Color.night.ignoresSafeArea() }
+        }.background { tint.ignoresSafeArea() }.accessibilityAddTraits(.isModal).onAppear { Sound.message.play() }
+    }
+    private func close() { withAnimation(.snappy) { Phone.shared.dismiss(moment) } }
+}
+/// One thing somebody said, as a picture for a story. It is drawn when it is shared, by reel.js.
+struct Postcard: Transferable, Sendable {
+    var words: String, face: String?, demo: Bool, spanish: Bool
+    @MainActor init(_ m: Moment) {
+        struct All: Encodable { var name: String, color: String, text: String, sub: String, rows: [Moment.Row] }
+        self.init(json(All(name: m.name, color: m.color, text: m.text, sub: m.sub, rows: m.rows)), m.face)
+    }
+    @MainActor init(_ m: Phone.Message) { self.init(Model.shared.script.string("message", [m.from, m.text]), Phone.shared.person(m.from)?.face) }
+    @MainActor private init(_ words: String, _ face: FaceParts?) { self.words = words; self.face = face.map(json); demo = Model.shared.demo; spanish = Model.shared.spanish }
+    func png() throws -> Data {
+        let script = Script(spanish: spanish); guard let g = bitmap(1080, 1920) else { throw CocoaError(.fileWriteUnknown) }
+        script.call("card", [Canvas(g), words, script.avatar(face, size: 1200, bare: true).map(Picture.init) ?? NSNull(), demo])
+        guard let image = g.makeImage(), let data = UIImage(cgImage: image).pngData() else { throw CocoaError(.fileWriteUnknown) }; return data
+    }
+    static var transferRepresentation: some TransferRepresentation { DataRepresentation(exportedContentType: .png) { try $0.png() }.suggestedFileName("fitmingo.png") }
 }
 
 /// One score as five blocks that fill up one after another.

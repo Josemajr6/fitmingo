@@ -4,13 +4,15 @@ import SwiftUI
 @MainActor @Observable final class Phone {
     static let shared = Phone()
     struct Person: Decodable, Identifiable { var key: String, name: String, face: FaceParts?, color: String, about: String; var id: String { key }; @MainActor var tint: Color { Color(hex: color) } }
-    struct Message: Decodable, Identifiable, Equatable { var id: String, from: String, t: Double, text: String, action: String, replies: [String], retorts: [String]; var date: Date { Date(timeIntervalSince1970: t / 1000) } }
+    struct Message: Decodable, Identifiable, Equatable { var id: String, from: String, t: Double, text: String, action: String, share: Bool?, replies: [String], retorts: [String]; var date: Date { Date(timeIntervalSince1970: t / 1000) } }
     struct Mood: Decodable, Identifiable { var key: String, text: String, icon: String, mood: Int; var id: String { key } }
-    private struct Kept: Codable { var seen: Set<String> = [], told: Set<String> = [], answers: [String: Int] = [:], times: [String: Double]?, said: String?, joined: Double? }
+    private struct Kept: Codable { var seen: Set<String> = [], told: Set<String> = [], answers: [String: Int] = [:], times: [String: Double]?, said: String?, joined: Double?, shown: [String]? }
 
     private(set) var people: [Person] = []
     private(set) var messages: [Message] = []
     private(set) var moods: [Mood] = []
+    /// What your trainer has to say on the whole screen now, from moment.js.
+    private(set) var moment: Moment?
     /// The message whose answer is still being typed.
     private(set) var typing: String?
     /// Messages screens on show. They are light, so the clock above turns dark.
@@ -22,13 +24,13 @@ import SwiftUI
     @ObservationIgnored private var fresh = false
 
     func open(demo: Bool) {
-        self.demo = demo; messages = []; typing = nil
+        self.demo = demo; messages = []; moment = nil; typing = nil
         let old = demo ? nil : UserDefaults.standard.data(forKey: "phone").flatMap { try? JSONDecoder().decode(Kept.self, from: $0) }
         kept = old ?? Kept(); fresh = old == nil
         /* The day they joined: from there on people write little by little, and never about what came before. */
         if !demo, kept.joined == nil { kept.joined = Date.now.timeIntervalSince1970 * 1000; kept.said = nil }
     }
-    func wipe() { if !demo { UserDefaults.standard.removeObject(forKey: "phone") }; messages = []; moods = []; kept = Kept(); fresh = true; demo = false; typing = nil; wanted = nil }
+    func wipe() { if !demo { UserDefaults.standard.removeObject(forKey: "phone") }; messages = []; moods = []; moment = nil; kept = Kept(); fresh = true; demo = false; typing = nil; wanted = nil }
     private func save() { if !demo { UserDefaults.standard.set(try? JSONEncoder().encode(kept), forKey: "phone") } }
 
     func refresh() {
@@ -41,7 +43,13 @@ import SwiftUI
         moods = model.script.decode("moods", [now, Diary.shared.hunger(), meal, model.profile.sex ?? "m"]) ?? []
         if fresh, !messages.isEmpty { fresh = false; kept.seen = Set(messages.filter { $0.t < now - 2 * 864e5 }.map(\.id)); kept.told = kept.seen }
         let ids = Set(messages.map(\.id)); if !ids.isEmpty { kept.seen.formIntersection(ids); kept.told.formIntersection(ids); kept.answers = kept.answers.filter { ids.contains($0.key) }; kept.times = kept.times?.filter { ids.contains($0.key) } }
+        moment = model.draft == nil && Pager.shared.coach ? model.script.decode("moment", [kept.said ?? "", now, json(kept.shown ?? []), demo]) : nil
         save(); announce()
+    }
+    /// Shown once. Two in a row would be one too many, so the first one also counts for that week's.
+    func dismiss(_ m: Moment) {
+        kept.shown = Array(((kept.shown ?? []) + [m.id] + (m.kind == "first" ? messages.filter { $0.id.hasPrefix("k") }.map(\.id) : [])).suffix(20))
+        kept.seen.insert(m.id); kept.told.insert(m.id); moment = nil; save()
     }
     /// Sends the newest message nobody has been told about, once, as an iPhone notification.
     private func announce() {
@@ -221,7 +229,10 @@ struct Thread: View {
                         if n == 0 || !Calendar.current.isDate(lines[n - 1].date, inSameDayAs: l.date) { pill(sent(l.date, clock: false)) }
                         if !l.mine {
                             if m.id == fresh { pill(T("inboxFresh")) }
-                            bubble(m.text, action: m.id == list.last?.id ? m.action : "")
+                            HStack(alignment: .bottom, spacing: 0) {
+                                bubble(m.text, action: m.id == list.last?.id ? m.action : "")
+                                if m.share == true { ShareLink(item: Postcard(m), preview: SharePreview(m.text, image: Image(uiImage: model.avatar(p?.face)))) { Image(systemName: "square.and.arrow.up").font(.body.weight(.medium)).foregroundStyle(Color.indigo2).frame(width: 44, height: 44).contentShape(.rect) }.accessibilityLabel(T("mo_shareT")) }
+                            }
                         } else if let i = phone.answer(m) {
                             bubble(m.replies[i], mine: true, quote: lines[n - 1].id == m.id ? "" : m.text).transition(.move(edge: .trailing).combined(with: .opacity))
                             if phone.typing == m.id {

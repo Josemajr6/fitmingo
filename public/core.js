@@ -91,7 +91,7 @@ window.App = (function () {
 
   /* ---------- screens and dialogs ---------- */
   const acts = {}, routes = {}, TABS = [['fit', 'stats', 'navFit'], ['train', 'train', 'navTrain'], ['quest', 'quest', 'navQuest'], ['food', 'food', 'navFood'], ['reel', 'video', 'navReel']];
-  /* Whether they log meals. Asked at the start; whoever came before that keeps them. */
+  /* Whether they log meals. Off until they turn it on in the settings; whoever came before that keeps them. */
   const eats = () => !S.profile || S.profile.food !== false;
   const path = () => location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent), tab = () => routes[path()[0]] ? path()[0] : 'fit';
   const go = (to, again) => { const h = '#/' + to; if (location.hash === h) { if (again !== false) render(true); } else location.hash = h; };

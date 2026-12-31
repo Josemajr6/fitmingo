@@ -30,8 +30,9 @@ struct Root: View {
                     if model.profile.meals { FoodScreen().modifier(UnderWay()).modifier(Arrive(tab: .food)).tabItem { Label(T("navFood"), systemImage: "fork.knife") }.tag(Model.Tab.food) }
                     VideoScreen().modifier(UnderWay()).modifier(Arrive(tab: .video)).tabItem { Label(T("navReel"), systemImage: "video.fill") }.tag(Model.Tab.video)
                 }
-                .fullScreenCover(isPresented: Binding(get: { model.before != nil }, set: { if !$0 { model.before = nil } })) { Passed() }.accessibilityHidden(model.touring)
-                if model.touring { Tour().transition(.move(edge: .bottom)).zIndex(1) }
+                .fullScreenCover(isPresented: Binding(get: { model.before != nil }, set: { if !$0 { model.before = nil } })) { Passed() }.accessibilityHidden(model.touring || Phone.shared.moment != nil)
+                if model.touring { Tour().transition(.move(edge: .bottom)).zIndex(1).accessibilityHidden(Phone.shared.moment != nil) }
+                if let m = Phone.shared.moment, model.before == nil { MomentScreen(moment: m).transition(.move(edge: .bottom)).zIndex(2) }
             }
         }
         .foregroundStyle(Color.paper)
@@ -98,11 +99,11 @@ struct Landing: View {
 
 /// What somebody says, over their head.
 struct Say: View {
-    var text: String, small = ""
+    var text: String, small = "", font = Font.title3
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
             if !small.isEmpty { Text(small).font(.footnote) }
-            Text(text).font(.title3.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+            Text(text).font(font.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
         }.multilineTextAlignment(.leading).padding(.horizontal, 16).padding(.vertical, 14).frame(maxWidth: .infinity, alignment: .leading).foregroundStyle(Color.night)
             .background(Color.paper, in: .rect(cornerRadius: 18))
             .overlay(alignment: .bottom) { Path { p in p.move(to: .zero); p.addLine(to: CGPoint(x: 24, y: 0)); p.addLine(to: CGPoint(x: 12, y: 12)) }.fill(Color.paper).frame(width: 24, height: 12).offset(y: 11) }

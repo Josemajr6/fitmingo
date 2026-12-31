@@ -35,9 +35,9 @@
       });
     }
     /* On the first day only your trainer writes, to say hello. The others turn up little by little. */
-    if (joined) add('h0', Bridge.trainer(joined), joined, 'i_hello', {}, '', '', 0);
+    const mine = Bridge.told(said || ''); if (joined && !mine.some(m => m.id === 'h0')) add('h0', Bridge.trainer(joined), joined, 'i_hello', {}, '', '', 0);
     /* Your trainer: coach.js decides and remembers. */
-    out.push(...Bridge.told(said || '').filter(m => m.t <= now && m.t >= joined));
+    out.push(...mine.filter(m => m.t <= now && m.t >= joined));
     /* The front desk writes once, after a week away. Your trainer already did on the fourth day. */
     if (last) for (const [days, n] of [[7, 4]]) { const t = at(end(last) + days * DAY, 12); add(`s${stamp(end(last))}${days}`, 'desk', t, 'i_gone' + n, { d: days }, 'train', 'desk'); }
     /* Grandma only cares about food. */
@@ -59,7 +59,7 @@
     if (W.length && Bridge.state().cardio.weekly < 10) add('md_wind', 'lungs.fill', -1);
     return J(out.slice(0, 2));
   }
-  /* Which messages may ring: your trainer, a mission finished and its trainer. The rest wait in the app with the number on top. */
-  const rings = (id, training) => training ? id[0] === 'l' : !/^[gmslh]/.test(id);
+  /* Which messages may ring: your trainer, a mission finished and its trainer. The week's verdict has its own notification. The rest wait in the app with the number on top. */
+  const rings = (id, training) => training ? id[0] === 'l' : !/^[gmslhk]/.test(id);
   Object.assign(Bridge, { rings, inbox, people, moods });
 })();

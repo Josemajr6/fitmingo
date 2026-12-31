@@ -40,6 +40,8 @@
     const say = (id, t, k, v) => {
       if (has(id) || t > now || t < (joined || 0) || t < now - 15 * DAY) return false; const o = pick(s, k, v && v.x), from = Bridge.trainer(t), key = from + '.' + k, n = lines(from, k).length, c = s.n[key] || 0; if (!o) s.n[key] = c + 1; s.m.push({ id, from, t, k, i: (s.r + c) % n, v: v || {}, ...(o ? { o } : {}) }); return true;
     };
+    /* Once: something true about them from what Hevy already had. It is their hello, and whoever was here before gets it too. */
+    if (joined && !s.h) { s.h = 1; const o = Bridge.opening(now), first = now - joined < DAY; if (o) s.m.push({ id: first ? 'h0' : 'h1', from: Bridge.trainer(first ? joined : now), t: first ? joined : now, k: 'hi_' + o.k, i: s.r, v: o.v }); }
     /* After each workout. */
     for (const w of W.slice(0, 4).reverse()) {
       const sum = Engine.sets([w], 0, 9e15), n = sum.legs + sum.upper, c = Math.round(Engine.cardioMinutes(w)), before = W.filter(x => start(x) < start(w)), v = { n, c, t: (w.title || '').trim().replace(/[.\s]+$/, '') }, seen = new Set();
@@ -79,11 +81,12 @@
   /* The kept messages in today's language and units, ready for the inbox. */
   function told(state) {
     const set = (x, by, title) => by === 'distance_meters' ? Bridge.kit.num2(x[1] / 1000) + ' km' : by ? Bridge.kit.setText({ duration_seconds: x[1] }, true, Exercises.kind(title) === 'time' ? 'a' : null) : Bridge.kit.setText({ weight_kg: x[0], reps: x[1] }, false, null);
-    return read(state).m.filter(m => VOICES[m.from] && VOICES[m.from][m.k]).map(m => {
+    return read(state).m.filter(m => VOICES[m.from] && (VOICES[m.from][m.k] || Bridge.hello(m.k))).map(m => {
+      if (Bridge.hello(m.k)) return { id: m.id, k: m.k, from: m.from, t: m.t, text: Bridge.phrase(m.k.slice(3), m.i, m.v), action: '', share: true, replies: T('a_first').split('|'), retorts: T('r_first').split('|') };
       const v = { ...m.v, x: m.v.x && Exercises.name(m.v.x), t: m.v.t || T('freeName') }; for (const k of ['a', 'b']) if (v[k]) v[k] = set(v[k], v.by, m.v.x); if (v.dn != null) { v.n = days(v.dn); v.m = days(v.dm); } if (v.dd) v.d = days(v.dd);
       const list = lines(m.from, m.k); let text = special(m) || L(list[m.i % list.length]); for (const k in v) text = text.split('{' + k + '}').join(v[k]);
       const talk = GOOD.includes(m.k) ? 'yes' : BAD.includes(m.k) ? 'no' : '', pairs = talk ? lines(m.from, talk).map(p => L(p).split(' > ')) : [];
-      return { id: m.id, from: m.from, t: m.t, text, action: GO.includes(m.k) ? 'train' : '', replies: pairs.map(p => p[0]), retorts: pairs.map(p => p[1]) };
+      return { id: m.id, k: m.k, share: true, from: m.from, t: m.t, text, action: GO.includes(m.k) ? 'train' : '', replies: pairs.map(p => p[0]), retorts: pairs.map(p => p[1]) };
     });
   }
   /* ---------- for the videos ---------- */
