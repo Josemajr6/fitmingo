@@ -356,9 +356,11 @@ private struct Analyse: View {
     }
 }
 
-private struct Camera: UIViewControllerRepresentable {
+struct Camera: UIViewControllerRepresentable {
+    /// A selfie opens the front camera.
+    var selfie = false
     var done: (UIImage?) -> Void
-    func makeUIViewController(context: Context) -> UIImagePickerController { let c = UIImagePickerController(); c.sourceType = .camera; c.delegate = context.coordinator; return c }
+    func makeUIViewController(context: Context) -> UIImagePickerController { let c = UIImagePickerController(); c.sourceType = .camera; if selfie, UIImagePickerController.isCameraDeviceAvailable(.front) { c.cameraDevice = .front }; c.delegate = context.coordinator; return c }
     func updateUIViewController(_ c: UIImagePickerController, context: Context) {}
     func makeCoordinator() -> Coordinator { Coordinator(done) }
     final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
