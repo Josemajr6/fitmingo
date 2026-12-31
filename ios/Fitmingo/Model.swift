@@ -161,10 +161,15 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
             workouts = (try JSONSerialization.jsonObject(with: w) as? [[String: Any]] ?? []).map(Self.slim)
             setRoutines(try JSONSerialization.jsonObject(with: r) as? [[String: Any]] ?? []); synced = .now; stamp += 1; saveCache(); notice = ""; arrive()
         } catch let e as HevyError {
-            if e.status == 401 { overview = nil; notice = T("signedOut"); phase = .landing }
+            if e.status == 401 { forget(); overview = nil; notice = T("signedOut"); phase = .landing }
             else if overview != nil { notice = T(e.status == -1 ? "offline" : e.status == 429 ? "rate" : "stale") }
             else { phase = .failed(T(e.status == 429 ? "rate" : "loadFail")) }
         } catch { if overview == nil { phase = .failed(T("loadFail")) } }
+    }
+    /// Hevy no longer gives access: its data cannot stay on this phone.
+    private func forget() {
+        try? FileManager.default.removeItem(at: Self.cache); store.removeObject(forKey: "hevyPaid"); workouts = []; setRoutines([])
+        Snapshot.clear(); WidgetCenter.shared.reloadAllTimelines()
     }
     /// Back in the app: what changed in Hevy meanwhile shows here too.
     func back() async { if away || synced.timeIntervalSinceNow < -600 { away = false; await sync() } }
