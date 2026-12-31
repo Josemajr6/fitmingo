@@ -201,7 +201,7 @@
     const n = s.log.length, gold = s.log.filter(x => x.gold).length;
     return J({ state: J(s), prizes: prizes(s), kit: J(kitOf(s)), card, done: n, gold, rank: L(SAY.rank).split('|')[n >= 24 ? 5 : n >= 12 ? 4 : n >= 6 ? 3 : n >= 2 ? 2 : n >= 1 ? 1 : 0], coaches: KEYS.map(k => {
       const p = passed(s, k), start = Math.floor(p / SIZE) * SIZE, mine = s.log.filter(x => x.coach === k);
-      return { key: k, name: name(k), about: L(COACH[k].about), how: L(COACH[k].how), rec: k === rec, hired: k === s.coach, done: p - start, season: start / SIZE + 1, path: COACH[k].m.map((m, i) => { const x = mine[start + i]; return { title: L(m[0]), prize: L((PRIZE[k][i] || [0, SAY.star])[1]), extra: L(EXTRA[k][i]), golden: golden(s, k, i), state: x ? (x.gold ? 'gold' : 'done') : start + i === p ? 'now' : 'lock' }; }) }; }) });
+      return { key: k, name: name(k), about: L(COACH[k].about), how: L(COACH[k].how), rec: k === rec, hired: k === s.coach, done: p - start, season: start / SIZE + 1, path: COACH[k].m.map((m, i) => { const x = mine[start + i]; return { title: L(m[0]), prize: L((PRIZE[k][i] || [0, SAY.star])[1]) + (i % 2 ? ', ' + L(ALSO[k][(i - 1) / 2][2]) : ''), extra: L(EXTRA[k][i]), golden: golden(s, k, i), state: x ? (x.gold ? 'gold' : 'done') : start + i === p ? 'now' : 'lock' }; }) }; }) });
   }
   /* hire, accept (also to try again), collect. Changing trainer drops the mission under way, never the finished ones. */
   function questAct(state, now, foodText, act, coach) {

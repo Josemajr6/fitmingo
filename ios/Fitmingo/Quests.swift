@@ -101,9 +101,9 @@ struct QuestScreen: View {
                     if let c = quests.board?.card { Briefing(card: c, start: start) { asking = true } } else { pick }
                     VStack(alignment: .leading, spacing: 10) {
                         title(T("q_team"))
-                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
-                            ForEach(quests.coaches) { c in NavigationLink(value: Page.coach(c.key)) { Tile(coach: c) }.modifier(Opens(id: Page.coach(c.key), space: space)) }
-                        }
+                        let team = quests.coaches, odd = team.count % 2 == 1 ? team.last : nil
+                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) { ForEach(odd == nil ? team : team.dropLast()) { tile($0) } }
+                        if let odd { tile(odd) }
                         title(T("pz_t"))
                         NavigationLink(value: Page.prizes) { PrizeRow() }.modifier(Opens(id: Page.prizes, space: space))
                         title(T("inbox"))
@@ -137,11 +137,12 @@ struct QuestScreen: View {
     }
     private struct Finished: Identifiable { var card: Quests.Card; var id: String { card.coach + card.title } }
     private func start() { if model.draft != nil { clashing = true } else if let d = quests.session() { model.start(d) } }
-    private func title(_ s: String) -> some View { Text(s).font(.title3).foregroundStyle(Color(hex: 0xb4b2b6)).padding(.leading, 6).padding(.top, 10).accessibilityAddTraits(.isHeader) }
+    private func title(_ s: String) -> some View { Text(s).font(.title3).foregroundStyle(Color(hex: 0xb4b2b6)).padding(.top, 10).accessibilityAddTraits(.isHeader) }
+    private func tile(_ c: Quests.Coach) -> some View { NavigationLink(value: Page.coach(c.key)) { Tile(coach: c) }.modifier(Opens(id: Page.coach(c.key), space: space)) }
     /// Nobody hired yet.
     private var pick: some View {
         VStack(alignment: .leading, spacing: 8) { Text(T("q_pick")).font(.loud(60, .largeTitle)).accessibilityAddTraits(.isHeader); Text(T("q_pickT")).font(.title3).fixedSize(horizontal: false, vertical: true); HowSteps().padding(.top, 14) }
-            .padding(20).frame(maxWidth: .infinity, alignment: .leading).background(alignment: .bottom) { Color.black.frame(height: 1200) }
+            .padding(.vertical, 20).padding(.horizontal, 14).frame(maxWidth: .infinity, alignment: .leading).background(alignment: .bottom) { Color.black.frame(height: 1200) }
     }
 }
 
@@ -175,7 +176,7 @@ private struct Briefing: View {
                     Text(T("q_of", ["n": card.number]) + (card.season > 1 ? ". " + T("q_season", ["n": card.season]) : "")).font(.subheadline)
                     Spacer()
                     Button(action: help) { Label(T("qhBtn"), systemImage: "questionmark.circle.fill").font(.headline).padding(.horizontal, 14).frame(minHeight: 44).background(Color.night, in: .rect(cornerRadius: 12)).foregroundStyle(Color.paper) }.buttonStyle(Press())
-                }.padding(18).frame(height: 176)
+                }.padding(.vertical, 18).padding(.horizontal, 14).frame(height: 176)
             }.background(alignment: .bottom) { tint.frame(height: 1200) }.foregroundStyle(Color.night)
             VStack(alignment: .leading, spacing: 14) {
                 Text(card.title).font(.loud(54, .largeTitle)).modifier(Tight()).padding(.bottom, 6).foregroundStyle(tint).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
@@ -187,7 +188,7 @@ private struct Briefing: View {
                 if card.season > 1 { note(T(quests.board?.prizes.contains { $0.coach == card.coach && !$0.got } == true ? "pz_left" : "pz_season", ["x": p?.name ?? ""])) }
                 if !card.left.isEmpty { Label(card.left, systemImage: "clock").font(.headline).foregroundStyle(tint) }
                 actions(tint)
-            }.padding(18).frame(maxWidth: .infinity, alignment: .leading).background(Color(hex: 0x060607))
+            }.padding(.vertical, 18).padding(.horizontal, 14).frame(maxWidth: .infinity, alignment: .leading).background(Color(hex: 0x060607))
         }
     }
     @ViewBuilder private func actions(_ tint: Color) -> some View {
@@ -270,13 +271,13 @@ private struct CoachPage: View {
                                 HStack(spacing: 16) {
                                     Text("\(i + 1)").font(.loud(36)).monospacedDigit().foregroundStyle(s.state == "now" ? tint : on ? .paper : Color(hex: 0x6d6b72)).frame(width: 30, alignment: .leading)
                                     VStack(alignment: .leading, spacing: 2) { Text(s.title).font(.headline).foregroundStyle(on ? Color.paper : Color(hex: 0x9a989e)); Label(s.prize, systemImage: "gift.fill").labelStyle(Snug()).font(.subheadline).foregroundStyle(on ? tint : Color(hex: 0x9a989e)); Label(s.extra, systemImage: "medal.fill").labelStyle(Snug()).font(.subheadline).foregroundStyle(s.golden ? Color.sun : Color(hex: 0x9a989e)) }; Spacer()
-                                    Image(systemName: s.state == "gold" ? "medal.fill" : s.state == "done" ? "checkmark" : s.state == "now" ? "arrow.left" : "lock.fill").foregroundStyle(s.state == "gold" ? Color.sun : s.state == "now" ? tint : on ? .paper : Color(hex: 0x6d6b72))
+                                    Image(systemName: s.state == "gold" ? "medal.fill" : s.state == "done" ? "checkmark" : s.state == "now" ? "flag.fill" : "lock.fill").foregroundStyle(s.state == "gold" ? Color.sun : s.state == "now" ? tint : on ? .paper : Color(hex: 0x6d6b72))
                                         .accessibilityLabel(T(["gold": "q_wonGold", "done": "q_done", "now": "q_now"][s.state] ?? "q_lock"))
-                                }.frame(minHeight: 64).accessibilityElement(children: .combine)
+                                }.frame(minHeight: 64).padding(.vertical, 8).accessibilityElement(children: .combine)
                                 if i < c.path.count - 1 { Rectangle().fill(Color(hex: 0x2a2a2d)).frame(height: 1) }
                             }
                         }
-                    }.padding(18).frame(maxWidth: .infinity, alignment: .leading)
+                    }.padding(.vertical, 18).padding(.horizontal, 14).frame(maxWidth: .infinity, alignment: .leading)
                 }.padding(.bottom, 24)
             }.background(Color(hex: 0x060607)).scrollIndicators(.hidden).modifier(CleanTop()).navigationTitle("").navigationBarTitleDisplayMode(.inline).toolbarBackground(.hidden, for: .navigationBar).toolbarColorScheme(.light, for: .navigationBar)
                 .confirmationDialog(T("q_drop"), isPresented: $asking, titleVisibility: .visible) { Button(T("q_change"), role: .destructive) { hire() } } message: { Text(T("q_dropT")) }
@@ -330,7 +331,7 @@ struct PrizeArt: View {
             if let part = prize.part { Image(uiImage: model.avatar(model.profile.face.merging(part == "ink" ? [part: prize.value, "top": 1] : [part: prize.value]) { $1 }, size: size > 100 ? 600 : 300, close: part)).resizable() }
             else if prize.kind == "style" { VStack(spacing: 0) { ForEach(prize.colors, id: \.self) { Color(hex: $0) } } }
             else if prize.kind == "duo" { let p = Phone.shared.person(prize.coach); Image(uiImage: model.avatar(p?.face, size: 300)).resizable() }
-            else { Color.paper.overlay { Text(prize.name).font(.loud(size * 0.2)).multilineTextAlignment(.center).minimumScaleFactor(0.5).foregroundStyle(Color.night).padding(size * 0.1) } }
+            else { Color.paper.overlay { Text(prize.name).font(.loud(size * min(0.2, 1.55 / CGFloat(prize.name.split(separator: " ").map(\.count).max() ?? 7)))).multilineTextAlignment(.center).minimumScaleFactor(0.5).foregroundStyle(Color.night).padding(size * 0.07) } }
         }.frame(width: size, height: size).clipShape(.circle).accessibilityHidden(true)
     }
 }
@@ -383,7 +384,7 @@ private struct PrizePage: View {
                 VStack(alignment: .leading, spacing: 4) { Text(T("pz_t")).font(.loud(58, .largeTitle)).accessibilityAddTraits(.isHeader); Text(T("pz_n", ["n": all.filter(\.got).count, "m": all.count])).font(.title3); Text(T("pz_how")).foregroundStyle(Color.dim) }
                 group("", all)
                 ForEach(quests.coaches) { c in group(c.key, all) }
-            }.padding(18)
+            }.padding(.vertical, 18).padding(.horizontal, 14)
         }.background(Color(hex: 0x060607)).scrollIndicators(.hidden).navigationTitle("").navigationBarTitleDisplayMode(.inline)
             .sheet(item: $open) { z in PrizeSheet(prize: z).presentationDetents([.height(430)]).presentationBackground(Color.card) }
     }
