@@ -6,7 +6,7 @@ import SwiftUI
     struct Person: Decodable, Identifiable { var key: String, name: String, face: FaceParts?, color: String, about: String; var id: String { key }; @MainActor var tint: Color { Color(hex: color) } }
     struct Message: Decodable, Identifiable, Equatable { var id: String, from: String, t: Double, text: String, action: String, replies: [String], retorts: [String]; var date: Date { Date(timeIntervalSince1970: t / 1000) } }
     struct Mood: Decodable, Identifiable { var key: String, text: String, icon: String, mood: Int; var id: String { key } }
-    private struct Kept: Codable { var seen: Set<String> = [], told: Set<String> = [], answers: [String: Int] = [:], said: String?, joined: Double? }
+    private struct Kept: Codable { var seen: Set<String> = [], told: Set<String> = [], answers: [String: Int] = [:], times: [String: Double]?, said: String?, joined: Double? }
 
     private(set) var people: [Person] = []
     private(set) var messages: [Message] = []
@@ -40,7 +40,7 @@ import SwiftUI
         messages = model.script.decode("inbox", [now, meal, Pager.shared.hungers, Pager.shared.missions, kept.said ?? "", kept.joined ?? 0]) ?? []
         moods = model.script.decode("moods", [now, Diary.shared.hunger(), meal, model.profile.sex ?? "m"]) ?? []
         if fresh, !messages.isEmpty { fresh = false; kept.seen = Set(messages.filter { $0.t < now - 2 * 864e5 }.map(\.id)); kept.told = kept.seen }
-        let ids = Set(messages.map(\.id)); if !ids.isEmpty { kept.seen.formIntersection(ids); kept.told.formIntersection(ids); kept.answers = kept.answers.filter { ids.contains($0.key) } }
+        let ids = Set(messages.map(\.id)); if !ids.isEmpty { kept.seen.formIntersection(ids); kept.told.formIntersection(ids); kept.answers = kept.answers.filter { ids.contains($0.key) }; kept.times = kept.times?.filter { ids.contains($0.key) } }
         save(); announce()
     }
     /// Sends the newest message nobody has been told about, once, as an iPhone notification.
@@ -64,9 +64,15 @@ import SwiftUI
     var newest: Message? { messages.last(where: isNew) ?? messages.last }
     func read(_ key: String) { let new = thread(key).map(\.id).filter { !kept.seen.contains($0) }; if !new.isEmpty { kept.seen.formUnion(new); kept.told.formUnion(new); save() } }
     func answer(_ m: Message) -> Int? { kept.answers[m.id].flatMap { m.replies.indices.contains($0) ? $0 : nil } }
+    /// A chat in order. An answer goes where it was sent, never in between older messages.
+    struct Line: Identifiable { var m: Message, mine: Bool, t: Double; var id: String { (mine ? "r_" : "") + m.id }; var date: Date { Date(timeIntervalSince1970: t / 1000) } }
+    func lines(_ key: String) -> [Line] {
+        let list = thread(key)
+        return (list.map { Line(m: $0, mine: false, t: $0.t) } + list.filter { answer($0) != nil }.map { Line(m: $0, mine: true, t: kept.times?[$0.id] ?? $0.t + 1) }).sorted { $0.t < $1.t }
+    }
     func reply(_ m: Message, _ i: Int) {
         guard kept.answers[m.id] == nil else { return }
-        withAnimation(.snappy) { kept.answers[m.id] = i; typing = m.id }; save(); Sound.reply.play()
+        withAnimation(.snappy) { kept.answers[m.id] = i; kept.times = (kept.times ?? [:]).merging([m.id: Date.now.timeIntervalSince1970 * 1000]) { $1 }; typing = m.id }; save(); Sound.reply.play()
         Task { try? await Task.sleep(for: .seconds(1.3)); if typing == m.id { withAnimation(.snappy) { typing = nil }; Sound.message.play() } }
     }
 }
@@ -191,6 +197,11 @@ extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
     public func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool { viewControllers.count > 1 }
 }
 
+/// Opens at the last message. A chat that fits on the screen starts at the top, without a hole above it.
+private struct Newest: ViewModifier {
+    func body(content: Content) -> some View { if #available(iOS 18, *) { content.defaultScrollAnchor(.bottom, for: .initialOffset).defaultScrollAnchor(.bottom, for: .sizeChanges).defaultScrollAnchor(.top, for: .alignment) } else { content.defaultScrollAnchor(.bottom) } }
+}
+
 struct Thread: View {
     @Environment(Model.self) private var model
     var who: String, missions: () -> Void
@@ -200,29 +211,38 @@ struct Thread: View {
     @State private var pick = 0
     private var phone: Phone { .shared }
     var body: some View {
-        let p = phone.person(who), list = phone.thread(who), ask = list.last { !$0.replies.isEmpty }?.id
+        let p = phone.person(who), list = phone.thread(who), lines = phone.lines(who), ask = list.last { !$0.replies.isEmpty }.flatMap { phone.answer($0) == nil ? $0 : nil }
         ScrollViewReader { reader in
             ScrollView {
                 VStack(alignment: .leading, spacing: 9) {
                     pill(T("inboxLock"), icon: "lock").padding(.top, 14)
-                    ForEach(Array(list.enumerated()), id: \.element.id) { n, m in
-                        if n == 0 || !Calendar.current.isDate(list[n - 1].date, inSameDayAs: m.date) { pill(sent(m.date, clock: false)) }
-                        if m.id == fresh { pill(T("inboxFresh")) }
-                        bubble(m.text, action: m.id == list.last?.id ? m.action : "")
-                        if let i = phone.answer(m) {
-                            bubble(m.replies[i], mine: true).transition(.move(edge: .trailing).combined(with: .opacity))
+                    ForEach(Array(lines.enumerated()), id: \.element.id) { n, l in
+                        let m = l.m
+                        if n == 0 || !Calendar.current.isDate(lines[n - 1].date, inSameDayAs: l.date) { pill(sent(l.date, clock: false)) }
+                        if !l.mine {
+                            if m.id == fresh { pill(T("inboxFresh")) }
+                            bubble(m.text, action: m.id == list.last?.id ? m.action : "")
+                        } else if let i = phone.answer(m) {
+                            bubble(m.replies[i], mine: true, quote: lines[n - 1].id == m.id ? "" : m.text).transition(.move(edge: .trailing).combined(with: .opacity))
                             if phone.typing == m.id {
                                 HStack(spacing: 8) { Image(systemName: "ellipsis").font(.title3.weight(.black)).foregroundStyle(Color.indigo2).symbolEffect(.variableColor.iterative); Text(T("typingT")).foregroundStyle(Color.chatInk) }.padding(.horizontal, 12).frame(height: 40).background(Color.chatBar, in: .rect(cornerRadius: 5))
                             } else { bubble(m.retorts[i]) }
-                        } else if m.id == ask {
-                            VStack(alignment: .trailing, spacing: 8) { ForEach(m.replies.indices, id: \.self) { i in answer(m, i) } }.frame(maxWidth: .infinity, alignment: .trailing).padding(.top, 4)
                         }
+                    }
+                    /* The answers wait at the foot of the chat, saying what they answer when it is not the last message. */
+                    if let ask {
+                        VStack(alignment: .trailing, spacing: 8) {
+                            if ask.id != list.last?.id { quoted(ask.text).frame(maxWidth: 270, alignment: .leading) }
+                            ForEach(ask.replies.indices, id: \.self) { i in answer(ask, i) }
+                        }.frame(maxWidth: .infinity, alignment: .trailing).padding(.top, 4)
                     }
                     Color.clear.frame(height: 1).id("end")
                 }.padding(.horizontal, 16).padding(.bottom, 14)
             }
-            .defaultScrollAnchor(.bottom)
-            .onChange(of: phone.typing) { withAnimation { reader.scrollTo("end") } }
+            .modifier(Newest())
+            .onChange(of: phone.typing) { withAnimation { reader.scrollTo("end", anchor: .bottom) } }
+            /* The bars change size as the chat slides in, so it settles at the end once they have. */
+            .task { reader.scrollTo("end", anchor: .bottom); try? await Task.sleep(for: .milliseconds(60)); reader.scrollTo("end", anchor: .bottom) }
         }
         .background(Doodles()).modifier(ChatBar(title: p?.name ?? "", face: p?.face))
         .onAppear { if fresh == nil { fresh = list.first(where: phone.isNew)?.id }; phone.read(who) }.onChange(of: list.count) { phone.read(who) }
@@ -240,9 +260,14 @@ struct Thread: View {
     private func pill(_ text: String, icon: String? = nil) -> some View {
         HStack(spacing: 6) { if let icon { Image(systemName: icon).accessibilityHidden(true) }; Text(text).multilineTextAlignment(.center) }.font(.subheadline).foregroundStyle(Color.indigo2).padding(.horizontal, 10).padding(.vertical, 5).background(Color.chatBar, in: .rect(cornerRadius: 6)).frame(maxWidth: .infinity)
     }
+    /// The message being answered, in small.
+    private func quoted(_ text: String) -> some View {
+        Text(text).font(.footnote).foregroundStyle(Color.chatSoft).lineLimit(2).multilineTextAlignment(.leading).padding(.leading, 11).padding(.trailing, 9).padding(.vertical, 6).background(Color.chatBar).overlay(alignment: .leading) { Rectangle().fill(Color.indigo2).frame(width: 3) }.clipShape(.rect(cornerRadius: 4))
+    }
     /// What the message asks for sits inside it, as a card.
-    private func bubble(_ text: String, mine: Bool = false, action: String = "") -> some View {
+    private func bubble(_ text: String, mine: Bool = false, action: String = "", quote: String = "") -> some View {
         VStack(alignment: .leading, spacing: 9) {
+            if !quote.isEmpty { quoted(quote) }
             Text(text).foregroundStyle(Color.chatInk).accessibilityLabel((mine ? T("you") + ": " : "") + text)
             if !action.isEmpty {
                 Button { go(action) } label: { HStack(spacing: 10) { Image(systemName: ["missions": "flag.checkered", "food": "fork.knife", "roast": "video.fill"][action] ?? "dumbbell.fill").font(.subheadline).foregroundStyle(.white).frame(width: 34, height: 34).background(Color.send, in: .circle); Text(T("go_" + action)).font(.body.weight(.bold)).foregroundStyle(Color.chatInk).multilineTextAlignment(.leading); Spacer(minLength: 0) }.padding(8).frame(maxWidth: 250, minHeight: 50).background(Color.chat, in: .rect(cornerRadius: 6)) }.buttonStyle(Press())
