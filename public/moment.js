@@ -5,7 +5,7 @@
   const DAY = 864e5, MIN = 6e4, start = w => +new Date(w.start_time), end = w => +new Date(w.end_time || w.start_time), J = JSON.stringify;
   /* {n} and {m} are sets, {q} the number of {m} alone, {d} days, {c} minutes, {k} of {j} workouts, {x} an exercise, {w} a day of the week. Two for each, so two friends rarely read the same. */
   const HI = {
-    gone: `{d} sin entrenar. He preguntado por ti en los hospitales. § {d} without training. I have been calling hospitals.
+    gone: `{d} sin entrenar. He preguntado por ti en los hospitales. § {d} without training. I’ve been calling hospitals.
 Tu último entreno fue hace {d}. El banco ya sale con otro. § Your last workout was {d} ago. The bench is seeing someone else.`,
     noleg: `{n} de {x} y cero de pierna en 28 días. ¿Tus piernas lo saben? § {n} of {x} and zero for legs in 28 days. Do your legs know?
 He buscado tu día de pierna en 28 días de entrenos. He encontrado {n} de {x}. § I looked for leg day in 28 days of workouts. I found {n} of {x}.`,
@@ -21,10 +21,10 @@ Tu entreno medio: {c} minutos y {n}. El móvil ha entrenado más que tú. § You
 Solo te fías de un día: {w}, {k} de {j} entrenos. Los otros seis están dolidos. § You only trust one day: {w}, {k} of {j} workouts. The other six are hurt.`,
     lots: `{d} de gimnasio en los últimos 28. ¿Te han echado de casa? § {d} at the gym in the last 28. Did they kick you out of your house?
 {d} de 28 en el gimnasio. A estas alturas deberías pagar alquiler. § {d} out of 28 at the gym. By now you should be paying rent.`,
-    few: `{d} de gimnasio en 28. La cuota te sale a precio de langosta. § {d} at the gym in 28. You are paying lobster prices for that membership.
+    few: `{d} de gimnasio en 28. La cuota te sale a precio de langosta. § {d} at the gym in 28. You’re paying lobster prices for that membership.
 {d} en 28. El de la foto de la entrada viene más que tú. § {d} in 28. The guy on the poster by the door shows up more than you.`,
-    fine: `{d} y {n} en 28 días. No está mal. Tampoco se lo cuentes a tu madre todavía. § {d} and {n} in 28 days. Not bad. Do not call your mom just yet.
-He leído tus últimos 28 días: {d}, {n}. He visto cosas peores. También mejores. § I read your last 28 days: {d}, {n}. I have seen worse. Also better.` };
+    fine: `{d} y {n} en 28 días. No está mal. Tampoco se lo cuentes a tu madre todavía. § {d} and {n} in 28 days. Not bad. Don’t call your mom just yet.
+He leído tus últimos 28 días: {d}, {n}. He visto cosas peores. También mejores. § I read your last 28 days: {d}, {n}. I’ve seen worse. Also better.` };
   const L = Object.fromEntries(Object.entries(HI).map(([k, v]) => [k, v.split('\n').map(l => l.split(' § '))]));
   const real = e => (e.sets || []).filter(s => s.type !== 'warmup'), count = w => (w.exercises || []).reduce((n, e) => n + real(e).length, 0);
   const days = l => new Set(l.map(w => new Date(start(w)).toDateString())).size, many = (n, one, more) => T(n === 1 ? one : more, { n });
