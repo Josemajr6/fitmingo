@@ -31,7 +31,7 @@ float skull(vec3 p) {
   d = smin(d, ell(p - vec3(0., 4., 1.), vec3(18.6 * U[3].x, 19.5, 18.)), 5.);
   d = smin(d, ell(p - vec3(0., 13., 2.5), vec3(U[3].y, 9.5, 14.)), 6.);
   d = smin(d, length(p - vec3(0., U[3].z, 10.5)) - U[3].w, 7.);
-  return d;
+  return smax(d, U[0].w - p.y, 1.); /* the cone is narrower than the head */
 }
 float bone(vec3 p) {
   float d = skull(p); vec3 q = vec3(abs(p.x), p.y, p.z);
@@ -219,7 +219,7 @@ vec4 look(vec2 at) {
     const joy = [1, 10].includes(f.mood) ? 1 : 0, wink = [3, 6].includes(f.mood) ? 1 : 0, teeth = [0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1][f.mood], bite = f.mood === 7 ? 1 : [4, 8].includes(f.mood) ? -1 : 0;
     const curly = [5, 6, 13, 27, 31, 46].includes(f.hair) ? 1 : 0, iris = f.lid === 1 ? 2.9 : f.lid === 2 ? 3 : f.lid === 6 ? 2.3 : 2.65;
     const hard = { 6: 0, 9: 2, 16: 1, 20: 1, 22: 2, 24: 2, 25: 1 }[f.hat] || 0;
-    return [yaw, .06, { 32: .3, 19: .3, 39: .7, 40: .4, 2: .55, 12: .6, 26: .5, 4: .75 }[f.hair] || 1, 0, s.see[0] - 50, s.see[1] - 50, s.see[2] / 50, 0, ...rgb(s.sk), s.nk, ...shape, ...lid, ...nose, joy, joy || wink, teeth, bite, ...lips, curly, f.mood === 6 ? 1 : 0, 3 + s.trap * .3, [1, 7, 10, 11].includes(f.mood) ? 1 : .35,
+    return [yaw, .06, { 32: .3, 19: .3, 39: .7, 40: .4, 2: .55, 12: .6, 26: .5, 4: .75 }[f.hair] || 1, f.hat === 16 ? -17 : -99, s.see[0] - 50, s.see[1] - 50, s.see[2] / 50, 0, ...rgb(s.sk), s.nk, ...shape, ...lid, ...nose, joy, joy || wink, teeth, bite, ...lips, curly, f.mood === 6 ? 1 : 0, 3 + s.trap * .3, [1, 7, 10, 11].includes(f.mood) ? 1 : .35,
       f.hair * 3.1, 0, iris, f.mood === 9 ? .6 : f.lid === 5 ? .9 : .1, on[1], on[2], on[3], on[4], on[5], on[6], on[7], on[8], on[9], hard, 0, s.lips ? 1 : 0, ...(s.lips ? rgb(s.lips) : [0, 0, 0]), 0, ...rgb(s.eye), 0, ...rgb(s.bg), 0];
   }
   window.Head = { CODE, numbers, TURN: .2 };
