@@ -27,7 +27,6 @@
 		000000000000000000C300D1 /* lines5.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300D0 /* lines5.js */; };
 		000000000000000000C300E1 /* voices.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300E0 /* voices.js */; };
 		000000000000000000C300E3 /* coach.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300E2 /* coach.js */; };
-		000000000000000000C300E5 /* tunes.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300E4 /* tunes.js */; };
 		000000000000000000C300E7 /* medals.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300E6 /* medals.js */; };
 		000000000000000000C300F7 /* moment.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300F6 /* moment.js */; };
 		000000000000000000C300E9 /* lines1.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300E8 /* lines1.js */; };
@@ -83,7 +82,6 @@
 		000000000000000000C300D0 /* lines5.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = lines5.js; path = ../public/lines5.js; sourceTree = "<group>"; };
 		000000000000000000C300E0 /* voices.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = voices.js; path = ../public/voices.js; sourceTree = "<group>"; };
 		000000000000000000C300E2 /* coach.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = coach.js; path = ../public/coach.js; sourceTree = "<group>"; };
-		000000000000000000C300E4 /* tunes.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = tunes.js; path = ../public/tunes.js; sourceTree = "<group>"; };
 		000000000000000000C300E6 /* medals.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = medals.js; path = ../public/medals.js; sourceTree = "<group>"; };
 		000000000000000000C300F6 /* moment.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = moment.js; path = ../public/moment.js; sourceTree = "<group>"; };
 		000000000000000000C300E8 /* lines1.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = lines1.js; path = ../public/lines1.js; sourceTree = "<group>"; };
@@ -158,7 +156,6 @@
 				000000000000000000A10000 /* engine.js */,
 				000000000000000000C300E6 /* medals.js */,
 				000000000000000000C300F6 /* moment.js */,
-				000000000000000000C300E4 /* tunes.js */,
 				000000000000000000C300E2 /* coach.js */,
 				000000000000000000C300E8 /* lines1.js */,
 				000000000000000000C300EA /* lines2.js */,
@@ -290,7 +287,6 @@
 				000000000000000000C30001 /* bridge.js in Resources */,
 				000000000000000000C300E7 /* medals.js in Resources */,
 				000000000000000000C300F7 /* moment.js in Resources */,
-				000000000000000000C300E5 /* tunes.js in Resources */,
 				000000000000000000C300E3 /* coach.js in Resources */,
 				000000000000000000C300E9 /* lines1.js in Resources */,
 				000000000000000000C300EB /* lines2.js in Resources */,

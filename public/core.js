@@ -89,19 +89,6 @@ window.App = (function () {
   /* ---------- sounds ---------- */
   const tapes = {}; function sound(name) { if (!S.prefs.sounds) return; const a = tapes[name] || (tapes[name] = new Audio(`/sounds/${name}.m4a`)); a.currentTime = 0; a.volume = .6; a.play().catch(() => { /* browsers stay silent until the first click */ }); }
 
-  /* Somebody murmurs these words, from tunes.js. Gives the seconds it lasts, or 0 when it stays silent. */
-  let mouth = null; function hush() { if (mouth) { const c = mouth; mouth = null; c.close().catch(() => {}); } }
-  function speak(who, text, most) {
-    hush(); if (!S.prefs.sounds) return 0;
-    try { const c = new AudioContext(); if (c.state !== 'running' && !(navigator.userActivation && navigator.userActivation.hasBeenActive)) { c.close(); return 0; }
-      const v = Tunes.talk(who, text, most), b = c.createBuffer(1, v.length || 1, Tunes.RATE), n = c.createBufferSource(), g = c.createGain(); mouth = c; g.gain.value = .5; b.copyToChannel(v, 0); n.buffer = b; n.connect(g).connect(c.destination); n.onended = () => { if (mouth === c) hush(); }; c.resume().catch(() => {}); n.start(); return v.length / Tunes.RATE; } catch (e) { return 0; /* no sound here */ }
-  }
-  /* The words appear while they are said. The rest already takes its place, and screen readers have it all. */
-  function type(el, text, secs) {
-    if (!el || !secs || matchMedia('(prefers-reduced-motion:reduce)').matches) return; const a = document.createElement('span'), b = document.createElement('span'), t0 = performance.now(); b.style.opacity = 0; el.replaceChildren(a, b);
-    (function step() { if (!el.isConnected) return; const n = Math.ceil(text.length * Math.min(1, (performance.now() - t0) / 1000 / secs)); a.textContent = text.slice(0, n); b.textContent = text.slice(n); if (n < text.length) requestAnimationFrame(step); else el.textContent = text; })();
-  }
-
   /* ---------- screens and dialogs ---------- */
   const acts = {}, routes = {}, TABS = [['fit', 'stats', 'navFit'], ['train', 'train', 'navTrain'], ['quest', 'quest', 'navQuest'], ['food', 'food', 'navFood'], ['reel', 'video', 'navReel']];
   /* Whether they log meals. Off until they turn it on in the settings; whoever came before that keeps them. */
@@ -150,5 +137,5 @@ window.App = (function () {
     if (App.plan) App.plan();
     S.o = JSON.parse(Bridge.load(J(S.workouts), J(S.profile))); S.hours = JSON.parse(Bridge.hours(Date.now())).hours; if (App.phone) App.phone.refresh();
   }
-  return { eats, S, LB, J, $, view, over, esc, rich, load, store, keep, savePrefs, setLanguage, locale, n, num, unit, parse, words, hour, clock, midnight, local, api, call, pages, sync, restore, slim, saveData, icon, src, pic, bust, ring, meter, note, about, figure, watch, animate, still, sound, speak, hush, type, acts, routes, path, tab, go, nav, show, render, sheet, closeAll, up, heading, choose, push, askPush, canPush, compute };
+  return { eats, S, LB, J, $, view, over, esc, rich, load, store, keep, savePrefs, setLanguage, locale, n, num, unit, parse, words, hour, clock, midnight, local, api, call, pages, sync, restore, slim, saveData, icon, src, pic, bust, ring, meter, note, about, figure, watch, animate, still, sound, acts, routes, path, tab, go, nav, show, render, sheet, closeAll, up, heading, choose, push, askPush, canPush, compute };
 })();

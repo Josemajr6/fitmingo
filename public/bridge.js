@@ -213,7 +213,7 @@ var Bridge = (function () {
 
   /* ---------- video ---------- */
   let R = null;
-  const VIDEO = { short: false, hide: [], tune: 'paseo', color: '', said: '' };
+  const VIDEO = { short: false, hide: [], color: '', said: '' };
   /* How far along they are: day counts from the first workout, span is how many weeks a video can tell. */
   function journey(now) {
     const past = (W || []).map(w => +new Date(w.start_time)).filter(t => t <= now), first = past.length ? Math.min(...past) : now, mid = t => new Date(t).setHours(0, 0, 0, 0);
@@ -226,15 +226,13 @@ var Bridge = (function () {
     const j = journey(Date.now()), v = { n: j.span < 3 ? 12 : j.span, d: j.day }, kinds = Reel.KINDS.filter(k => k !== 'start' || j.n < 4 && j.day <= 14).map(k => ({ key: k, name: T('tp_' + k, v), lock: needs(k, j) && T(needs(k, j)) })).sort((a, b) => !!a.lock - !!b.lock);
     if (!kinds.some(k => k.key === kind && !k.lock)) kind = kinds.find(k => !k.lock).key;
     return J({ kind, kinds, hooks: [T('hk_' + kind, v), ...T('hm_' + kind, v).split('|')], hide: (Reel.HIDE[kind] || []).map(k => ({ key: k, name: T('vh_' + k) })),
-      colors: [...(won ? [{ key: '', name: T('v_won'), colors: won }] : []), ...Object.keys(Reel.PALETTE).map(k => ({ key: k, name: T('vc_' + k), colors: Reel.PALETTE[k] || own }))], tunes: [...Tunes.KEYS, 'none'].map(k => ({ key: k, name: T('vt_' + k) })) }); };
-  const reel = (kind, hook, body, coachBody, demo, kit, duo, opts) => { const o = { ...VIDEO, ...JSON.parse(opts || '{}') }, look = Bridge.look ? Bridge.look(JSON.parse(kit || '{}')) : {}; return (R = { ...look, ...(o.color && o.color in Reel.PALETTE ? { colors: Reel.PALETTE[o.color] } : {}), short: o.short, hide: o.hide, tune: o.tune, week: Bridge.lastWeek(Date.now()), records: Bridge.records(Date.now()), said: Bridge.quotes(o.said), who: kind === 'coach' ? Bridge.talker(o.said) : duo && o.guest || 'tito', duo: duo || null,  kind, span: Math.max(1, journey(Date.now()).span), day: journey(Date.now()).day, hook: hook || T('hk_' + kind, { n: journey(Date.now()).span }), name: P.name, a: A, hist: H, split: X, unit: P.unit, days: days(), lines: coachLines(A), demo, body, coachBody }); };
-  const sound = () => R.tune === 'none' ? null : Reel.track(R);
-  const talk = (who, text, most) => Tunes.talk(who, text, most);
+      colors: [...(won ? [{ key: '', name: T('v_won'), colors: won }] : []), ...Object.keys(Reel.PALETTE).map(k => ({ key: k, name: T('vc_' + k), colors: Reel.PALETTE[k] || own }))] }); };
+  const reel = (kind, hook, body, coachBody, demo, kit, duo, opts) => { const o = { ...VIDEO, ...JSON.parse(opts || '{}') }, look = Bridge.look ? Bridge.look(JSON.parse(kit || '{}')) : {}; return (R = { ...look, ...(o.color && o.color in Reel.PALETTE ? { colors: Reel.PALETTE[o.color] } : {}), short: o.short, hide: o.hide, week: Bridge.lastWeek(Date.now()), records: Bridge.records(Date.now()), said: Bridge.quotes(o.said), duo: duo || null,  kind, span: Math.max(1, journey(Date.now()).span), day: journey(Date.now()).day, hook: hook || T('hk_' + kind, { n: journey(Date.now()).span }), name: P.name, a: A, hist: H, split: X, unit: P.unit, days: days(), lines: coachLines(A), demo, body, coachBody }); };
   const frame = (g, t) => Reel.draw(g, t, R);
   const demo = () => { const d = Demo.make(Date.now(), Lang.cur === 0);
     if (Lang.cur) for (const w of d.workouts.concat(d.routines)) for (const e of w.exercises) for (const s of e.sets) if (s.weight_kg) s.weight_kg = Math.round(s.weight_kg * LB / 5) * 5 / LB; // plates in pounds
     return J({ workouts: d.workouts, routines: d.routines, profile: { name: Lang.cur ? 'Chad Flamingo' : 'Paco Flamenco', bw: 80, log: [82.4, 82, 81.3, 81.5, 80.9, 80.6, 80.2, 80].map((kg, i) => [Date.now() - (7 - i) * 12 * 864e5, kg]), scale: 1, unit: Lang.cur ? 'lb' : 'kg', face: Face.fix([1, 3, 1, 1, 2]) } }); };
   /* What the trainers need to write a workout. */
   const tools = () => ({ bw: P.bw, lb: lb(), kg: kgText, num: kg => String(Math.round(shown(kg) * 100) / 100), last: lastSets, before });
-  return { entitle, named, idOf, held, place, landed, again, workoutEdit, workoutBody, shareText, plan, pays, counted, shows, windowAt, windowPlan, calls, missed, restNote, tools, kit: { timed, only, num, num2, day, shown, setText: setLine }, log: () => W || [], state: () => A, load, hours, draft, routineEdit, added, catalog, about, detail, split, ready, payload, readFace, svg, options, reel, reelMenu, sound, talk, frame, demo, fix: f => J(Face.fix(JSON.parse(f))), random: () => J(Face.random()), matrix: p => Face.matrix(p), text: (k, v) => T(k, v), lang: n => { Lang.cur = n; }, length: () => Reel.len(R) };
+  return { entitle, named, idOf, held, place, landed, again, workoutEdit, workoutBody, shareText, plan, pays, counted, shows, windowAt, windowPlan, calls, missed, restNote, tools, kit: { timed, only, num, num2, day, shown, setText: setLine }, log: () => W || [], state: () => A, load, hours, draft, routineEdit, added, catalog, about, detail, split, ready, payload, readFace, svg, options, reel, reelMenu, frame, demo, fix: f => J(Face.fix(JSON.parse(f))), random: () => J(Face.random()), matrix: p => Face.matrix(p), text: (k, v) => T(k, v), lang: n => { Lang.cur = n; }, length: () => Reel.len(R) };
 })();

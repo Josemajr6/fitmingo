@@ -15,7 +15,7 @@ final class Script {
             #endif
         }
         context.evaluateScript("var window = this, navigator = { language: '\(spanish ? "es" : "en")' };")
-        for name in ["engine", "demo", "text", "library", "exercises", "art", "face", "reel", "tunes", "bridge", "foods", "food", "quests", "voices", "lines1", "lines2", "lines3", "lines4", "lines5", "coach", "medals", "inbox", "me", "moment"] {
+        for name in ["engine", "demo", "text", "library", "exercises", "art", "face", "reel", "bridge", "foods", "food", "quests", "voices", "lines1", "lines2", "lines3", "lines4", "lines5", "coach", "medals", "inbox", "me", "moment"] {
             let url = folder?.appendingPathComponent(name + ".js") ?? Bundle.main.url(forResource: name, withExtension: "js")!
             context.evaluateScript(try! String(contentsOf: url, encoding: .utf8), withSourceURL: url)
         }
@@ -40,14 +40,6 @@ final class Script {
     func prepareReel(kind: String, hook: String, face: String, demo: Bool, kit: String = "{}", guest: String? = nil, options: String = "{}", said: String = "") {
         let person = avatar(face, size: 1200, bare: true).map(Picture.init), talker = kind == "coach" ? string("speaker", [said]) : "", coach = avatar(talker.isEmpty ? nil : talker, size: 1400, bare: true).map(Picture.init), duo = guest.flatMap { avatar($0, size: 1300, bare: true) }.map(Picture.init)
         call("reel", [kind, hook, person ?? NSNull(), coach ?? NSNull(), demo, kit, duo ?? NSNull(), options])
-    }
-    /// The soundtrack as mono samples at 44100 Hz, or nil without music.
-    func soundtrack() -> [Float]? { samples(call("sound")) }
-    /// Somebody murmurs these words.
-    func talk(_ who: String, _ text: String, most: Double) -> [Float]? { samples(call("talk", [who, text, most])) }
-    private func samples(_ v: JSValue) -> [Float]? {
-        let c = context.jsGlobalContextRef; guard v.isObject, let p = JSObjectGetTypedArrayBytesPtr(c, v.jsValueRef, nil) else { return nil }
-        let n = JSObjectGetTypedArrayLength(c, v.jsValueRef, nil), o = JSObjectGetTypedArrayByteOffset(c, v.jsValueRef, nil); return Array(UnsafeBufferPointer(start: (p + o).assumingMemoryBound(to: Float.self), count: n))
     }
     var reelLength: Double { call("length").toDouble() }
     func drawReel(_ g: CGContext, at time: Double) {

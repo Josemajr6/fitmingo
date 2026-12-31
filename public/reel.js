@@ -15,8 +15,6 @@
     return out.map(([k, b]) => { const x = { k, b, t: at * BEAT }; at += b; return x; });
   }
   const len = d => { const p = plan(d), l = p[p.length - 1]; return l.t + l.b * BEAT; }, cuts = d => plan(d).slice(1).map(x => x.t);
-  /* Who talks in each scene, and for how long there is. */
-  const talks = d => plan(d).filter(x => /^(roast|said)/.test(x.k)).map(x => ({ t: x.t + .1, room: x.b * BEAT - .3, who: d.who, text: (d.kind === 'coach' ? d.said : d.lines)[+x.k.slice(-1)] || '' })), track = d => Tunes.over(Tunes.make(d.tune, len(d), cuts(d)), talks(d));
   const clamp = v => Math.max(0, Math.min(1, v)), ease = v => 1 - Math.pow(1 - clamp(v), 3);
   const font = (g, size, weight) => { g.font = `${weight || 800} ${size}px ${FONT}`; };
   const fill = (g, color) => { g.fillStyle = color; g.fillRect(0, 0, W, H); };
@@ -114,24 +112,23 @@
     if (d.sub) put(g, d.sub, L, H - 70, 46, '#b9b6c0', 520, 500); put(g, 'Fitmingo for Hevy', d.sub ? W - L : L, H - 70 + (n ? 0 : 10), 52, PAPER, 460, 700, d.sub ? 'right' : 'left');
   }
   const image = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
-  const quiet = d => d.tune === 'none', canRecord = () => !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream && window.AudioContext);
+  const canRecord = () => !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream);
 
   function record(d, onProgress) {
-    const type = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.4d0028,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(x => MediaRecorder.isTypeSupported(x));
+    const type = ['video/mp4;codecs=avc1.640028', 'video/mp4;codecs=avc1.4d0028', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(x => MediaRecorder.isTypeSupported(x));
     if (!type) return Promise.reject(new Error('unsupported'));
-    const ctx = new AudioContext();
-    return ctx.resume().then(() => new Promise((resolve, reject) => {
+    return new Promise((resolve, reject) => {
       const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d', { alpha: false }); draw(g, 0, d);
-      const dest = ctx.createMediaStreamDestination(), stream = cv.captureStream(30), LEN = len(d); if (!quiet(d)) stream.addTrack(dest.stream.getAudioTracks()[0]);
-      const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 9e6, audioBitsPerSecond: 160000 }), chunks = []; let bad = null;
+      const stream = cv.captureStream(30), LEN = len(d);
+      const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 9e6 }), chunks = []; let bad = null;
       const hide = () => { if (document.hidden) { bad = 'hidden'; stop(); } }, stop = () => { if (rec.state !== 'inactive') rec.stop(); };
       document.addEventListener('visibilitychange', hide);
       rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); }; rec.onerror = () => { bad = 'error'; stop(); };
-      rec.onstop = () => { document.removeEventListener('visibilitychange', hide); stream.getTracks().forEach(x => x.stop()); ctx.close(); if (bad || !chunks.length) return reject(new Error(bad || 'empty')); const mime = type.split(';')[0]; resolve(new File(chunks, 'fitmingo.' + (mime === 'video/mp4' ? 'mp4' : 'webm'), { type: mime })); };
-      rec.start(500); if (!quiet(d)) { const clip = track(d), buf = ctx.createBuffer(1, clip.length, Tunes.RATE), n = ctx.createBufferSource(); buf.copyToChannel(clip, 0); n.buffer = buf; n.connect(dest); n.start(); } const t0 = performance.now();
+      rec.onstop = () => { document.removeEventListener('visibilitychange', hide); stream.getTracks().forEach(x => x.stop()); if (bad || !chunks.length) return reject(new Error(bad || 'empty')); const mime = type.split(';')[0]; resolve(new File(chunks, 'fitmingo.' + (mime === 'video/mp4' ? 'mp4' : 'webm'), { type: mime })); };
+      rec.start(500); const t0 = performance.now();
       (function tick() { if (rec.state === 'inactive') return; const t = (performance.now() - t0) / 1000; draw(g, Math.min(t, LEN), d); onProgress(Math.min(1, t / LEN)); if (t >= LEN) stop(); else requestAnimationFrame(tick); })();
-    }));
+    });
   }
   function still(d) { return new Promise(r => { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; draw(cv.getContext('2d'), len(d) - .1, d); cv.toBlob(b => r(new File([b], 'fitmingo.png', { type: 'image/png' })), 'image/png'); }); }
-  window.Reel = { W, H, KINDS: Object.keys(PLAN), HIDE, PALETTE, len, cuts, track, draw, record, still, image, canRecord, card };
+  window.Reel = { W, H, KINDS: Object.keys(PLAN), HIDE, PALETTE, len, cuts, draw, record, still, image, canRecord, card };
 })();
