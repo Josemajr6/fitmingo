@@ -171,3 +171,19 @@ a.past.card{font-size:16px}a.past.card:hover{background:#1d1a26}.end{flex:none!i
 .row .in[data-ghost]:not(:focus){color:var(--dim)}.row .in::placeholder{color:var(--dim);opacity:1}
 .tour .up>.say{margin-top:0}.say small{display:block;font-size:.82rem;font-weight:400}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.three span{display:flex;flex-direction:column}.three b{font-size:40px;line-height:1.05}.three small{font-size:.82rem}
 .bub:has(.give){margin-right:52px}.ib.give{position:absolute;right:-50px;bottom:-4px;color:var(--indigo);background:none}
+
+/* The same screens as the iPhone app. Up to 899px everything sits where the app has it. */
+@media (min-width:900px){.tabname{font:800 60px/.98 "Avenir Next Condensed","Bahnschrift","Roboto Condensed","Arial Narrow",Impact,sans-serif;font-stretch:condensed;letter-spacing:-.01em}}.brief header .qhow{display:inline-flex;align-items:center;gap:8px}.brief .qhow .i{width:20px;height:20px}.brief .qhow{white-space:nowrap}.dot.gold{border-color:transparent;color:#8a888e}.dot.gold .i{width:26px;height:26px}.dot.gold.ok{background:none;border-color:transparent;color:var(--sun)}[data-act=idea]{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.fig{border-radius:50%}.ib.msgs .cnt{background:#e5384a;color:#fff}
+@media (max-width:899px){
+ :root{--foot:calc(env(safe-area-inset-bottom) + 104px)}
+ #nav{left:20px;right:20px;bottom:max(18px,calc(env(safe-area-inset-bottom) - 8px));max-width:420px;margin:0 auto;padding:4px;border-radius:34px;background:rgba(32,30,38,.72);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 8px 28px rgba(0,0,0,.45)}
+ #nav a{border-radius:30px;padding:8px 0 7px;gap:2px;font-size:11px;color:#fff}#nav a[aria-current]{background:rgba(255,255,255,.14)}#nav .badge{top:3px;min-width:20px;height:20px;line-height:20px;font-size:12px}
+ #bar{bottom:calc(max(18px,env(safe-area-inset-bottom) - 8px) + 74px)}
+ .top{padding:calc(env(safe-area-inset-top) + 14px) 18px 14px}.ib.msgs:not(.disk){width:44px;height:44px;border-radius:50%;background:var(--raised)}.ib.msgs:not(.disk) .i{width:20px;height:20px}
+ .tag{background:#17120f;color:var(--sun);border-radius:6px;padding:5px 7px}.tag.dark{background:var(--night);color:var(--sun)}
+ .page>.line:first-child>.tag{display:none}.page>.line:first-child:has(.tabname){padding-top:env(safe-area-inset-top)}
+ .tabname{font-size:34px;line-height:1.2;font-weight:700}.twotiles .i{width:28px;height:28px}.twotiles strong{font-size:28px}
+ .brief header{min-height:190px}.brief .lead{font-size:18px}.brief .inside{gap:14px}
+ .reel-page>div,.reel-page #rc{display:contents}.reel-page{display:flex;flex-direction:column;gap:14px}.reel-page .tabname{order:-3;font-size:17px;font-weight:600;text-align:center;padding:calc(env(safe-area-inset-top) + 4px) 0 2px}.reel-page .kinds{order:-2;flex-wrap:nowrap;overflow-x:auto;margin:0 -14px;padding:0 14px;scrollbar-width:none}.reel-page .kinds::-webkit-scrollbar{display:none}.reel-page .kinds>*{flex:none}.reel-page #rc>*{order:5}.reel-page #rc>.f{order:1}.reel-page [data-act=idea]{order:2!important;text-decoration:none;color:var(--ink)}.reel-page #rc>[data-act=rec]{order:3}.reel-page .opt .chips:has(.swatch){flex-wrap:nowrap;overflow-x:auto;margin:0 -14px;padding:4px 14px;scrollbar-width:none}.reel-page .swatch{flex:none}.reel-page .reel{order:-1;height:min(50dvh,520px);border-radius:18px}.reel-page .f>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}

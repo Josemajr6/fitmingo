@@ -47,7 +47,7 @@
   const DROP = [7, 11, 16, 17, 22, 28, 30, 31, 34, 37, 46, 47, 48, 49];
 
   /* A reward is shown from close up, so that a pendant or a tattoo can be seen: centre and radius. */
-  const CLOSE = { hat: [50, 36, 37], glasses: [50, 46, 27], neck: [50, 85, 20], ink: [54, 78, 15], top: [50, 82, 24] };
+  const CLOSE = { hat: [50, 36, 37], glasses: [50, 46, 27], neck: [50, 87.5, 18.500], ink: [54, 78, 15], top: [50, 82, 24] };
 
   /* bare: no circle and no background, for the videos. part: only the piece of the picture where that part is. */
   function avatar(input, bare, part) {

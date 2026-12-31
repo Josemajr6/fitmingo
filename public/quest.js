@@ -26,7 +26,7 @@
   })();
 
   /* The way in from the first screen and from a workout. */
-  App.chatButton = disk => { const n = phone.unread(); return `<a class="ib msgs ${disk ? 'disk' : ''}" href="#/quest/inbox" aria-label="${T('inbox')}${n ? '. ' + T('inboxNew', { n }) : ''}">${icon('chat')}${n ? `<b class="cnt">${n}</b>` : ''}</a>`; };
+  App.chatButton = disk => { const n = phone.unread(); return `<a class="ib msgs ${disk ? 'disk' : ''}" href="#/quest/inbox" aria-label="${T('inbox')}${n ? '. ' + T('inboxNew', { n }) : ''}">${icon('talk')}${n ? `<b class="cnt">${n}</b>` : ''}</a>`; };
 
   /* ---------- missions ---------- */
   const quests = App.quests = (function () {
@@ -51,7 +51,7 @@
   })();
   const tint = who => (phone.person(who) || {}).color || 'var(--sun)';
 
-  const goal = (g, c) => `<div class="goal" style="--c:${g.gold ? 'var(--sun)' : c}"><span class="dot ${g.done ? 'ok' : ''}">${icon(g.gold ? 'medal' : 'check')}</span><div>${g.gold ? `<small class="tint">${T('q_gold')}</small>` : ''}<div class="line"><b>${esc(g.text)}</b><b class="${g.done ? 'tint' : ''}">${g.now} / ${g.goal}</b></div>${meter(g.now / Math.max(1, g.goal))}</div></div>`; App.goal = goal;
+  const goal = (g, c) => `<div class="goal" style="--c:${g.gold ? 'var(--sun)' : c}"><span class="dot ${g.gold ? 'gold' : ''} ${g.done ? 'ok' : ''}">${icon(g.gold ? 'medal' : 'check')}</span><div>${g.gold ? `<small class="tint">${T('q_gold')}</small>` : ''}<div class="line"><b>${esc(g.text)}</b><b class="${g.done ? 'tint' : ''}">${g.now} / ${g.goal}</b></div>${meter(g.now / Math.max(1, g.goal))}</div></div>`; App.goal = goal;
 
   /* A reward as it will look: on your own character, as colors, as a name, or as the guest. */
   function art(p, size) {
@@ -65,7 +65,7 @@
     const p = phone.person(c.coach), t = p.color, z = quests.prize(c.prize), x = quests.prize(c.extra), win = (p, k, gold) => p ? `<div class="${gold ? 'gold' : ''}">${art(p, 96)}<small>${T(k)}</small><b>${esc(p.name)}</b></div>` : '', dim = k => `<p class="dim">${T(k)}</p>`, main = (k, act, x) => `<button class="btn ${x || ''}" ${x ? '' : `style="background:${t}"`} data-act="${act}">${T(k)}</button>`;
     const does = c.phase === 'offer' ? main('q_accept', 'accept') + dim('q_week') : c.phase === 'over' ? dim('q_over') + main('q_again', 'accept') : c.phase === 'won' ? dim(c.chase ? 'q_chase' : c.goals[c.goals.length - 1].done ? 'q_all' : 'q_won') + main(z ? 'q_claim' : 'q_collect', 'collect') + (c.chase && c.session ? main('q_start', 'session', 'alt') : '')
       : c.session ? main('q_start', 'session') + dim('q_swap') : `<a class="btn" style="background:${t}" href="#/${c.coach === 'tray' ? 'food' : 'train'}">${T(c.coach === 'tray' ? 'go_food' : 'go_train')}</a>`, auto = c.phase === 'on' ? dim('q_auto') : '';
-    return `<article class="brief" style="--c:${t}"><header><div><b>${esc(p.name)}</b><span>${T('q_of', { n: c.number })}${c.season > 1 ? '. ' + T('q_season', { n: c.season }) : ''}</span><button class="qhow" data-act="qhow">${T('qhBtn')}</button></div>${bust(p.face)}</header><div class="inside"><h1 class="loud big tint">${esc(c.title)}</h1><p class="lead">${esc(c.brief)}</p>${c.goals.map(g => goal(g, t)).join('')}${auto}
+    return `<article class="brief" style="--c:${t}"><header><div><b>${esc(p.name)}</b><span>${T('q_of', { n: c.number })}${c.season > 1 ? '. ' + T('q_season', { n: c.season }) : ''}</span><button class="qhow" data-act="qhow">${icon('ask')}${T('qhBtn')}</button></div>${bust(p.face)}</header><div class="inside"><h1 class="loud big tint">${esc(c.title)}</h1><p class="lead">${esc(c.brief)}</p>${c.goals.map(g => goal(g, t)).join('')}${auto}
       ${z || x ? `<div class="wins">${win(z, 'pz_win')}${win(x, 'pz_winG', true)}</div>` : ''}${c.season > 1 ? `<p class="dim">${T(quests.board().prizes.some(y => y.coach === c.coach && !y.got) ? 'pz_left' : 'pz_season', { x: p.name })}</p>` : ''}${c.left ? `<p class="line start tint"><b>${icon('clock')}</b><b>${esc(c.left)}</b></p>` : ''}${does}</div></article>`;
   }
   const how = () => `<ol class="how">${[1, 2, 3, 4].map(i => `<li><span class="loud">${i}</span><span><b>${T('qh' + i)}</b><small>${T(i === 3 && !App.eats() ? 'qh3N' : `qh${i}T`)}</small></span></li>`).join('')}</ol>`;
