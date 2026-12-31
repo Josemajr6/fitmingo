@@ -21,7 +21,7 @@
   /* Nothing to shape on a bald head, or on glasses that are not there. */
   const moldsOf = (f, k) => ['hair', 'beard', 'glasses', 'hat'].includes(k) && !f[k] ? [] : MOLD[k] || [];
   /* A hat would cover the hair being picked; dark glasses, the eyes. */
-  const clear = k => GROUPS.hair.includes(k) ? ['hat'] : ['lid', 'eyes', 'brow'].includes(k) ? ['hat', 'glasses'] : [];
+  const clear = k => GROUPS.hair.includes(k) ? ['hat'] : ['lid', 'eyes', 'brow'].includes(k) ? ['hat', 'glasses'] : k === 'shape' ? ['hat'] : [];
   const base = { hz: 0, hx: 0, bc: 0, lid: 0, build: 1, skin: 1, shape: 0, mood: 0, eyes: 0, brow: 1, nose: 0, hair: 2, hc: 1, beard: 0, make: 0, mark: 0, glasses: 0, hat: 0, htc: 0, ear: 0, top: 0, tc: 0, neck: 0, ink: 0, bg: 0, ...Object.fromEntries(MOLDS.map(k => [k, MID])) };
   /* Faces saved by the first version were a list of five numbers. */
   const fix = f => { if (Array.isArray(f)) f = { skin: Math.min(6, f[0] + 1), hc: [0, 2, 3, 4, 8, 9][f[1]], bg: [1, 0, 4, 3, 2][f[2]], hair: [2, 7, 8, 5, 1][f[3]], glasses: f[4] === 1 ? 1 : 0, hat: f[4] === 2 ? 1 : f[4] === 3 ? 2 : 0 }; const o = { ...base, ...(f || {}) }; for (const k in PARTS) o[k] = ((o[k] | 0) % PARTS[k] + PARTS[k]) % PARTS[k]; for (const k of MOLDS) o[k] = Math.max(0, Math.min(MID * 2, Math.round(isFinite(parseFloat(o[k])) ? +o[k] : MID))); return o; };
@@ -67,7 +67,7 @@
   const DROP = [54, 55, 7, 11, 16, 17, 22, 28, 30, 31, 34, 37, 46, 47, 48, 49];
 
   /* A reward is shown from close up, so that a pendant or a tattoo can be seen: centre and radius. */
-  const CLOSE = { hat: [50, 36, 37], glasses: [50, 46, 27], neck: [50, 87.5, 18.500], ink: [54, 78, 15], top: [50, 82, 24], lid: [50, 47, 19], eyes: [50, 47, 19], brow: [50, 44, 19], nose: [50, 54, 18], mood: [50, 56, 23], make: [50, 53, 23], mark: [50, 52, 24], beard: [50, 64, 31], ear: [71, 56, 16] };
+  const CLOSE = { hat: [50, 36, 37], glasses: [50, 46, 27], neck: [50, 87.5, 18.500], ink: [54, 78, 15], top: [50, 82, 24], lid: [50, 47, 19], eyes: [50, 47, 19], brow: [50, 44, 19], nose: [50, 54, 18], mood: [50, 56, 23], make: [50, 53, 23], mark: [50, 52, 24], beard: [50, 64, 31], ear: [71, 56, 16], shape: [50, 48, 33], build: [50, 62, 40] };
 
   /* bare: no circle and no background, for the videos. part: only the piece of the picture where that part is. */
   /* solid: the parts one by one, for the modelled character of head.js. */

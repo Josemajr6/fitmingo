@@ -58,15 +58,24 @@ precision highp float; precision highp int; uniform vec4 U[20]; uniform highp sa
     if (gl.isContextLost()) { gl = null; throw new Error('lost'); }
     const c = board(size, size), g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; if (back) { g.drawImage(back, 0, 0, size, size); g.beginPath(); g.arc(size / 2, size / 2, size / 2, 0, 7); g.clip(); } g.drawImage(stage, 0, 0, size, size); return c;
   }
-  let line = Promise.resolve(); /* one after another, since they share the stage */
-  const turnFor = work => { const p = line.then(work); line = p.catch(() => { /* the next one still gets its turn */ }); return p; };
+  /* One after another, since they share the stage: first what is asked for right now, then what is on the screen, then what a scroll would show. What nobody shows any more waits for a quiet moment. */
+  const jobs = []; let busy = false;
+  const turnFor = (work, wait) => new Promise((ok, no) => { jobs.push({ work, wait: wait || '', ok, no }); if (!busy) { busy = true; setTimeout(next); } });
+  async function next() {
+    if (!jobs.length) { busy = false; return; }
+    const imgs = new Map(); if (jobs.some(j => j.wait)) document.querySelectorAll('img').forEach(i => { const s = i.getAttribute('src'); if (!imgs.has(s)) imgs.set(s, i); });
+    const rank = j => { if (!j.wait) return 0; const i = imgs.get(j.wait); if (!i) return 3; const b = i.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight ? 1 : 2; };
+    let best = 0, r = 9; jobs.forEach((j, i) => { const q = rank(j); if (q < r) { r = q; best = i; } }); const job = jobs[best];
+    if (r === 3 && !job.late) { job.late = true; return setTimeout(next, 150); }
+    jobs.splice(best, 1); try { job.ok(await job.work()); } catch (e) { job.no(e); } setTimeout(next);
+  }
 
   const made = new Map(); let count = 0;
   function make(face, bare, part) {
     const key = J([face, !!bare, part || '']); let m = made.get(key); if (m) return m; if (made.size > 400) { made.forEach(x => x.url && x.url.startsWith('blob:') && URL.revokeObjectURL(x.url)); made.clear(); }
     const drawn = () => uri(Art.avatar(face, bare, part)); m = { url: '' };
     m.wait = uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="256" height="256">${bare ? '' : `<circle cx="50" cy="50" r="50" fill="${Art.avatar(face, bare, part, true).bg}"/>`}</svg>`) + '#' + ++count;
-    m.ready = flat ? Promise.resolve(drawn()) : turnFor(() => carve(face, bare, part, bare ? 1000 : 360)).then(c => new Promise(r => c.toBlob(b => r(URL.createObjectURL(b))))).catch(e => { console.warn('Flat face:', e.message); return drawn(); });
+    m.ready = flat ? Promise.resolve(drawn()) : turnFor(() => carve(face, bare, part, bare ? 1000 : 360), m.wait).then(c => new Promise(r => c.toBlob(b => r(URL.createObjectURL(b))))).catch(e => { console.warn('Flat face:', e.message); return drawn(); });
     m.ready.then(url => { m.url = url; const swap = () => document.querySelectorAll('img').forEach(i => { if (i.getAttribute('src') === m.wait) i.src = url; }); swap(); setTimeout(swap, 400); });
     made.set(key, m); return m;
   }
