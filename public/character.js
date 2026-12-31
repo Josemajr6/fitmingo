@@ -77,7 +77,7 @@
   document.addEventListener('pointerdown', e => {
     const box = e.target.closest && e.target.closest('#turn .face:not(.ref)'); if (!box || !ed) return; e.preventDefault();
     const id = ++spin, x0 = e.clientX, face = ed.tab && Face.groups(ed.face).find(g => Face.GROUPS[g.key].includes(ed.tab)).key === 'hair' ? { ...ed.face, hat: 0 } : ed.face; let want = Head.TURN, held = true, over = null;
-    const move = v => { want = Math.max(-.6, Math.min(.6, Head.TURN + (v.clientX - x0) / 170)); }, up = () => { held = false; removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); };
+    const move = v => { want = Math.max(-.6, Math.min(.6, Head.TURN - (v.clientX - x0) / 170)); }, up = () => { held = false; removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); };
     addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
     (async function step() {
       if (!held) want = Head.TURN + (want - Head.TURN) * .8;

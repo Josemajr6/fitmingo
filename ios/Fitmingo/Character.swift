@@ -278,7 +278,7 @@ private struct TurningFace: View {
     var body: some View {
         let model = Model.shared
         Image(uiImage: turn.map { model.avatar(face, turn: $0) } ?? model.avatar(face, size: 400)).resizable().frame(width: 200, height: 200).clipShape(.circle).contentShape(.circle).accessibilityHidden(true)
-            .gesture(DragGesture(minimumDistance: 4).onChanged { v in back?.cancel(); turn = max(-0.6, min(0.6, 0.2 + v.translation.width / 170)) }.onEnded { _ in
+            .gesture(DragGesture(minimumDistance: 4).onChanged { v in back?.cancel(); turn = max(-0.6, min(0.6, 0.2 - v.translation.width / 170)) }.onEnded { _ in
                 back = Task { while let t = turn, abs(t - 0.2) > 0.02, !Task.isCancelled { turn = 0.2 + (t - 0.2) * 0.8; try? await Task.sleep(for: .milliseconds(16)) }; if !Task.isCancelled { turn = nil } }
             })
     }

@@ -105,11 +105,11 @@ float strands(vec2 p) {
 /* Distance to the character and what it is made of. */
 vec2 map(vec3 p) {
   float sk = skull(p); vec2 r = vec2(sk > 14. ? sk - 8. : min(face(p), ear(p)), 0.);
-  float n = rod(p * vec3(1., 1., 1.12), vec3(0., 12., -7.), vec3(0., 44., -9. - U[2].w * .5), U[2].w * .93), b = torso(p, edge(0., p.xy));
+  float n = rod(p * vec3(1., 1., 1.12), vec3(0., 12., -7.), vec3(0., 44., -9. - U[2].w * .5), U[2].w * .93), b = torso(p, edge(0., p.xy)), chest = min(b - .4, n);
   if (b < 2. && b < r.x + 2.) { vec4 c = paint(0., p.xy); vec3 k = under(c) - U[2].xyz; b -= .45 * sat(dot(k, k) * 40.) * c.a; }
   r.x = smin(r.x, smin(n, b, U[8].z), 1.5); if (b < r.x + .12) r.y = 1.;
   float d, s = 0.;
-  if (U[10].x > .5) { d = wrap(edge(1., p.xy), min(b, n), .9, 1.1); if (d < r.x) r = vec2(d, 2.); }
+  if (U[10].x > .5) { d = wrap(edge(1., p.xy), chest, .9, 1.1); if (d < r.x) r = vec2(d, 2.); }
   if (U[10].y > .5) { float e = min(edge(2., p.xy), furry(p.xy)); d = min(wrap(e, sk, 2.6, 2.3), puff(e, p.z - 9., 7., 9.)); if (d < r.x + 1.) d += (strands(p.xy) - .5) * .7; if (d < r.x && p.z > -8.) r = vec2(d, 3.); }
   if (U[10].z > .5) { d = puff(edge(3., p.xy), p.z + 8., 5., 9.); if (d < r.x + 1.) d += (strands(p.xy) - .5) * .9; if (d < r.x) r = vec2(d, 4.); }
   if (U[10].w > .5) { float e = edge(4., p.xy); d = wrap(e, sk, 1.5 + 5. * U[0].z, 3.2 * U[0].z); if (U[0].z > .45) d = smin(d, puff(e, p.z + 2., 15., 18.5 + 3.5 * U[0].z), 1. + 5. * U[0].z); if (U[11].x > .5) d += 5. * sat(edge(5., p.xy) / 1.5); if (d < r.x + 1.) d += (strands(p.xy) - .5) * (.25 + .85 * U[0].z); if (d < r.x) r = vec2(d, 5.); }
