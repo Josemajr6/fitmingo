@@ -16,7 +16,7 @@ struct Tour: View {
                 }.foregroundStyle(Color.night)
             VStack(alignment: .leading, spacing: 14) {
                 Text(T("tt\(s.n)")).font(.loud(54, .largeTitle)).modifier(Tight()).minimumScaleFactor(0.6).foregroundStyle(tint).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader).accessibilityFocused($heading)
-                Text(T(s.n == 4 && !Brain.local ? "tt4W" : "tt\(s.n)T")).font(.title3).fixedSize(horizontal: false, vertical: true)
+                Text(T(s.n == 4 && !(Brain.local && !Diary.shared.minor) ? "tt4W" : "tt\(s.n)T")).font(.title3).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 HStack(spacing: 4) { ForEach(stops.indices, id: \.self) { i in Capsule().fill(i <= step ? Color.paper : Color(hex: 0x3a3a3d)).frame(height: 5) } }.accessibilityElement().accessibilityLabel(T("ttOf", ["n": step + 1, "m": stops.count]))
                 Button(T(last ? "ttGo" : "ttNext")) { if last { close() } else { move(1) } }.buttonStyle(Big(fill: tint))

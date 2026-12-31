@@ -7,7 +7,7 @@ Your Hevy training, turned into the stats screen of a video game character. Stre
 - **Act on it:** three weekly missions built from your own gaps, and the exact sets that would take you to the next level.
 - **Be it:** a character creator with 14 categories. It can start from a photo, read on the device: you mark both eyes and the chin, and it samples the colour of each face zone: no AI, no uploads, nothing saved.
 - **Train (iOS):** start a Hevy routine or an empty workout. 401 of Hevy's 428 listed exercises have an animation (373 clips; about 27 are marked in the app as a very similar movement), plus muscles, steps, history, charts and records. Add sets, warm-ups and drop sets, swap or reorder exercises, and rest with a timer. Create and edit routines too.
-- **Eat (iOS):** a few questions give a daily calorie and macro target that includes the hours you really train in Hevy. Log meals from a food list, by hand, or from a photo or text with AI: Apple Intelligence on the phone, or your own ChatGPT, Gemini or Claude API key. Go too long without eating and your character is Hungry.
+- **Eat (iOS):** a few questions give a daily calorie and macro target that includes the hours you really train in Hevy. Type "2 eggs and rice" and the app works it out from its own food table, search the list, or take a photo on iPhones with Apple Intelligence. It all runs on the phone: no API keys and no meal ever leaves it. Go too long without eating and your character is Hungry.
 - **Get messages (iOS):** the coach texts you when rest is over, when you are hungry and when a mission is still open.
 - **Share it:** three 11-second 9:16 videos cut to an original beat, showing real numbers, sets and training days, made on the device.
 

@@ -15,6 +15,7 @@ struct Target: Decodable { var kcal: Int, protein: Int, carbs: Int, fat: Int, li
     static let shared = Diary()
     private(set) var meals: [Meal] = []
     private(set) var plan: Plan?
+    var minor: Bool { plan.map { $0.age < 18 } ?? false }
     var hours = 0.0
     @ObservationIgnored private var demo = false
     private struct Saved: Codable { var meals: [Meal], plan: Plan? }

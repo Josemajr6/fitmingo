@@ -13,6 +13,7 @@ struct FoodScreen: View {
     @State private var asking = false
     @State private var editing: Meal?
     private var diary: Diary { .shared }
+    private var scans: Bool { Brain.local && !diary.minor }
 
     var body: some View {
         let day = Calendar.current.date(byAdding: .day, value: -back, to: .now) ?? .now, meals = diary.day(day), eaten = meals.reduce(0) { $0 + $1.kcal }, target = diary.target
@@ -26,8 +27,8 @@ struct FoodScreen: View {
                         macro("carbs", .lilac, meals.reduce(0) { $0 + $1.carbs }, target?.carbs)
                         macro("fat", .mint, meals.reduce(0) { $0 + $1.fat }, target?.fat)
                     }
-                    Button { scanning = true } label: { Label(T("scan"), systemImage: "camera.fill") }.buttonStyle(Big())
-                    Button(T("byHand")) { adding = true }.underline().foregroundStyle(Color.paper).frame(maxWidth: .infinity, minHeight: 44)
+                    Button { scanning = true } label: { Label(T(scans ? "scan" : "write"), systemImage: scans ? "camera.fill" : "square.and.pencil") }.buttonStyle(Big())
+                    Button(T(scans ? "byHand" : "fromList")) { adding = true }.underline().foregroundStyle(Color.paper).frame(maxWidth: .infinity, minHeight: 44)
                     if diary.plan == nil {
                         VStack(alignment: .leading, spacing: 8) {
                             Text(T("planAsk")).font(.loud(32)); Text(T("planAskT")).foregroundStyle(Color.dim)
@@ -188,13 +189,14 @@ private struct AddFood: View {
     @Environment(Model.self) private var model
     @Environment(\.dismiss) private var dismiss
     var day: Date
-    /// Straight to the AI, without the list.
+    /// Straight to the photo or the text, without the list.
     var scan = false
     @State private var query = ""
     @State private var list: [FoodItem] = []
     @State private var open: Meal?
     @State private var item: FoodItem?
     @State private var ai = false
+    private var scans: Bool { Brain.local && !Diary.shared.minor }
     /// Now, or the same time on the day being filled in.
     private var time: Date { let c = Calendar.current, p = c.dateComponents([.hour, .minute], from: .now); return c.isDateInToday(day) ? .now : c.date(bySettingHour: p.hour ?? 12, minute: p.minute ?? 0, second: 0, of: day) ?? day }
     var body: some View {
@@ -206,7 +208,7 @@ private struct AddFood: View {
             List {
                 if query.isEmpty {
                     Section {
-                        Button { ai = true } label: { Label(T("addAI"), systemImage: "camera.fill").font(.headline).frame(minHeight: 34) }.listRowBackground(Color.sun).foregroundStyle(Color.night)
+                        Button { ai = true } label: { Label(T(scans ? "scan" : "writeIt"), systemImage: scans ? "camera.fill" : "text.bubble").font(.headline).frame(minHeight: 34) }.listRowBackground(Color.sun).foregroundStyle(Color.night)
                         Button { open = Meal(at: time) } label: { Label(T("addOwn"), systemImage: "square.and.pencil").frame(minHeight: 34) }.listRowBackground(Color.card)
                     }
                     if !Diary.shared.recent.isEmpty {
@@ -215,7 +217,7 @@ private struct AddFood: View {
                 }
                 Section {
                     ForEach(list) { f in Button { item = f; var m = f.meal(f.grams); m.at = time; open = m } label: { row(f.name, T("per100", ["n": Int(f.kcal)])) } }
-                    if list.isEmpty { Text(T("addNothing")).foregroundStyle(Color.dim); Button(T("addOwn")) { open = Meal(at: time, name: query) }; Button(T("addAI")) { ai = true } }
+                    if list.isEmpty { Text(T("addNothing")).foregroundStyle(Color.dim); Button(T("addOwn")) { open = Meal(at: time, name: query) }; if scans { Button(T("scan")) { ai = true } } }
                 } header: { Text(T("addAll")) } footer: { Text(T("foodSrc")) }.listRowBackground(Color.card)
             }
             .scrollContentBackground(.hidden).background(Color.night).foregroundStyle(Color.paper)
@@ -276,13 +278,11 @@ struct MealForm: View {
     }
 }
 
-// MARK: analysing with AI
+// MARK: a photo or a few words
 
 private struct Analyse: View {
     @Environment(Model.self) private var model
     var time: Date, done: () -> Void
-    @State private var brain = Brain.chosen.flatMap { $0.ready ? $0 : nil }
-    @State private var choosing = false
     @State private var picked: PhotosPickerItem?
     @State private var camera = false
     @State private var photo: UIImage?
@@ -290,48 +290,46 @@ private struct Analyse: View {
     @State private var guess: Guess?
     @State private var failed = ""
     @State private var work: Task<Void, Never>?
-    private var minor: Bool { Diary.shared.plan.map { $0.age < 18 } ?? false }
+    /// Photos need Apple Intelligence, and it is for adults. Words work for everyone, from the food table.
+    private var scans: Bool { Brain.local && !Diary.shared.minor }
+    private var words: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                if minor { Notice(text: T("aiAdult")) }
-                else if let brain {
                     if let photo { Image(uiImage: photo).resizable().scaledToFill().frame(height: 240).frame(maxWidth: .infinity).clipShape(.rect(cornerRadius: 16)).accessibilityLabel(T("aiPhoto")) }
                     if let guess { answer(guess) } else {
-                        HStack(spacing: 10) {
+                        if scans { HStack(spacing: 10) {
                             if UIImagePickerController.isSourceTypeAvailable(.camera) { Button(T("aiCam")) { camera = true }.buttonStyle(Big(fill: .raised, ink: .paper)) }
                             let choose = T("aiPhoto"); PhotosPicker(selection: $picked, matching: .images) { Text(choose) }.buttonStyle(Big(fill: .raised, ink: .paper))
-                        }
-                        TextField(T("aiText"), text: $text, axis: .vertical).lineLimit(2...5).padding(14).background(Color.card, in: .rect(cornerRadius: 14))
+                        } } else { Text(T("wrT")).font(.loud(40)) }
+                        TextField(T(scans ? "aiText" : "wrHint"), text: $text, axis: .vertical).lineLimit(2...5).padding(14).background(Color.card, in: .rect(cornerRadius: 14))
                         if !failed.isEmpty { Notice(text: failed) }
-                        Button { go(brain) } label: { if work != nil { HStack { ProgressView().tint(.night); Text(T("aiBusy")) } } else { Text(T("aiGo")) } }.buttonStyle(Big(fill: .sun)).disabled(work != nil || photo == nil && text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                        Text(brain == .apple ? T("aiLocal") : T("aiSends", ["n": brain.name])).font(.footnote).foregroundStyle(Color.dim)
-                        Button(T("aiChange")) { choosing = true }.font(.footnote).underline().frame(minHeight: 44)
+                        Button { go() } label: { if work != nil { HStack { ProgressView().tint(.night); Text(T("aiBusy")) } } else { Text(T(scans ? "aiGo" : "wrGo")) } }.buttonStyle(Big(fill: .sun)).disabled(work != nil || photo == nil && words.isEmpty)
+                        Text(T(scans ? "aiLocal" : Brain.able && !Diary.shared.minor ? "aiAppleNo" : "wrFrom")).font(.footnote).foregroundStyle(Color.dim)
                     }
-                } else {
-                    Text(T("aiPick")).font(.loud(40)); Text(T("aiPickT")).foregroundStyle(Color.dim)
-                    Button(T("aiPick")) { choosing = true }.buttonStyle(Big(fill: .sun))
-                }
             }.padding(20)
         }
-        .background(Color.night).foregroundStyle(Color.paper).navigationTitle(T("aiT")).navigationBarTitleDisplayMode(.inline).scrollDismissesKeyboard(.interactively)
-        .sheet(isPresented: $choosing, onDismiss: { brain = Brain.chosen.flatMap { $0.ready ? $0 : nil }; failed = "" }) { BrainForm() }
+        .background(Color.night).foregroundStyle(Color.paper).navigationTitle(T(scans ? "scan" : "write")).navigationBarTitleDisplayMode(.inline).scrollDismissesKeyboard(.interactively)
         .fullScreenCover(isPresented: $camera) { Camera { photo = $0 ?? photo; camera = false }.ignoresSafeArea() }
         .onChange(of: picked) { _, p in guard let p else { return }; picked = nil; Task { if let d = try? await p.loadTransferable(type: Data.self), let i = UIImage(data: d) { photo = i; failed = "" } else { failed = T("photoBad") } } }
-        .onAppear { if brain == nil, !minor { choosing = true } }
         .onDisappear { work?.cancel() }
     }
-    private func go(_ brain: Brain) {
+    private func go() {
         failed = ""
+        /* Words go to the table first: exact and instant. The AI is only for photos and for what the table does not know. */
+        let typed: Guess? = photo == nil ? model.script.decode("typed", [words]) : nil
+        if let typed, !typed.items.isEmpty, !scans || typed.missing?.isEmpty != false { guess = typed; return }
+        guard scans else { failed = T("wrNone"); return }
         work = Task {
-            do { guess = try await brain.look(photo, text.trimmingCharacters(in: .whitespacesAndNewlines)) }
-            catch let e as BrainError { failed = e.text } catch is CancellationError {} catch { failed = T("aiErr", ["n": brain.title]) }
+            do { guess = try await Brain.look(photo, words) }
+            catch let e as BrainError { failed = e.text } catch is CancellationError {} catch { failed = T("aiErr") }
             work = nil
         }
     }
     @ViewBuilder private func answer(_ g: Guess) -> some View {
         VStack(alignment: .leading, spacing: 0) { Text(g.name).font(.loud(30)); Text("\(n(g.items.reduce(0) { $0 + $1.kcal })) kcal").font(.loud(64)).padding(.vertical, -6) }
-        if g.sure == "low" { Notice(text: T("aiLow")) }
+        if let m = g.missing, !m.isEmpty { Notice(text: T("wrMissing", ["n": m.joined(separator: ", ")])) }
+        else if g.sure == "low" { Notice(text: T("aiLow")) }
         VStack(spacing: 0) {
             ForEach(g.items.indices, id: \.self) { i in
                 let it = g.items[i]
@@ -344,50 +342,17 @@ private struct Analyse: View {
                 if i < g.items.count - 1 { Divider().overlay(Color.raised) }
             }
         }.background(Color.card, in: .rect(cornerRadius: 16))
-        Text(T("aiCheck")).font(.footnote).foregroundStyle(Color.dim)
+        Text(T(photo == nil ? "wrCheck" : "aiCheck")).font(.footnote).foregroundStyle(Color.dim)
         Button(T("aiAddAll")) { Diary.shared.put(g.items.filter { $0.kcal > 0 }.map { Meal(at: time, name: $0.name, kcal: $0.kcal, protein: $0.protein, carbs: $0.carbs, fat: $0.fat, grams: $0.grams > 0 ? $0.grams : nil) }); done() }.buttonStyle(Big())
         Button(T("back")) { guess = nil; first = nil }.frame(maxWidth: .infinity, minHeight: 44)
     }
-    /// What the AI said first, so typing 0 on the way to another weight loses nothing.
+    /// The first answer, so typing 0 on the way to another weight loses nothing.
     @State private var first: Guess?
     private func weigh(_ i: Int, _ g: Int) {
         if first == nil || first?.items.count != guess?.items.count { first = guess }
         guard let was = first?.items[i], was.grams > 0 else { guess?.items[i].grams = g; return }
         let r = { (v: Int) in Int((Double(v) * Double(g) / Double(was.grams)).rounded()) }
         guess?.items[i] = .init(name: was.name, grams: g, kcal: r(was.kcal), protein: r(was.protein), carbs: r(was.carbs), fat: r(was.fat))
-    }
-}
-
-private struct BrainForm: View {
-    @Environment(\.dismiss) private var dismiss
-    @State private var chosen = Brain.chosen ?? (Brain.local ? .apple : .gemini)
-    @State private var key = ""
-    @State private var saved = Set(Brain.allCases.filter { $0.key != nil })
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section { ForEach(Brain.allCases) { b in
-                    Button { chosen = b; key = "" } label: {
-                        HStack {
-                            VStack(alignment: .leading, spacing: 2) { Text(b == .apple ? T("aiApple") : b.title).font(.headline); if b == .apple { Text(T(Brain.local ? "aiAppleT" : "aiAppleNo")).font(.subheadline).foregroundStyle(Color.dim).multilineTextAlignment(.leading) } }
-                            Spacer(); if chosen == b { Image(systemName: "checkmark").fontWeight(.bold).foregroundStyle(Color.sun) }
-                        }.contentShape(.rect)
-                    }.disabled(b == .apple && !Brain.local).accessibilityAddTraits(chosen == b ? .isSelected : [])
-                } } header: { Text(T("aiPickT")) }.listRowBackground(Color.card)
-                if chosen != .apple {
-                    Section {
-                        SecureField(saved.contains(chosen) ? "••••••••" : T("aiKey"), text: $key).textContentType(.password).autocorrectionDisabled().textInputAutocapitalization(.never).accessibilityLabel(T("aiKey"))
-                        if let url = chosen.keys { Link(T("aiKeyGet", ["n": chosen.name]), destination: url) }
-                        if saved.contains(chosen) { Button(T("aiForget"), role: .destructive) { chosen.keep(nil); saved.remove(chosen); key = "" } }
-                    } header: { Text(T("aiKey")) } footer: { VStack(alignment: .leading, spacing: 8) { Text(T("aiKeyT")); if chosen == .gemini { Text(T("aiGemT")) }; Text(T("aiKeep", ["n": chosen.name])) } }.listRowBackground(Color.card)
-                }
-            }
-            .scrollContentBackground(.hidden).background(Color.night).foregroundStyle(Color.paper).navigationTitle(T("aiPick")).navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button(T("save")) { if !key.isEmpty { chosen.keep(key) }; Brain.chosen = chosen; dismiss() }.fontWeight(.semibold).disabled(chosen == .apple ? !Brain.local : key.isEmpty && !saved.contains(chosen)) }
-            }
-        }
     }
 }
 

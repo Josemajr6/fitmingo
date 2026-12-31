@@ -36,7 +36,7 @@ struct Root: View {
         }
         .foregroundStyle(Color.paper)
         .onChange(of: model.phase, initial: true) { if model.phase == .ready, !UserDefaults.standard.bool(forKey: "toured") { model.touring = true } }
-        .task { if !began { began = true; Pager.shared.start(); if model.phase == .loading, model.overview == nil { await model.launch() } } }
+        .task { if !began { began = true; Brain.forget(); Pager.shared.start(); if model.phase == .loading, model.overview == nil { await model.launch() } } }
         .onAppear { TapAway.shared.attach() }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in TapAway.shared.attach() }
         .onChange(of: scene) { _, now in if now == .active, model.phase == .ready { model.compute() } }

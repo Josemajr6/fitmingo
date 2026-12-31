@@ -51,7 +51,7 @@ struct CharacterForm: View {
                 } header: { Text(T("bodyPick")) } footer: { VStack(alignment: .leading) { Text(T("bodyWhy")); if noBody, draft.sex == nil { Notice(text: T("bodyNeed")) } } } }
                 if first { Section {
                     Picker(T("mealsQ"), selection: $draft.food) { Text(T("mealsYes")).tag(Bool?.some(true)); Text(T("mealsNo")).tag(Bool?.some(false)) }.pickerStyle(.segmented).id("meals")
-                } header: { Text(T("mealsQ")) } footer: { VStack(alignment: .leading) { Text(T(Brain.local ? "mealsPhone" : "mealsHand") + " " + T("mealsLater")); if noMeals, draft.food == nil { Notice(text: T("mealsNeed")) } } } }
+                } header: { HStack { Text(T("mealsQ")); Spacer(); Text(T(Brain.able || Brain.local ? "tagBest" : "tagFree")).font(.footnote.weight(.bold)).foregroundStyle(Color.night).padding(.horizontal, 8).padding(.vertical, 3).background(Brain.able || Brain.local ? Color.sun : Color.dim, in: .rect(cornerRadius: 6)) } } footer: { VStack(alignment: .leading) { Text(T(Brain.local ? "mealsPhone" : Brain.able ? "mealsSoon" : "mealsHand") + " " + T("mealsLater")); if noMeals, draft.food == nil { Notice(text: T("mealsNeed")) } } } }
                 if first || settings { Section {
                     Picker(T("units"), selection: Binding(get: { draft.unit }, set: { u in if u != draft.unit, let w = number { weight = show(u == "lb" ? w * pounds : w / pounds) }; draft.unit = u })) { Text("kg").tag("kg"); Text("lb").tag("lb") }
                     Picker(T("scale"), selection: $draft.scale) { Text(T("sc1")).tag(1.0); Text(T("sc2")).tag(0.72) }
@@ -110,7 +110,7 @@ struct CharacterForm: View {
     private func show(_ v: Double) -> String { v.formatted(.number.precision(.fractionLength(0...1)).grouping(.never)) }
     private func save() {
         if settings { model.save(draft); dismiss(); return }
-        let kg = (number ?? 0) / (draft.unit == "lb" ? pounds : 1), was = model.profile.bw; bad = !(35...250).contains(kg); noBody = draft.sex == nil; noMeals = first && draft.food == nil; guard !bad, !noBody, !noMeals else { missing = (bad ? "weight" : noBody ? "body" : "meals", missing.n + 1); return }
+        let kg = (number ?? 0) / (draft.unit == "lb" ? pounds : 1), was = model.profile.bw; bad = !(35...250).contains(kg); noBody = draft.sex == nil; noMeals = first && draft.food == nil && (Brain.able || Brain.local); if first, !noMeals, draft.food == nil { draft.food = false }; guard !bad, !noBody, !noMeals else { missing = (bad ? "weight" : noBody ? "body" : "meals", missing.n + 1); return }
         draft.bw = kg; draft.name = draft.name.trimmingCharacters(in: .whitespaces); if draft.name.isEmpty { draft.name = "Player 1" }
         if abs(kg - was) > 0.06 || draft.log == nil { model.save(draft); model.weigh(kg) } else { draft.bw = was; model.save(draft) }
         if !first { dismiss() }

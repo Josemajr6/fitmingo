@@ -41,7 +41,7 @@
   /* ---------- adding and changing ---------- */
   function results() {
     const q = $('#fq').value.trim(), seen = new Set(), recent = q ? [] : [...meals].reverse().filter(m => !seen.has(m.name) && seen.add(m.name)).slice(0, 8), list = find(q).filter(f => q || !f.treat), row = (act, i, a, b) => `<button data-act="${act}" data-i="${i}"><span><b>${esc(a)}</b></span><small class="dim">${b}</small></button>`;
-    $('#fr').innerHTML = `${recent.length ? `<h3>${T('addRecent')}</h3><div class="list">${recent.map(m => row('again', m.id, m.name, `${n(m.kcal)} kcal`)).join('')}</div>` : ''}${list.length ? `<h3>${T('addAll')}</h3><div class="list">${list.map(f => row('food', f.id, f.name, T('per100', { n: Math.round(f.kcal) }))).join('')}</div>` : `<p class="dim">${T('addNothingW')}</p>`}`;
+    $('#fr').innerHTML = `${recent.length ? `<h3>${T('addRecent')}</h3><div class="list">${recent.map(m => row('again', m.id, m.name, `${n(m.kcal)} kcal`)).join('')}</div>` : ''}${list.length ? `<h3>${T('addAll')}</h3><div class="list">${list.map(f => row('food', f.id, f.name, T('per100', { n: Math.round(f.kcal) }))).join('')}</div>` : `<p class="dim">${T('addNothing')}</p>`}`;
   }
   const now = () => back === 0 ? Date.now() : midnight(Date.now(), -back) + 14 * 36e5;
   function mealForm() {
@@ -53,6 +53,18 @@
     if (e.target.id === 'fq') return results(); const k = e.target.dataset.meal; if (!k) return; const v = e.target.value; if (k === 'name') form.name = v; else if (k === 'at') { if (v) form.at = Math.min(Date.now(), +new Date(v)); } else form[k] = Math.min(20000, parseInt(v.replace(/\D/g, ''), 10) || 0);
     /* Another weight of the same food: every number follows. */
     if (k === 'grams') { const m = food ? portion(food, form.grams) : Object.fromEntries(['kcal', 'protein', 'carbs', 'fat'].map(x => [x, Math.round(base[x] * form.grams / base.grams)])); for (const x of ['kcal', 'protein', 'carbs', 'fat']) { form[x] = m[x]; up(e.target).querySelector(`[data-meal=${x}]`).value = m[x] || ''; } }
+  });
+
+  /* ---------- a meal in words ---------- */
+  let said = null, first = null, wrote = '';
+  function told() {
+    const g = said;
+    sheet(`${bar(T('addFood'))}<div class="total"><b>${esc(g.name)}</b><span class="huge" id="tk">${n(sum(g.items, 'kcal'))}</span><b>kcal</b></div>${g.missing.length ? note(T('wrMissing', { n: esc(g.missing.join(', ')) })) : g.sure === 'low' ? note(T('aiLow')) : ''}<div class="list">${g.items.map((m, i) => `<div class="kv"><span><b>${esc(m.name)}</b><br><small class="dim" id="tk${i}">${n(m.kcal)} kcal</small></span><span style="display:flex;align-items:center;gap:6px;flex:none"><input class="in num" inputmode="numeric" maxlength="4" data-said="${i}" aria-label="${esc(m.name)}, ${T('grams')}" value="${m.grams}"> g <button class="ib" data-act="unsay" data-i="${i}" aria-label="${T('delMeal')}">${icon('close')}</button></span></div>`).join('')}</div><p class="dim">${T('wrCheck')}</p><button class="btn" data-act="addsaid">${T('aiAddAll')}</button><button class="link" data-act="addfood">${T('back')}</button>`, 'tall');
+  }
+  document.addEventListener('input', e => {
+    if (e.target.id === 'wt') { wrote = e.target.value; return; } const i = e.target.dataset.said; if (i === undefined) return;
+    const g = Math.min(5000, parseInt(e.target.value.replace(/\D/g, ''), 10) || 0), was = first[i]; said.items[i] = { name: was.name, grams: g, ...Object.fromEntries(['kcal', 'protein', 'carbs', 'fat'].map(k => [k, Math.round(was[k] * g / was.grams)])) };
+    $('#tk' + i).textContent = `${n(said.items[i].kcal)} kcal`; $('#tk').textContent = n(sum(said.items, 'kcal'));
   });
 
   /* ---------- the questions ---------- */
@@ -67,7 +79,10 @@
   }
   Object.assign(acts, {
     day: b => { back = Math.max(0, back + +b.dataset.n); render(); },
-    addfood: () => { sheet(`${bar(T('addFood'))}<input class="in" id="fq" type="search" placeholder="${T('addSearch')}" aria-label="${T('addSearch')}" autocomplete="off"><button class="btn alt" data-act="ownfood">${icon('pencil')}${T('addOwn')}</button><div id="fr"></div>`, 'tall'); results(); }, ownfood: () => edit({ name: $('#fq').value.trim() }),
+    addfood: () => { sheet(`${bar(T('addFood'))}<label class="f">${T('wrT')}<textarea class="in" id="wt" rows="2" maxlength="600" placeholder="${T('wrHint')}">${esc(wrote)}</textarea></label><small class="dim">${T('wrFrom')}</small><div id="we"></div><button class="btn" style="background:var(--sun)" data-act="say">${T('wrGo')}</button><input class="in" id="fq" type="search" placeholder="${T('addSearch')}" aria-label="${T('addSearch')}" autocomplete="off"><button class="btn alt" data-act="ownfood">${icon('pencil')}${T('addOwn')}</button><div id="fr"></div>`, 'tall'); results(); }, ownfood: () => edit({ name: $('#fq').value.trim() }),
+    say: () => { if (!wrote.trim()) return $('#wt').focus(); said = JSON.parse(Bridge.typed(wrote)); first = said.items.slice(); if (said.items.length) told(); else $('#we').innerHTML = note(T('wrNone')); },
+    unsay: b => { const i = +b.dataset.i; said.items.splice(i, 1); first.splice(i, 1); if (said.items.length) told(); else acts.addfood(); },
+    addsaid: () => { const at = now(); meals = meals.concat(said.items.filter(m => m.kcal > 0 || m.grams > 0).map(m => ({ id: id(), at, ...m }))); wrote = ''; save(); App.sound('tick'); render(); },
     food: b => { const f = find('').find(x => x.id === +b.dataset.i); edit(portion(f, f.grams), f); }, again: b => { const m = meals.find(x => x.id === b.dataset.i); edit({ ...m, id: undefined, at: now() }); }, meal: b => edit(meals.find(m => m.id === b.dataset.id)),
     savemeal: () => { form.name = form.name.trim(); if (!form.name || !(form.kcal > 0)) { $('#me').innerHTML = note(T('needKcal')); return; } const m = { ...form, id: form.id || id() }; if (!m.grams) delete m.grams; meals = meals.filter(x => x.id !== m.id).concat(m); save(); App.sound('tick'); render(); },
     delmeal: async () => { if (await App.choose(T('removeQ'), [{ text: T('delMeal'), bad: true }]) !== 0) return; meals = meals.filter(m => m.id !== form.id); save(); render(); },

@@ -205,7 +205,7 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
     /// Leaves the demo, or disconnects and deletes everything kept on this phone.
     func leave() async {
         if !demo {
-            await Hevy.shared.signOut(); Brain.forget(); draft = nil; try? FileManager.default.removeItem(at: Self.cache); store.removeObject(forKey: "profile"); store.removeObject(forKey: "hevyCap"); Snapshot.clear(); WidgetCenter.shared.reloadAllTimelines()
+            await Hevy.shared.signOut(); draft = nil; try? FileManager.default.removeItem(at: Self.cache); store.removeObject(forKey: "profile"); store.removeObject(forKey: "hevyCap"); Snapshot.clear(); WidgetCenter.shared.reloadAllTimelines()
         }
         Diary.shared.wipe(); skipRest(); editing = nil; catalog = []; catalogNote = ""; templates = []; demo = false; draft = nil; overview = nil; workouts = []; routines = []; notice = ""; phase = .loading; await launch()
     }
