@@ -24,15 +24,18 @@
 		000000000000000000C3000B /* body.json in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C3000A /* body.json */; };
 		000000000000000000C3000D /* body-license.txt in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C3000C /* body-license.txt */; };
 		000000000000000000C3000F /* moves in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C3000E /* moves */; };
-		000000000000000000C300D1 /* lines5.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300D0 /* lines5.js */; };
+		000000000000000000C31001 /* lines.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C31000 /* lines.js */; };
+		000000000000000000C31011 /* say-tito.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C31010 /* say-tito.js */; };
+		000000000000000000C31021 /* say-charly.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C31020 /* say-charly.js */; };
+		000000000000000000C31031 /* say-travis.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C31030 /* say-travis.js */; };
+		000000000000000000C31041 /* say-goran.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C31040 /* say-goran.js */; };
+		000000000000000000C31051 /* say-tony.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C31050 /* say-tony.js */; };
+		000000000000000000C31061 /* say-tray.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C31060 /* say-tray.js */; };
+		000000000000000000C31071 /* say-luz.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C31070 /* say-luz.js */; };
 		000000000000000000C300E1 /* voices.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300E0 /* voices.js */; };
 		000000000000000000C300E3 /* coach.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300E2 /* coach.js */; };
 		000000000000000000C300E7 /* medals.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300E6 /* medals.js */; };
 		000000000000000000C300F7 /* moment.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300F6 /* moment.js */; };
-		000000000000000000C300E9 /* lines1.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300E8 /* lines1.js */; };
-		000000000000000000C300EB /* lines2.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300EA /* lines2.js */; };
-		000000000000000000C300ED /* lines3.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300EC /* lines3.js */; };
-		000000000000000000C300EF /* lines4.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300EE /* lines4.js */; };
 		000000000000000000C300F1 /* me.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C300F0 /* me.js */; };
 /* End PBXBuildFile section */
 
@@ -79,15 +82,18 @@
 		000000000000000000C3000A /* body.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = body.json; path = ../public/body.json; sourceTree = "<group>"; };
 		000000000000000000C3000C /* body-license.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = "body-license.txt"; path = "../public/body-license.txt"; sourceTree = "<group>"; };
 		000000000000000000C3000E /* moves */ = {isa = PBXFileReference; lastKnownFileType = folder; name = moves; path = ../public/moves; sourceTree = "<group>"; };
-		000000000000000000C300D0 /* lines5.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = lines5.js; path = ../public/lines5.js; sourceTree = "<group>"; };
+		000000000000000000C31000 /* lines.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = lines.js; path = ../public/lines.js; sourceTree = "<group>"; };
+		000000000000000000C31010 /* say-tito.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = "say-tito.js"; path = "../public/say-tito.js"; sourceTree = "<group>"; };
+		000000000000000000C31020 /* say-charly.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = "say-charly.js"; path = "../public/say-charly.js"; sourceTree = "<group>"; };
+		000000000000000000C31030 /* say-travis.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = "say-travis.js"; path = "../public/say-travis.js"; sourceTree = "<group>"; };
+		000000000000000000C31040 /* say-goran.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = "say-goran.js"; path = "../public/say-goran.js"; sourceTree = "<group>"; };
+		000000000000000000C31050 /* say-tony.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = "say-tony.js"; path = "../public/say-tony.js"; sourceTree = "<group>"; };
+		000000000000000000C31060 /* say-tray.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = "say-tray.js"; path = "../public/say-tray.js"; sourceTree = "<group>"; };
+		000000000000000000C31070 /* say-luz.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = "say-luz.js"; path = "../public/say-luz.js"; sourceTree = "<group>"; };
 		000000000000000000C300E0 /* voices.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = voices.js; path = ../public/voices.js; sourceTree = "<group>"; };
 		000000000000000000C300E2 /* coach.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = coach.js; path = ../public/coach.js; sourceTree = "<group>"; };
 		000000000000000000C300E6 /* medals.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = medals.js; path = ../public/medals.js; sourceTree = "<group>"; };
 		000000000000000000C300F6 /* moment.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = moment.js; path = ../public/moment.js; sourceTree = "<group>"; };
-		000000000000000000C300E8 /* lines1.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = lines1.js; path = ../public/lines1.js; sourceTree = "<group>"; };
-		000000000000000000C300EA /* lines2.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = lines2.js; path = ../public/lines2.js; sourceTree = "<group>"; };
-		000000000000000000C300EC /* lines3.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = lines3.js; path = ../public/lines3.js; sourceTree = "<group>"; };
-		000000000000000000C300EE /* lines4.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = lines4.js; path = ../public/lines4.js; sourceTree = "<group>"; };
 		000000000000000000C300F0 /* me.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = me.js; path = ../public/me.js; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -157,11 +163,14 @@
 				000000000000000000C300E6 /* medals.js */,
 				000000000000000000C300F6 /* moment.js */,
 				000000000000000000C300E2 /* coach.js */,
-				000000000000000000C300E8 /* lines1.js */,
-				000000000000000000C300EA /* lines2.js */,
-				000000000000000000C300EC /* lines3.js */,
-				000000000000000000C300EE /* lines4.js */,
-				000000000000000000C300D0 /* lines5.js */,
+				000000000000000000C31000 /* lines.js */,
+				000000000000000000C31010 /* say-tito.js */,
+				000000000000000000C31020 /* say-charly.js */,
+				000000000000000000C31030 /* say-travis.js */,
+				000000000000000000C31040 /* say-goran.js */,
+				000000000000000000C31050 /* say-tony.js */,
+				000000000000000000C31060 /* say-tray.js */,
+				000000000000000000C31070 /* say-luz.js */,
 				000000000000000000C300E0 /* voices.js */,
 				000000000000000000C30000 /* bridge.js */,
 				000000000000000000C30002 /* foods.js */,
@@ -288,11 +297,14 @@
 				000000000000000000C300E7 /* medals.js in Resources */,
 				000000000000000000C300F7 /* moment.js in Resources */,
 				000000000000000000C300E3 /* coach.js in Resources */,
-				000000000000000000C300E9 /* lines1.js in Resources */,
-				000000000000000000C300EB /* lines2.js in Resources */,
-				000000000000000000C300ED /* lines3.js in Resources */,
-				000000000000000000C300EF /* lines4.js in Resources */,
-				000000000000000000C300D1 /* lines5.js in Resources */,
+				000000000000000000C31001 /* lines.js in Resources */,
+				000000000000000000C31011 /* say-tito.js in Resources */,
+				000000000000000000C31021 /* say-charly.js in Resources */,
+				000000000000000000C31031 /* say-travis.js in Resources */,
+				000000000000000000C31041 /* say-goran.js in Resources */,
+				000000000000000000C31051 /* say-tony.js in Resources */,
+				000000000000000000C31061 /* say-tray.js in Resources */,
+				000000000000000000C31071 /* say-luz.js in Resources */,
 				000000000000000000C300E1 /* voices.js in Resources */,
 				000000000000000000C30003 /* foods.js in Resources */,
 				000000000000000000C30005 /* food.js in Resources */,

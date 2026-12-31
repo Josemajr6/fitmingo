@@ -32,7 +32,7 @@
   const quests = App.quests = (function () {
     let state = '', board = null, under = {}, old = null;
     const save = s => { state = s; keep('sc_quests', s); };
-    const q = { board: () => board,
+    const q = { board: () => board, knows: k => state.includes(`"${k}"`),
       open() { board = old = null; under = S.demo ? {} : load('sc_under') || {}; state = S.demo ? Bridge.questDemo(Date.now()) : load('sc_quests') || ''; },
       refresh() { board = JSON.parse(Bridge.quests(state, Date.now(), J(App.diary.forQuests()))); save(board.state); },
       act(name, id) { save(Bridge.questAct(state, Date.now(), J(App.diary.forQuests()), name, id || '')); phone.refresh(); },
@@ -118,7 +118,7 @@
   Object.assign(acts, {
     qhow: () => sheet(bar(T('qh')) + how(), 'small'),
     accept: () => { quests.act('accept'); sound('mission'); render(); }, collect: () => won(quests.collect()), session: () => { const d = quests.session(); if (d) App.begin(d); }, reply: b => { const i = +b.dataset.i; if (i !== picked) { picked = i; return render(); } picked = 0; phone.reply(b.dataset.id, i); }, prize: b => App.prizeSheet(b.dataset.id),
-    hire: async b => { const c = quests.board().card; if (c && ['on', 'won'].includes(c.phase) && await choose(T('q_drop'), [{ text: T('q_change'), bad: true }], T('q_dropT')) !== 0) return; quests.act('hire', b.dataset.k); sound('reply'); go('quest'); },
+    hire: async b => { const c = quests.board().card; if (c && ['on', 'won'].includes(c.phase) && await choose(T('q_drop'), [{ text: T('q_change'), bad: true }], T('q_dropT')) !== 0) return; await App.voices([b.dataset.k]); quests.act('hire', b.dataset.k); sound('reply'); go('quest'); },
     wear: b => { const id = b.dataset.id, d = App.up(b); quests.wear(quests.prize(id)); sound('reply'); if (d && d.classList.contains('prize')) { d.close(); render(); App.prizeSheet(id); } else b.outerHTML = wearButton(quests.prize(id)); App.nav(); },
     follow: b => { const a = b.dataset.a; if (a === 'roast') { S.reel = { kind: 'roast' }; go('reel'); } else go({ missions: 'quest', food: 'food' }[a] || 'train'); }, reelnow: b => { App.up(b).close(); S.reel = { kind: 'char' }; go('reel'); }
   });

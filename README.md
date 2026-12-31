@@ -69,7 +69,7 @@ No frameworks and no dependencies. The rules, jokes, drawings and videos are pla
 | `api/index.py` | The whole backend: sign-in with Hevy and a thin proxy |
 | `public/engine.js` | Scores and levels |
 | `public/quests.js`, `inbox.js` | Missions and messages, worked out from the log each time |
-| `public/voices.js`, `coach.js`, `lines*.js` | What the trainers say, and when |
+| `public/voices.js`, `coach.js`, `lines.js`, `say-*.js` | What the trainers say, and when |
 | `public/face.js`, `art.js`, `reel.js` | Characters, icons and videos, all drawn in code |
 | `public/library.js`, `moves/` | Exercise list, steps and animations |
 | `ios/Fitmingo` | The native screens |

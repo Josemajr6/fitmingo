@@ -20,7 +20,12 @@
   function waiting() { screen = waiting; const tips = T('tips').split('|'); alone(`<div class="wait"><div>${bust(null)}</div><p class="loud" role="status">${T('loading')}</p><p>${esc(tips[Math.floor(Math.random() * tips.length)])}</p></div>`); }
   function failed(e) { screen = () => failed(e); alone(`<div class="wait"><div>${bust(null)}</div><p role="alert">${T(e.status === 429 ? 'rate' : 'loadFail')}</p><button class="btn" data-act="reload">${T('retry')}</button><button class="btn ghost" data-act="logout">${T('logout')}</button></div>`); }
 
-  App.arrive = () => { screen = null; App.closeAll(); App.diary.open(); App.phone.open(); App.quests.open(); compute(); render(true); if (!load('sc_tour')) tour(); moment(); };
+  /* What a trainer says about each exercise is a big file, so only those who have written to you are fetched. Without it they use their general phrases. */
+  const asked = {}; App.voices = keys => Promise.all(keys.map(k => asked[k] = asked[k] || new Promise(done => { const s = document.createElement('script'); s.src = `/say-${k}.js`; s.onload = s.onerror = done; document.head.append(s); })));
+  App.arrive = async () => {
+    screen = null; App.closeAll(); App.diary.open(); App.phone.open(); App.quests.open(); const at = S.profile; await App.voices(Object.keys(VOICES).filter(k => k === 'tito' || App.quests.knows(k) || App.phone.said().includes(`"${k}"`))); if (S.profile !== at) return;
+    compute(); render(true); if (!load('sc_tour')) tour(); moment();
+  };
 
   /* The tour: one screen per section, the first time. Settings opens it again. */
   const TOUR = [[1, '', 'stats', 'navFit'], [2, 'charly', 'train', 'navTrain'], [3, 'travis', 'quest', 'navQuest'], [4, 'gran', 'food', 'navFood'], [5, 'goran', 'video', 'navReel']], stops = () => TOUR.filter(x => x[0] !== 4 || App.eats());

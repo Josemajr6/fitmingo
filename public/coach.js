@@ -9,17 +9,19 @@
   const read = s => { try { const o = JSON.parse(s); if (o && Array.isArray(o.m)) return o; } catch (e) { } return { r: Date.now() % 97, m: [], n: {} }; };
   const days = n => n + ' ' + (Lang.cur ? (n === 1 ? 'day' : 'days') : n === 1 ? 'día' : 'días'), dayCount = l => new Set(l.map(w => new Date(start(w)).toDateString())).size;
 
-  /* Lines about one exercise (lines1.js to lines5.js). About the same one, its own lines and the trainer's phrases take
-     turns, and after the last of its own comes one for its muscle, so it takes long to repeat. m.o keeps which: 'own' and its number, or the muscle. */
-  const OWN = {}, MUSCLE = {}, KIN = { lower_back: 'lats', traps: 'lats', forearms: 'biceps', abductors: 'glutes', adductors: 'glutes' }, SIDE = { pr: 0, donepr: 0, down: 1, donedown: 1 };
-  LINES.split('\n').forEach(l => { const p = l.split(' | '); const o = OWN[p[0]] = OWN[p[0]] || [[], []]; [0, 1].forEach(i => o[i].push(...p[i + 1].split(' / ').map(x => x.split(' § ')))); });
-  MUSCLE_LINES.split('\n').forEach(l => { const p = l.split(' | '); MUSCLE[p[0]] = [1, 2].map(i => p[i].split(' / ').map(x => x.split(' § '))); });
-  function pick(s, k, title) {
-    const side = SIDE[k]; if (side == null || !title) return ''; const key = title + '.' + side, c = s.n[key] || 0; s.n[key] = c + 1;
-    if (c % 2) return ''; const list = OWN[title] ? OWN[title][side].length : 0, turn = (c / 2) % (list + 1); if (turn < list) return 'own.' + turn;
-    const own = Exercises.muscles(title).main[0], m = MUSCLE[own] ? own : MUSCLE[KIN[own]] ? KIN[own] : 'other', g = m + '.' + side, i = s.n[g] || 0; s.n[g] = i + 1; return m + '.' + (s.r + i) % MUSCLE[m][side].length;
+  /* Lines about one exercise. Each trainer has their own in say-<trainer>.js: three for each exercise, six for the usual ones.
+     They all come before one repeats, and then the trainer's general phrases. An exercise nobody wrote about, such as one
+     the person made up, takes turns with a line for its muscle. m.o keeps which: 'own' and its number, or the muscle. */
+  const OWN = {}, MUSCLE = {}, KIN = { lower_back: 'lats', traps: 'lats', forearms: 'biceps', abductors: 'glutes', adductors: 'glutes' }, SIDE = { pr: 0, donepr: 0, down: 1, donedown: 1 }, row = l => { const p = l.split(' | '); return [p[0], [1, 2].map(i => p[i].split(' / ').map(x => x.split(' § ')))]; };
+  MUSCLE_LINES.split('\n').forEach(l => { const [m, both] = row(l); MUSCLE[m] = both; });
+  /* Split the first time a trainer speaks: the seven together are over ten thousand phrases. */
+  const own = (who, title, side) => { if (!OWN[who] && SAYS[who]) OWN[who] = Object.fromEntries(SAYS[who].split('\n').map(l => [l.slice(0, l.indexOf(' | ')), l])); const l = (OWN[who] || {})[title]; return l ? row(l)[1][side] : []; };
+  function pick(s, k, title, who) {
+    const side = SIDE[k]; if (side == null || !title) return ''; const n = own(who, title, side).length, key = (n ? who + '.' : '') + title + '.' + side, c = s.n[key] || 0; s.n[key] = c + 1;
+    const turn = c % (n + lines(who, k).length); if (n) return turn < n ? 'own.' + turn : ''; if (c % 2) return '';
+    const main = Exercises.muscles(title).main[0], m = MUSCLE[main] ? main : MUSCLE[KIN[main]] ? KIN[main] : 'other', g = m + '.' + side, i = s.n[g] || 0; s.n[g] = i + 1; return m + '.' + (s.r + i) % MUSCLE[m][side].length;
   }
-  const special = m => { const o = (m.o || '').split('.'), l = o[0] === 'own' ? ((OWN[m.v.x] || [])[SIDE[m.k]] || [])[o[1] || 0] : ((MUSCLE[o[0]] || [])[SIDE[m.k]] || [])[o[1]]; return l && T(SIDE[m.k] ? 'co_down' : 'co_pr') + ' ' + L(l); };
+  const special = m => { const o = (m.o || '').split('.'), l = o[0] === 'own' ? own(m.from, m.v.x, SIDE[m.k])[o[1] || 0] : ((MUSCLE[o[0]] || [])[SIDE[m.k]] || [])[o[1]]; return l && T(SIDE[m.k] ? 'co_down' : 'co_pr') + ' ' + L(l); };
 
   /* The best set of an exercise: with weight by estimated maximum, without it by reps, then by distance or by time. Assistance machines are left alone. */
   function best(sets, by) {
@@ -38,7 +40,7 @@
   function tell(state, now, draft, joined) { // nothing about what happened before they joined
     const s = read(state), has = id => s.m.some(m => m.id === id), W = Bridge.log().filter(w => end(w) <= now + 2 * MIN), soft = Bridge.easyWeek();
     const say = (id, t, k, v) => {
-      if (has(id) || t > now || t < (joined || 0) || t < now - 15 * DAY) return false; const o = pick(s, k, v && v.x), from = Bridge.trainer(t), key = from + '.' + k, n = lines(from, k).length, c = s.n[key] || 0; if (!o) s.n[key] = c + 1; s.m.push({ id, from, t, k, i: (s.r + c) % n, v: v || {}, ...(o ? { o } : {}) }); return true;
+      if (has(id) || t > now || t < (joined || 0) || t < now - 15 * DAY) return false; const from = Bridge.trainer(t), o = pick(s, k, v && v.x, from), key = from + '.' + k, n = lines(from, k).length, c = s.n[key] || 0; if (!o) s.n[key] = c + 1; s.m.push({ id, from, t, k, i: (s.r + c) % n, v: v || {}, ...(o ? { o } : {}) }); return true;
     };
     /* Once: something true about them from what Hevy already had. It is their hello, and whoever was here before gets it too. */
     if (joined && !s.h) { s.h = 1; const o = Bridge.opening(now), first = now - joined < DAY; if (o) s.m.push({ id: first ? 'h0' : 'h1', from: Bridge.trainer(first ? joined : now), t: first ? joined : now, k: 'hi_' + o.k, i: s.r, v: o.v }); }
