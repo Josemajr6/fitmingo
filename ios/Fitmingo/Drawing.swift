@@ -105,9 +105,10 @@ final class SVGPainter: NSObject, XMLParserDelegate {
         case "g":
             g.saveGState()
             if let u = own["clip-path"], let path = clips[String(u.dropFirst(5).dropLast())] { g.addPath(path); g.clip() }
-            if let move = own["transform"], move.hasPrefix("translate(") {
-                let v = move.dropFirst(10).dropLast().split(separator: " ").compactMap { Double($0) }
-                if v.count == 2 { g.translateBy(x: v[0], y: v[1]) }
+            for step in (own["transform"] ?? "").split(separator: ")") {
+                let half = step.split(separator: "("); guard half.count == 2 else { continue }
+                let v = half[1].split(separator: " ").compactMap { Double($0) }; guard v.count == 2 else { continue }
+                if half[0].contains("translate") { g.translateBy(x: v[0], y: v[1]) } else if half[0].contains("scale") { g.scaleBy(x: v[0], y: v[1]) }
             }
             inherited.append(inherited.last!.merging(own.filter { $0.key == "fill" }) { $1 })
         default:
