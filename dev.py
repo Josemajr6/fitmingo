@@ -36,8 +36,8 @@ def app(environ, start_response):
     if target.is_dir():
         target = target / "index.html"
     if PUBLIC not in target.parents or not target.is_file():
-        start_response("404 Not Found", [("Content-Type", "text/plain")])
-        return [b"Not found"]
+        start_response("404 Not Found", [("Content-Type", "text/html; charset=utf-8")])
+        return [(PUBLIC / "404.html").read_bytes()]
     data = target.read_bytes()
     kind = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
     start_response("200 OK", [("Content-Type", kind), ("Content-Length", str(len(data))), ("Cache-Control", "no-store")])
