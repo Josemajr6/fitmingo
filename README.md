@@ -30,7 +30,7 @@
 
 ![Characters in 3D, made of code](docs/characters.png)
 
-**Characters.** Modelled and lit by one small program that runs on the phone's graphics chip and in the browser. There are no 3D files. Start from one of 16 characters or from a photo read on the device, choose among 510 pieces and colors, and sculpt the face with 23 sliders, from jaw to attitude. Turn the head with a finger.
+**Characters.** Modelled and lit by one small program that runs on the phone's graphics chip and in the browser. There are no 3D files. Start from one of 16 characters, choose among 562 pieces and colors, and sculpt the face with 23 sliders, from jaw to attitude. Turn the head with a finger.
 
 **And also:** a food diary that needs no API key, and 9:16 videos of your stats, drawn on your device.
 

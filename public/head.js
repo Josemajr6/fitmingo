@@ -23,7 +23,7 @@ vec2 rouge(vec2 p) { return vec2(p.x - clamp(p.x / 4., -1., 1.) * (U[16].z - 9.)
 vec2 lean(vec2 p) { float a = U[18].z; vec2 q = p + vec2(0., 15.); return vec2(cos(a) * q.x + sin(a) * q.y, cos(a) * q.y - sin(a) * q.x - 15.); }
 vec2 slip(vec2 p) { return vec2(p.x, p.y - U[18].w); }
 
-/* The drawn parts: ten squares of one picture. */
+/* The drawn parts: eleven squares of one picture. */
 vec2 cell(float i, vec2 p) { vec2 q = clamp((p + vec2(56., 58.)) / 112., vec2(.004), vec2(.996)); return (vec2(mod(i, 4.), floor(i / 4.)) + q) / vec2(4., 3.); }
 float edge(float i, vec2 p) { return TEX(depth, cell(i, p)).x; }
 vec4 paint(float i, vec2 p) { return TEX(art, cell(i, p)); }
@@ -115,19 +115,28 @@ float strands(vec2 p) {
   return U[8].x > .5 && U[8].x < 1.5 ? noise(p * 1.1) * .7 + noise(p * 2.4) * .4 : a * .6 + b * .5;
 }
 
+/* The visor of a cap comes out of the forehead. U[15].w: how far, U[14].w: how curved. */
+float visor(vec3 p) {
+  vec3 q = vec3(lean(p.xy), p.z - 15.); float h = q.y + 16.5 - U[14].w * 1.5 * q.x * q.x - q.z * .24, a = (length(vec2(q.x / 17., q.z / U[15].w)) - 1.) * min(17., U[15].w);
+  return max(smax(abs(h) - .7, a, 1.2), -q.z) * .75;
+}
+
 /* Distance to the character and what it is made of. */
 vec2 map(vec3 p) {
-  float n = rod(p * vec3(1., 1., 1.12), vec3(0., 12., -7.), vec3(0., 44., -9. - U[2].w * .5), U[2].w * .93), b = torso(p, edge(0., p.xy)), chest = min(b - .4, n), chain = U[10].x > .5 ? wrap(edge(1., p.xy), chest, .9, 1.1) : 99.;
+  float n = rod(p * vec3(1., 1., 1.12), vec3(0., 12., -7.), vec3(0., 44., -9. - U[2].w * .5), U[2].w * .93), b = torso(p, edge(0., p.xy)), chest = min(b - .4, n), chain = U[10].x > .5 ? wrap(edge(1., p.xy), chest, .9, 1.1) : 99., bag = 99.;
+  if (U[12].z > .5) { float e = edge(10., p.xy); bag = min(wrap(e, chest, 1., 1.1), wrap(e - 2., chest, 3.4, 5.2)); }
   if (b < 3.) { vec4 c = paint(0., p.xy); vec3 k = under(c) - U[2].xyz; b -= .45 * sat(dot(k, k) * 40.) * c.a; }
   p = inn(p); float tight = min(1., min(U[16].x, U[16].y)); tight *= tight;
   float sk = skull(p); vec2 r = vec2(sk > 14. ? sk - 8. : min(face(p), ear(p)), 0.);
   r.x = smin(r.x, smin(n, b, U[8].z), 1.5); if (b < r.x + .12) r.y = 1.;
   float d, s = 0.;
   if (chain < r.x) r = vec2(chain, 2.);
-  if (U[10].y > .5) { float e = min(edge(2., p.xy), furry(p.xy)); d = min(wrap(e, sk, 2.6, 2.3 * U[18].y), puff(e, p.z - 9., 7., 9.)); if (d < r.x + 1.) d += (strands(p.xy) - .5) * .7; if (d < r.x && p.z > -8.) r = vec2(d, 3.); }
+  if (bag < r.x) r = vec2(bag, 2.3);
+  if (U[10].y > .5) { float e = min(edge(2., p.xy), furry(p.xy)), k = smoothstep(13., 17., p.y) * smoothstep(14., 11., abs(p.x)); d = min(wrap(e, sk, 2.6, 2.3 * U[18].y) + k * max(0., 12. - p.z), puff(e, p.z - 9., 7., 9.) + k * max(0., 7. - p.z)); if (d < r.x + 1.) d += (strands(p.xy) - .5) * .7; if (d < r.x && p.z > -8.) r = vec2(d, 3.); }
   if (U[10].z > .5) { d = puff(edge(3., p.xy) + more(p.xy), p.z + 8., 5., 9.); if (d < r.x + 1.) d += (strands(p.xy) - .5) * .9; if (d < r.x) r = vec2(d, 4.); }
   if (U[10].w > .5) { float e = edge(4., p.xy) + more(p.xy); d = wrap(e, sk, 1.5 + 5. * U[0].z, 3.2 * U[0].z); if (U[0].z > .45) d = smin(d, puff(e, p.z + 2., 15., 18.5 + 3.5 * U[0].z), 1. + 5. * U[0].z); if (U[11].x > .5) d += 5. * sat(edge(5., lean(p.xy)) / 1.5); if (d < r.x + 1.) d += (strands(p.xy) - .5) * (.25 + .85 * U[0].z); if (d < r.x) r = vec2(d, 5.); }
   if (U[11].x > .5) { float e = edge(5., lean(p.xy)); d = smin(wrap(e, sk, 3., 4.4), puff(e, p.z + 1., 12., 22.), 2.); if (d < r.x) r = vec2(d, 6.); }
+  if (U[15].w > .5) { d = visor(p); if (d < r.x) r = vec2(d, 6.2); }
   if (U[11].y > .5) { d = wrap(edge(6., slip(p.xy)), abs(p.z - (21.4 - .017 * p.x * p.x)), .8, .8); if (d < r.x) r = vec2(d, 7.); }
   if (U[11].z > .5) { d = puff(edge(7., p.xy), p.z + 1., 1.1, 1.2); if (d < r.x) r = vec2(d, 8.); }
   if (U[11].w > .5) { d = wrap(edge(8., bro(p.xy)), sk > 9. ? sk : bone(p), 1.2, 1.); if (d < r.x + 1.) d += (noise(vec2(abs(p.x) * .7 + p.y * 3., p.y * 2.)) - .5) * .3; if (d < r.x) r = vec2(d, 9.); }
@@ -179,9 +188,10 @@ vec4 look(vec2 at) {
     if (U[10].w > .5) { c = paint(4., p.xy); if (c.a < .95) base = mix(base, line(under(c)), sat(stubble(c.a, p.xy) * 1.2)); }
     rough = .42 - .2 * U[19].x; shine *= 1. + U[19].x * 1.6; soft = 0.;
   } else if (id < 1.5) { vec4 c = dye(0., p.xy); base = line(under(c)); vec3 k = under(c) - U[2].xyz; if (dot(k, k) < .004) { soft = 0.; rough = .42; } else { rough = .8; shine = .1; fuzz = .35; base *= .93 + .1 * noise(p.xy * vec2(6., 6.)); } }
+  else if (id > 2.1 && id < 2.5) { base = line(under(dye(10., p.xy))); metal = U[12].z - 1.; rough = .55 - .3 * metal; shine = .35 + .5 * metal; base *= .96 + .06 * noise(p.xy * 5.); }
   else if (id < 2.5) { base = line(under(dye(1., p.xy))); metal = max(base.r, max(base.g, base.b)) > .3 && base.r > base.b * .7 ? 1. : 0.; rough = .25; shine = .9; }
   else if (id < 5.5) { base = line(under(dye(id < 3.5 ? 2. : id < 4.5 ? 3. : 4., p.xy))); base *= .55 + .75 * strands(p.xy); rough = .4; shine = .5; }
-  else if (id < 6.5) { base = line(under(dye(5., lean(p.xy)))); rough = .75; shine = .12; fuzz = .3; base *= .95 + .08 * noise(p.xy * 5.); if (U[12].y > .5) { rough = .2; shine = .8; metal = U[12].y - 1.; fuzz = 0.; } }
+  else if (id < 6.5) { { vec2 g = lean(p.xy); if (id > 6.1) g = vec2(g.x * .85, U[14].w * g.x * g.x - 14.5); base = line(under(dye(5., g))); } rough = .75; shine = .12; fuzz = .3; base *= .95 + .08 * noise(p.xy * 5.); if (U[12].y > .5) { rough = .2; shine = .8; metal = U[12].y - 1.; fuzz = 0.; } }
   else if (id < 7.5) { base = line(under(dye(6., slip(p.xy)))); rough = .12; shine = 1.; }
   else if (id < 8.5) { base = line(under(dye(7., p.xy))); rough = .2; shine = .9; metal = base.r > base.b * 1.5 ? 1. : 0.; }
   else if (id < 9.5) { base = line(under(dye(8., bro(p.xy)))); base *= .7 + .6 * noise(vec2(abs(p.x) * 1.2 + p.y * 4., p.y)); rough = .6; shine = .15; }
@@ -235,11 +245,12 @@ vec4 look(vec2 at) {
     const lips = [[7.2, -2.6, 0, 0], [9, -2.2, 6.2, 0], [6.4, .5, 0, 0], [7, -1.6, 0, -1.3], [5.8, -.4, 6.4, 0], [5.8, 2.4, 0, 0], [8, -3, 0, 0], [9, -2.2, 6.2, 0], [2.9, 0, 3.4, 0], [5.6, 1.2, 0, 0], [9.6, -2, 8.4, 0], [9, -2.2, 6.2, 0], [7.6, -1.4, 0, -2.5], [7.8, .6, 6.6, 0], [4.4, .3, 0, 0], [8.6, .4, 4.4, 0]][f.mood].slice(); lips[0] *= 1 + .22 * m('mmouth');
     const joy = [1, 10, 15].includes(f.mood) ? 1 : 0, wink = [3, 6].includes(f.mood) ? 1 : 0, teeth = [0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1][f.mood], bite = f.mood === 7 ? 1 : [4, 8].includes(f.mood) ? -1 : 0;
     const curly = f.hz ? [0, 0, 2, 1][f.hz] : [5, 6, 13, 27, 31, 46, 52, 53, 55, 59].includes(f.hair) ? 1 : f.hair === 54 ? 2 : 0, iris = (f.lid === 1 ? 2.9 : f.lid === 2 ? 3 : f.lid === 6 ? 2.3 : 2.65) * size;
-    const hard = { 6: 0, 9: 2, 16: 1, 20: 1, 22: 2, 24: 2, 25: 1, 29: 2, 32: 1 }[f.hat] || 0;
+    const hard = { 6: 0, 9: 2, 16: 1, 20: 1, 22: 2, 24: 2, 25: 1, 29: 2, 32: 1, 46: 2 }[f.hat] || 0;
     return [yaw, .06, ({ 32: .3, 19: .3, 39: .7, 40: .4, 2: .55, 12: .6, 26: .5, 4: .75, 58: .8 }[f.hair] || 1) * (1 + .4 * m('mvol')), [16, 30, 31].includes(f.hat) ? -17 : -99, s.see[0] - 50, s.see[1] - 50, s.see[2] / 50, 0, ...rgb(s.sk), s.nk, ...shape, ...lid, ...nose, joy, joy || wink, teeth, bite, ...lips, curly, f.mood === 6 ? 1 : 0, 3 + s.trap * .3, [1, 7, 10, 11].includes(f.mood) ? 1 : .35,
-      f.hair * 3.1, 0, iris, f.mood === 9 ? .6 : f.lid === 5 ? .9 : .1, on[1], on[2], on[3], on[4], on[5], on[6], on[7], on[8], on[9], hard, 0, s.lips ? 1 : 0, ...(s.lips ? rgb(s.lips) : [0, 0, 0]), 0, ...rgb(s.eye), 0, ...rgb(s.bg), 0,
+      f.hair * 3.1, 0, iris, f.mood === 9 ? .6 : f.lid === 5 ? .9 : .1, on[1], on[2], on[3], on[4], on[5], on[6], on[7], on[8], on[9], hard, on[10] * (f.bag === 14 ? 2 : 1), s.lips ? 1 : 0, ...(s.lips ? rgb(s.lips) : [0, 0, 0]), 0, ...rgb(s.eye), f.hat === 35 ? .002 : .012, ...rgb(s.bg), VISOR[f.hat] || 0,
       1 + .13 * m('mwide'), 1 + .1 * m('mlong'), 9 + 1.7 * m('mgap'), 1.3 * m('mcheek'), 2.2 * -m('mbrow'), .42 * m('mfrown'), 1 + .4 * m('mthick'), 1 + .6 * m('mears') * (m('mears') > 0 ? 1 : .7),
       1 + .9 * m('mlips'), 1 + .8 * m('mbush'), .3 * m('mlean'), f.glasses ? (m('mslip') > 0 ? -13 : -5) * m('mslip') : 0, Math.max(-.6, m('mshine')), 1 + 2.4 * m('mflush') * (m('mflush') > 0 ? 1 : .6), size, 2.6 * m('mvol')];
   }
+  const VISOR = { 2: 20, 11: 21, 12: 21, 34: 21, 35: 24, 36: 21, 37: 14, 38: 13, 39: 18, 40: 21, 41: 21, 42: 21, 43: 20, 44: 21, 45: 21, 46: 21, 47: 21 };
   window.Head = { CODE, numbers, TURN: .2 };
 })();
