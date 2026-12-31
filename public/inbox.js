@@ -8,7 +8,7 @@
     boss: { name: 'c_boss', face: { skin: 2, hair: 16, hc: 0, make: 4, glasses: 6, top: 11, tc: 6, neck: 1, ear: 2, mood: 9, brow: 0, bg: 6 }, color: '#8eeec3' },
     charly: { name: 'c_charly', face: { skin: 5, hair: 32, hc: 0, beard: 13, top: 4, tc: 1, mood: 3, brow: 2, build: 3, bg: 10 }, color: '#9bdc86' },
     travis: { name: 'c_travis', face: { skin: 1, hair: 39, hc: 2, beard: 14, mark: 11, top: 0, tc: 1, mood: 2, bg: 1 }, color: '#ff8f6b' },
-    goran: { name: 'c_goran', face: { skin: 0, hair: 28, hc: 1, beard: 13, top: 7, tc: 6, mood: 1, build: 3, bg: 8 }, color: '#8fd8f0' },
+    goran: { name: 'c_goran', face: { skin: 1, hair: 28, hc: 1, beard: 13, top: 7, tc: 6, mood: 1, build: 3, bg: 8 }, color: '#8fd8f0' },
     tony: { name: 'c_tony', face: { skin: 1, hair: 27, hc: 2, top: 12, tc: 5, mood: 9, neck: 1, bg: 3 }, color: '#5cc4b8' },
     tray: { name: 'c_tray', face: { skin: 5, hair: 1, hc: 0, glasses: 4, beard: 15, top: 2, tc: 3, mood: 4, build: 4, bg: 2 }, color: '#ffb46b' },
     luz: { name: 'c_luz', face: { skin: 3, hair: 43, hc: 0, top: 1, tc: 1, ear: 2, mood: 3, make: 1, lid: 3, bg: 4 }, color: '#c3aeff' },
