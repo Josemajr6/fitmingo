@@ -13,7 +13,7 @@
       const past = seen[e.title] || (seen[e.title] = Bridge.log().flatMap(w => (w.exercises || []).filter(x => x.title === e.title).flatMap(x => x.sets || [])).filter(real)); if (!past.length) return;
       const now = JSON.parse(Bridge.payload(JSON.stringify({ title: '', start: d.start, ex: [e] }), '', false, d.start)).keep.exercises[0].sets, at = e.sets.map((s, n) => s.done ? n : -1).filter(n => n >= 0), heavy = past.some(s => s.weight_kg > 0);
       const kinds = e.c ? [['time', s => s.duration_seconds, v => K.setText({ duration_seconds: v }, true, e.only)], ['far', s => s.distance_meters, v => K.num2(v / 1000) + ' km']]
-        : heavy ? [['kg', s => s.reps ? s.weight_kg : 0, v => fine(K.shown(v)) + unit], ['vol', s => (s.weight_kg || 0) * (s.reps || 0), v => K.num(K.shown(v)) + unit], ['orm', s => orm(s.weight_kg, s.reps), v => fine(K.shown(v)) + unit]]
+        : heavy ? [['kg', s => s.reps ? s.weight_kg : 0, v => fine(K.shown(v)) + unit], ['vol', s => (s.weight_kg || 0) * (s.reps || 0), v => (lb ? Math.round(K.shown(v)).toLocaleString(Lang.cur ? 'en' : 'es') : K.num(K.shown(v))) + unit], ['orm', s => orm(s.weight_kg, s.reps), v => fine(K.shown(v)) + unit]]
         : [['reps', s => s.weight_kg ? 0 : s.reps, v => v + ' reps']];
       for (const [key, f, show] of kinds) {
         const old = top(past, f); if (!old) continue; let best = old;
