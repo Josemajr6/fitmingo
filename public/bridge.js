@@ -145,7 +145,7 @@ var Bridge = (function () {
   /* ---------- character ---------- */
   const readFace = (px, edge) => J(Face.fix(Face.read({ getContext: () => ({ getImageData: () => ({ data: px }) }), ...Face.edges(edge) })));
   const svg = (json, bare) => Art.avatar(json ? JSON.parse(json) : COACH, bare);
-  const options = () => J({ parts: Object.keys(Face.PARTS).map(k => ({ key: k, name: T('f_' + k), count: Face.PARTS[k], colors: { skin: Face.SKIN, hc: Face.HAIR, tc: Face.CLOTH, eyes: Face.EYE }[k] || [] })), icons: Art.ICON });
+  const options = () => J({ parts: Object.keys(Face.GROUPS).flatMap(g => Face.GROUPS[g].map(k => [g, k])).map(([g, k]) => ({ key: k, name: T('f_' + k), group: g, groupName: T('fg_' + g), needs: Face.NEEDS[k] || null, count: Face.PARTS[k], colors: { skin: Face.SKIN, hc: Face.HAIR, hx: ['', ...Face.HAIR], bc: ['', ...Face.HAIR], tc: Face.CLOTH, eyes: Face.EYE }[k] || [] })), icons: Art.ICON });
 
   /* ---------- video ---------- */
   let R = null;
