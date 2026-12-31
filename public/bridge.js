@@ -57,9 +57,10 @@ var Bridge = (function () {
   function load(workouts, profile) {
     P = JSON.parse(profile); W = JSON.parse(workouts); W.sort((a, b) => new Date(b.start_time) - new Date(a.start_time)); const now = Date.now(), p = { bw: P.bw, scale: P.scale };
     A = Engine.analyze(W, now, p); H = Engine.history(W, now, p); M = Engine.missions(W, now); X = Engine.weekly(W, now); const b = A.build;
-    return J({ status: A.status, statusText: T('st_' + A.status), coach: coachLines(A)[0], stats: KEYS.map(stat), streak: weeks(A.discipline.streak), skip: A.skip, skipText: T('skip' + A.skip),
+    return J({ status: A.status, statusText: T('st_' + A.status), coach: coachLines(A)[0], stats: KEYS.map(stat), streak: W.length ? weeks(A.discipline.streak) : T('streakNew'), skip: W.length ? A.skip : 0, skipText: T(W.length ? 'skip' + A.skip : 'skipNew'), // nobody is late on their first day
+     
       missions: M.map(m => ({ key: m.key, title: T('m_' + m.key, { n: m.goal }), why: T('mw_' + m.key, { a: m.why[0], b: m.why[1] }), now: m.now, goal: m.goal, done: m.done })),
-      build: { kind: b.kind, title: T('b_' + b.kind), text: T('bd_' + b.kind), split: T('split', { u: b.upper, l: b.legs }), rows: [`${T('upper')} - ${much(b.upper, 2)}`, `${T('legs')} - ${much(b.legs, 1)}`] }, weeks: X.map(w => ({ label: day(w.t), upper: w.upper, legs: w.legs })), days: days() });
+      build: { kind: b.kind, title: T(W.length ? 'b_' + b.kind : 'b_new'), text: T(W.length ? 'bd_' + b.kind : 'bd_new'), split: T('split', { u: b.upper, l: b.legs }), rows: [`${T('upper')} - ${much(b.upper, 2)}`, `${T('legs')} - ${much(b.legs, 1)}`] }, weeks: X.map(w => ({ label: day(w.t), upper: w.upper, legs: w.legs })), days: days() });
   }
 
   /* ---------- training ---------- */
@@ -159,11 +160,20 @@ var Bridge = (function () {
   /* ---------- video ---------- */
   let R = null;
   const VIDEO = { short: false, hide: [], tune: 'paseo', color: '', said: '' };
+  /* How far along they are: day counts from the first workout, span is how many weeks a video can tell. */
+  function journey(now) {
+    const past = (W || []).map(w => +new Date(w.start_time)).filter(t => t <= now), first = past.length ? Math.min(...past) : now, mid = t => new Date(t).setHours(0, 0, 0, 0);
+    return { n: past.length, day: Math.round((mid(now) - mid(first)) / 864e5) + 1, span: Math.min(12, Math.round((Engine.weekStart(now) - Engine.weekStart(first)) / 6048e5) + 1), week: past.some(t => t >= mid(now) - 6 * 864e5) };
+  }
+  /* What a video still needs, or nothing when it can be made. Nobody is offered weeks or records they do not have. */
+  const needs = (k, j) => k === 'start' ? '' : !j.n ? 'vl_first' : k === 'time' && j.span < 3 ? 'vl_time' : k === 'week' && !j.week ? 'vl_week' : k === 'pr' && !(Bridge.records(Date.now())[0] || {}).old ? 'vl_pr' : '';
   /* What can be chosen for each kind of video. Colours won in missions come first. */
   const reelMenu = (kind, kit) => { const won = Bridge.look(JSON.parse(kit || '{}')).colors, A0 = Art.C, own = [A0.strength, A0.cardio, A0.discipline, A0.sun];
-    return J({ kinds: Reel.KINDS.map(k => ({ key: k, name: T('tp_' + k) })), hooks: [T('hk_' + kind), ...T('hm_' + kind).split('|')], hide: (Reel.HIDE[kind] || []).map(k => ({ key: k, name: T('vh_' + k) })),
+    const j = journey(Date.now()), v = { n: j.span < 3 ? 12 : j.span, d: j.day }, kinds = Reel.KINDS.filter(k => k !== 'start' || j.n < 4 && j.day <= 14).map(k => ({ key: k, name: T('tp_' + k, v), lock: needs(k, j) && T(needs(k, j)) })).sort((a, b) => !!a.lock - !!b.lock);
+    if (!kinds.some(k => k.key === kind && !k.lock)) kind = kinds.find(k => !k.lock).key;
+    return J({ kind, kinds, hooks: [T('hk_' + kind, v), ...T('hm_' + kind, v).split('|')], hide: (Reel.HIDE[kind] || []).map(k => ({ key: k, name: T('vh_' + k) })),
       colors: [...(won ? [{ key: '', name: T('v_won'), colors: won }] : []), ...Object.keys(Reel.PALETTE).map(k => ({ key: k, name: T('vc_' + k), colors: Reel.PALETTE[k] || own }))], tunes: [...Tunes.KEYS, 'none'].map(k => ({ key: k, name: T('vt_' + k) })) }); };
-  const reel = (kind, hook, body, coachBody, demo, kit, duo, opts) => { const o = { ...VIDEO, ...JSON.parse(opts || '{}') }, look = Bridge.look ? Bridge.look(JSON.parse(kit || '{}')) : {}; return (R = { ...look, ...(o.color && o.color in Reel.PALETTE ? { colors: Reel.PALETTE[o.color] } : {}), short: o.short, hide: o.hide, tune: o.tune, week: Bridge.lastWeek(Date.now()), records: Bridge.records(Date.now()), said: Bridge.quotes(o.said), duo: duo || null,  kind, hook: hook || T('hk_' + kind), name: P.name, a: A, hist: H, split: X, unit: P.unit, days: days(), lines: coachLines(A), demo, body, coachBody }); };
+  const reel = (kind, hook, body, coachBody, demo, kit, duo, opts) => { const o = { ...VIDEO, ...JSON.parse(opts || '{}') }, look = Bridge.look ? Bridge.look(JSON.parse(kit || '{}')) : {}; return (R = { ...look, ...(o.color && o.color in Reel.PALETTE ? { colors: Reel.PALETTE[o.color] } : {}), short: o.short, hide: o.hide, tune: o.tune, week: Bridge.lastWeek(Date.now()), records: Bridge.records(Date.now()), said: Bridge.quotes(o.said), duo: duo || null,  kind, span: Math.max(1, journey(Date.now()).span), day: journey(Date.now()).day, hook: hook || T('hk_' + kind, { n: journey(Date.now()).span }), name: P.name, a: A, hist: H, split: X, unit: P.unit, days: days(), lines: coachLines(A), demo, body, coachBody }); };
   const sound = () => R.tune === 'none' ? null : Tunes.make(R.tune, Reel.len(R), Reel.cuts(R));
   const frame = (g, t) => Reel.draw(g, t, R);
   const demo = () => { const d = Demo.make(Date.now(), Lang.cur === 0);

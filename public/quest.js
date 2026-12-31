@@ -64,7 +64,7 @@
     return `<article class="brief" style="--c:${t}"><header><div><b>${esc(p.name)}</b><span>${T('q_of', { n: c.number })}${c.season > 1 ? '. ' + T('q_season', { n: c.season }) : ''}</span><button class="qhow" data-act="qhow">${T('qhBtn')}</button></div>${bust(p.face)}</header><div class="inside"><h1 class="loud big tint">${esc(c.title)}</h1><p class="lead">${esc(c.brief)}</p>${c.goals.map(g => goal(g, t)).join('')}${auto}
       ${z ? `<div class="reward">${art(z, 84)}<span><small class="tint">${T('pz_win')}</small><b>${esc(z.name)}</b><small class="dim">${esc(z.what)}</small></span></div>` : c.season > 1 ? `<p class="dim">${T('pz_season', { x: p.name })}</p>` : ''}${c.left ? `<p class="line start tint"><b>${icon('clock')}</b><b>${esc(c.left)}</b></p>` : ''}${does}</div></article>`;
   }
-  const how = () => `<ol class="how">${[1, 2, 3, 4].map(i => `<li><span class="loud">${i}</span><span><b>${T('qh' + i)}</b><small>${T(`qh${i}T`)}</small></span></li>`).join('')}</ol>`;
+  const how = () => `<ol class="how">${[1, 2, 3, 4].map(i => `<li><span class="loud">${i}</span><span><b>${T('qh' + i)}</b><small>${T(i === 3 && !App.eats() ? 'qh3N' : `qh${i}T`)}</small></span></li>`).join('')}</ol>`;
   const pips = path => `<span class="pips" role="img" aria-label="${path.filter(s => ['gold', 'done'].includes(s.state)).length} / ${path.length}">${path.map(s => `<i class="${s.state}"></i>`).join('')}</span>`;
   /* The food trainer only makes sense for whoever logs meals. */
   const offered = c => App.eats() || c.key !== 'tray' || c.hired;

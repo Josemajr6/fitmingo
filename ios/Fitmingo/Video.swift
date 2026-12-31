@@ -4,8 +4,9 @@ import SwiftUI
 /// What the person picked for the video. reelMenu in bridge.js lists what there is.
 struct ReelOptions: Codable, Hashable { var short = false, hide: [String] = [], tune = "paseo", color = "" }
 struct ReelMenu: Decodable {
-    struct Item: Decodable, Identifiable { var key: String, name: String, colors: [String]?; var id: String { key } }
-    var kinds: [Item], hooks: [String], hide: [Item], colors: [Item], tunes: [Item]
+    struct Item: Decodable, Identifiable { var key: String, name: String, colors: [String]?, lock: String?; var id: String { key } }
+    /// The kind asked for, or the first there is enough data for.
+    var kind: String, kinds: [Item], hooks: [String], hide: [Item], colors: [Item], tunes: [Item]
 }
 
 struct VideoScreen: View {
@@ -17,6 +18,7 @@ struct VideoScreen: View {
     @State private var made: Made?
     @State private var failed = false
     @State private var job: Task<Void, Never>?
+    @State private var why = ""
     @FocusState private var typing: Bool
     struct Made: Equatable { var url: URL, poster: UIImage }
 
@@ -25,7 +27,12 @@ struct VideoScreen: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    strip { ForEach(menu?.kinds ?? []) { k in Chip(name: k.name, on: k.key == model.reelKind) { model.reelKind = k.key } } }.disabled(progress != nil)
+                    strip { ForEach(menu?.kinds ?? []) { k in
+                        if let lock = k.lock, !lock.isEmpty {
+                            Button { withAnimation(.snappy) { why = why == lock ? "" : lock } } label: { Label(k.name, systemImage: "lock.fill").font(.subheadline.weight(.semibold)).foregroundStyle(Color.dim).padding(.horizontal, 14).frame(height: 44).overlay(Capsule().strokeBorder(Color.raised, lineWidth: 2)) }.buttonStyle(Press()).accessibilityHint(T("v_locked"))
+                        } else { Chip(name: k.name, on: k.key == model.reelKind) { why = ""; model.reelKind = k.key } }
+                    } }.disabled(progress != nil)
+                    if !why.isEmpty { Text(why).foregroundStyle(Color.dim).fixedSize(horizontal: false, vertical: true) }
                     Group {
                         if let made { Player(url: made.url) } else { Preview(kind: model.reelKind, hook: hook, options: options, running: progress == nil && model.tab == .video) }
                     }.aspectRatio(9 / 16, contentMode: .fit).containerRelativeFrame(.vertical) { h, _ in min(h * 0.62, 520) }.clipShape(.rect(cornerRadius: 18)).frame(maxWidth: .infinity)
@@ -34,7 +41,7 @@ struct VideoScreen: View {
                         ShareLink(item: made.url, preview: SharePreview("Fitmingo", image: Image(uiImage: made.poster))) { Label(T("share"), systemImage: "square.and.arrow.up") }.buttonStyle(Big())
                         Button(T("again")) { self.made = nil }.frame(maxWidth: .infinity, minHeight: 44)
                     } else {
-                        TextField(T("hk_" + model.reelKind), text: $hook).focused($typing).submitLabel(.done).padding(14).background(Color.raised, in: .rect(cornerRadius: 12)).accessibilityLabel(T("hook")).onChange(of: hook) { _, v in if v.count > 70 { hook = String(v.prefix(70)) } }
+                        TextField(menu?.hooks.first ?? "", text: $hook).focused($typing).submitLabel(.done).padding(14).background(Color.raised, in: .rect(cornerRadius: 12)).accessibilityLabel(T("hook")).onChange(of: hook) { _, v in if v.count > 70 { hook = String(v.prefix(70)) } }
                         if let menu { idea(menu) }
                         if failed { Notice(text: T("videoFail")) }
                         Button(T("rec"), action: make).buttonStyle(Big())
@@ -44,6 +51,7 @@ struct VideoScreen: View {
                 }.padding(16)
             }.scrollDismissesKeyboard(.interactively).background(Color.night).navigationTitle(T("reelT")).navigationBarTitleDisplayMode(.inline)
         }
+        .onChange(of: menu?.kind, initial: true) { _, k in if let k, k != model.reelKind { model.reelKind = k } }
         .onChange(of: model.reelKind) { made = nil; hook = ""; failed = false }
         .onDisappear { typing = false }
     }

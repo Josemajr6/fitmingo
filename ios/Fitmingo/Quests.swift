@@ -150,7 +150,7 @@ private struct HowSteps: View {
             ForEach(1..<5) { i in
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Text("\(i)").font(.loud(36)).foregroundStyle(Color.sun).frame(width: 30, alignment: .leading)
-                    VStack(alignment: .leading, spacing: 2) { Text(T("qh\(i)")).font(.headline); Text(T("qh\(i)T")).foregroundStyle(Color(hex: 0xc4c2c8)).fixedSize(horizontal: false, vertical: true) }
+                    VStack(alignment: .leading, spacing: 2) { Text(T("qh\(i)")).font(.headline); Text(T(i == 3 && !Model.shared.profile.meals ? "qh3N" : "qh\(i)T")).foregroundStyle(Color(hex: 0xc4c2c8)).fixedSize(horizontal: false, vertical: true) }
                 }.accessibilityElement(children: .combine)
             }
         }

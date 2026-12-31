@@ -100,7 +100,7 @@
   function goals(coach, ch, now, food) {
     const u = usual(now), c = ch % SIZE, g = (k, n, m) => ({ k, n, ...(m ? { m } : {}) }), [a, b, d] = u.lifts, base = v => g('base', clamp(Math.round(v), 6, 20)), easy = n => g('easy', n, clamp(Math.round(u.each / 2), 5, 10));
     if (coach === 'charly') {
-      if (c === 0 || !a) return [base(u.base * .9), g('days', 2), base(u.base * .9 + 3)];
+      if (c === 0 || !a) { const first = base(u.base * .9); return [first, g('days', 2), g('base', first.n + 3)]; } // gold always asks for more
       if (c === 1) return [lift(a, 5, 3, 3), b ? lift(b, 5, 3, 3) : base(u.base), d ? lift(d, 5, 3, 3) : base(u.base + 2)];
       if (c === 2) return [lift(a, 5, 2, 3), base(u.base + 2), b ? lift(b, 5, 2, 3) : base(u.base + 4)];
       if (c === 3) return [easy(2), g('cardio', 20)];

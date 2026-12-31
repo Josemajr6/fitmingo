@@ -6,12 +6,12 @@
   let C = Art.C; // colours won in missions replace these while a video is drawn
   const KEYS = ['strength', 'cardio', 'discipline'], L = 70, MAX = 880; // text stays clear of the buttons TikTok draws on the right
   /* The scenes of each video and how many beats they last. Every one starts on a beat, with a hard cut. */
-  const PLAN = { char: [['strength', 3], ['cardio', 3], ['discipline', 3], ['build', 4]], time: [['weeks', 13]], roast: [['roast0', 5], ['roast1', 4], ['roast2', 4]], week: [['wdays', 4], ['wnums', 5], ['wmus', 4]], pr: [['before', 4], ['after', 5], ['more', 4]], coach: [['said0', 5], ['said1', 4], ['said2', 4]] };
+  const PLAN = { start: [['day', 4], ['from', 5], ['back', 4]], char: [['strength', 3], ['cardio', 3], ['discipline', 3], ['build', 4]], time: [['weeks', 13]], roast: [['roast0', 5], ['roast1', 4], ['roast2', 4]], week: [['wdays', 4], ['wnums', 5], ['wmus', 4]], pr: [['before', 4], ['after', 5], ['more', 4]], coach: [['said0', 5], ['said1', 4], ['said2', 4]] };
   const HIDE = { char: ['strength', 'cardio', 'discipline', 'build', 'kilos'], week: ['wdays', 'wnums', 'wmus', 'kilos'] }; // what each one lets you leave out
   const PALETTE = { club: null, neon: ['#ff4fa3', '#2ee6c5', '#ffe14a', '#ff8a2a'], playa: ['#ffd36b', '#5cc4e8', '#ff8f7a', '#8eeec3'], noche: ['#a693ff', '#4fd6ff', '#ff6fb1', '#c9f25c'], hierro: ['#ff6a4d', '#d9d4c7', '#ffb02e', '#8fd0a0'], mono: ['#f6f1f4', '#cfcbd6', '#b3aebd', '#f6f1f4'] };
   const has = (d, k) => k === 'more' ? d.records.length > 1 : k === 'before' ? !!(d.records[0] && d.records[0].old) : k.startsWith('said') ? !!d.said[+k[4]] : k === 'wmus' ? d.week.muscles.length > 0 : true;
   function plan(d) {
-    const all = PLAN[d.kind].filter(([k]) => has(d, k)), kept = all.filter(([k]) => !d.hide.includes(k)), out = [['hook', d.short ? 2 : 3], ...(kept.length ? kept : all).map(([k, b]) => [k, d.short ? (b > 9 ? 8 : b - 1) : b]), ['end', d.short ? 3 : 4]]; let at = 0;
+    const all = PLAN[d.kind].filter(([k]) => has(d, k)), kept = all.filter(([k]) => !d.hide.includes(k)), out = [['hook', d.short ? 2 : 3], ...(kept.length ? kept : all).map(([k, b]) => [k, k === 'weeks' ? d.span + 1 : b]).map(([k, b]) => [k, d.short ? (b > 9 ? 8 : b - 1) : b]), ['end', d.short ? 3 : 4]]; let at = 0;
     return out.map(([k, b]) => { const x = { k, b, t: at * BEAT }; at += b; return x; });
   }
   const len = d => { const p = plan(d), l = p[p.length - 1]; return l.t + l.b * BEAT; }, cuts = d => plan(d).slice(1).map(x => x.t);
@@ -47,7 +47,7 @@
   function discipline(g, d, t) {
     fill(g, C.discipline); score(g, d, 'discipline', t, INK, 620); const q = 112, gap = 13, n = Math.floor(t / .03);
     d.days.forEach((on, i) => { const x = L + (i % 7) * (q + gap), y = 1040 + Math.floor(i / 7) * (q + gap); g.fillStyle = INK; g.globalAlpha = on && i < n ? 1 : .16; g.fillRect(x, y, q, q); }); g.globalAlpha = 1;
-    put(g, T('rDays', { n: d.days.filter(Boolean).length }), L, 1650, 84, INK, MAX);
+    const n28 = d.days.filter(Boolean).length; put(g, T(n28 === 1 ? 'rDays1' : 'rDays', { n: n28 }), L, 1650, 84, INK, MAX);
   }
   /* Upper body up, legs down, one bar a week, one shared scale. */
   function bars(g, weeks, base, up, shown, top, low) {
@@ -61,11 +61,17 @@
     if (bird) Art.flamingo(g, 620, H + 20, 6.200, '#d3326f');
   }
   function weeks(g, d, t, b) {
-    t *= 13 / b; const n = d.split.length, p = Math.min(n - 1, Math.floor(t / BEAT)), w = d.split[p], h = d.hist[p]; fill(g, INK);
+    t *= (d.span + 1) / b; const n = d.span, split = d.split.slice(-n), p = Math.min(n - 1, Math.floor(t / BEAT)), w = split[p], h = d.hist.slice(-n)[p]; fill(g, INK);
     put(g, p === n - 1 ? T('now') : T('weekN', { n: p + 1 }), L, 330, 190, PAPER, MAX, 900); put(g, `${T('upper')} ${w.upper}`, L, 440, 76, C.strength, 420); put(g, `${T('legs')} ${w.legs}`, 520, 440, 76, C.cardio, 420);
-    bars(g, d.split, 920, 400, t / BEAT + 1, C.strength, C.cardio);
+    bars(g, split, 920, 400, t / BEAT + 1, C.strength, C.cardio);
     KEYS.forEach((k, i) => { put(g, String(Math.round(h[k])), L + i * 300, 1570, 185, C[k], 280, 900); put(g, T(k), L + i * 300, 1640, 52, PAPER, 280, 500); });
   }
+  /* Whoever is just starting: which day it is, the three scores as they are today, and a date to compare. */
+  function day(g, d, t) { fill(g, C.sun); put(g, T('v_day'), L, 420, 300, INK, MAX, 900); const s = String(d.day), size = s.length > 1 ? 1150 : 1500; put(g, s, W / 2 - 60, 1560 - (1 - ease(t / .3)) * 120, size, INK, MAX + 60, 900, 'center'); }
+  function from(g, d, t) {
+    fill(g, INK); KEYS.forEach((k, i) => { if (t < i * BEAT * .75) return; const y = i ? 240 + i * 560 : 0, h = i ? 560 : 800; g.fillStyle = C[k]; g.fillRect(0, y, W, h); put(g, String(Math.round(d.a[k].score)), L - 8, y + h - 90, 470, INK, 460, 900); put(g, T(k), L + MAX, y + h - 90, 120, INK, 440, 800, 'right'); }); put(g, T('v_from'), L, 260, 150, INK, MAX, 900);
+  }
+  function back(g, d, t) { fill(g, C.discipline); person(g, d.body, 1180, -50, t); say(g, T('v_back'), 190, 190, INK, 3, 1 + Math.floor(t / .15)); }
   function roast(g, d, t, i) { const big = [1380, 1480, 1240][i], line = d.kind === 'coach' ? d.said[i] : d.lines[i] || ''; fill(g, [C.cardio, C.sun, C.discipline][i]); person(g, d.kind === 'roast' && d.duo || d.coachBody, big, [-90, -200, -80][i], t); say(g, line, 180, 128, INK, 5, 1 + Math.floor(t / .11)); }
   /* The last seven days: which ones, how much against the seven before, and the muscles that worked most. */
   function wdays(g, d, t) {
@@ -96,7 +102,7 @@
     const list = plan(d); let i = list.length - 1; while (i && t < list[i].t) i--; const { k, b } = list[i], s = t - list[i].t, z = 1 + .05 * (1 - ease(s / .25)), i3 = +k.slice(-1);
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.setTransform(z, 0, 0, z, W / 2 * (1 - z), H / 2 * (1 - z));
     if (k === 'hook') hook(g, d, s, d.kind === 'roast' ? d.duo || d.coachBody : d.kind === 'coach' ? d.coachBody : d.body, C[{ time: 'discipline', week: 'cardio', pr: 'sun', coach: 'cardio' }[d.kind] || 'strength']);
-    else if (/^(roast|said)/.test(k)) roast(g, d, s, i3); else ({ strength, cardio, discipline, build, weeks, wdays, wnums, wmus, before, after, more, end })[k](g, d, s, b);
+    else if (/^(roast|said)/.test(k)) roast(g, d, s, i3); else ({ day, from, back, strength, cardio, discipline, build, weeks, wdays, wnums, wmus, before, after, more, end })[k](g, d, s, b);
   }
   const image = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
   const quiet = d => d.tune === 'none', canRecord = () => !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream && window.AudioContext);
