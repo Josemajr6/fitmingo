@@ -11,7 +11,7 @@
   function open() {
     stage = board(16, 16); gl = stage.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, preserveDrawingBuffer: true }); if (!gl) throw new Error('no WebGL 2');
     const before = `#version 300 es
-precision highp float; precision highp int; uniform vec4 U[16]; uniform highp sampler2D art, depth; in vec2 uv; out vec4 color;
+precision highp float; precision highp int; uniform vec4 U[20]; uniform highp sampler2D art, depth; in vec2 uv; out vec4 color;
 #define TEX(t, u) textureLod(t, u, 0.)
 #define ATAN(y, x) atan(y, x)
 #define sat3(x) clamp(x, vec3(0.), vec3(1.))

@@ -53,7 +53,7 @@ final class Sculptor {
     func image(code: String, art: [String], back: String?, numbers: [Float], size: Int) -> CGImage? {
         lock.lock(); defer { lock.unlock() }
         start(code)
-        guard let device, let queue, let pipeline, art.count == 10, numbers.count == 64, let into = bitmap(size, size) else { return nil }
+        guard let device, let queue, let pipeline, art.count == 10, numbers.count == 80, let into = bitmap(size, size) else { return nil }
         let n = Self.side, big = min(size * 2, 1600)
         func texture(_ format: MTLPixelFormat, _ w: Int, _ h: Int, _ use: MTLTextureUsage = .shaderRead) -> MTLTexture? {
             let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: w, height: h, mipmapped: false); d.usage = use; return device.makeTexture(descriptor: d)
