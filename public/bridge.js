@@ -63,6 +63,21 @@ var Bridge = (function () {
       build: { kind: b.kind, title: T(W.length ? 'b_' + b.kind : 'b_new'), text: T(W.length ? 'bd_' + b.kind : 'bd_new'), split: T('split', { u: b.upper, l: b.legs }), rows: [`${T('upper')} - ${much(b.upper, 2)}`, `${T('legs')} - ${much(b.legs, 1)}`] }, weeks: X.map(w => ({ label: day(w.t), upper: w.upper, legs: w.legs })), days: days() });
   }
 
+  /* ---------- one name per exercise ----------
+     Hevy sends past workouts with titles in the language of the account, and not always the same one, while routines and
+     its exercise list are in English. The id never changes, so every exercise takes the title that goes with its id.
+     Without this the same exercise counts as two: no history, no records and no medals. */
+  let NAME = {};
+  function learn(lists) { for (const l of lists) for (const x of l || []) { const id = x.exercise_template_id || x.id; if (id && x.title) NAME[id] = x.title; } }
+  const rename = w => { for (const e of w.exercises || []) { const id = e.exercise_template_id; if (id && NAME[id]) e.title = NAME[id]; } return w; };
+  /* all: every workout, newest first. templates: Hevy's exercises, as id and title. Returns the workouts, and the ids nobody has named yet. */
+  function entitle(all, routines, templates) {
+    const list = JSON.parse(all); NAME = {}; for (let i = list.length - 1; i >= 0; i--) learn([list[i].exercises]);
+    const seen = new Set(Object.keys(NAME)), known = new Set(); for (const l of [...JSON.parse(routines).map(r => r.exercises), JSON.parse(templates || '[]')]) { learn([l]); for (const x of l || []) known.add(x.exercise_template_id || x.id); }
+    return J({ workouts: list.map(rename), missing: [...seen].filter(id => !known.has(id)).length });
+  }
+  const named = json => J(rename(JSON.parse(json)));
+
   /* ---------- training ---------- */
   const cardioEx = e => e.sets.some(s => s.duration_seconds != null || s.distance_meters != null) || Engine.isCardio(e.title || '') || Engine.rowErg(e.title || '');
   const timed = e => cardioEx(e) || !e.sets.some(s => s.reps || s.weight_kg) && /time|cardio/.test(Exercises.kind(e.title));
@@ -168,7 +183,7 @@ var Bridge = (function () {
     const records = metrics.map(m => { const p = m.points.reduce((a, b) => b.v > a.v ? b : a); let value = p.text; if (m.key === 'setVol') { const s = every.reduce((a, b) => vol(b) > vol(a) ? b : a); value = text(s); } return { title: m.name, value, sub: p.label }; });
     const best = {}; if (w) for (const x of list) for (const s of x.sets) if (s.reps && s.weight_kg && !(best[s.reps] && best[s.reps].kg >= s.weight_kg)) best[s.reps] = { kg: s.weight_kg, t: x.t };
     for (const m of metrics) m.points = m.points.filter(p => shows(p.t * 1000));
-    return J({ metrics: metrics.filter(m => m.points.length), records, sets: Object.keys(best).map(Number).sort((a, b) => a - b).map(r => ({ title: String(r), value: num(shown(best[r].kg)) + U, sub: day(best[r].t) })),
+    return J({ none: T(list.length ? 'oldHist' : 'noHist'), metrics: metrics.filter(m => m.points.length), records, sets: Object.keys(best).map(Number).sort((a, b) => a - b).map(r => ({ title: String(r), value: num(shown(best[r].kg)) + U, sub: day(best[r].t) })),
       sessions: list.filter(x => shows(x.t)).reverse().map(x => { let n = 0; return { title: x.title, date: day(x.t), sets: x.all.map(s => ({ title: s.type && s.type !== 'normal' && T('tl_' + s.type) || String(++n), value: text(s), sub: '' })) }; }) });
   }
   /* Ticked sets per muscle in the workout under way. A helping muscle gets half a set. */
@@ -225,5 +240,5 @@ var Bridge = (function () {
     return J({ workouts: d.workouts, routines: d.routines, profile: { name: Lang.cur ? 'Chad Flamingo' : 'Paco Flamenco', bw: 80, log: [82.4, 82, 81.3, 81.5, 80.9, 80.6, 80.2, 80].map((kg, i) => [Date.now() - (7 - i) * 12 * 864e5, kg]), scale: 1, unit: Lang.cur ? 'lb' : 'kg', face: Face.fix([1, 3, 1, 1, 2]) } }); };
   /* What the trainers need to write a workout. */
   const tools = () => ({ bw: P.bw, lb: lb(), kg: kgText, num: kg => String(Math.round(shown(kg) * 100) / 100), last: lastSets, before });
-  return { idOf, landed, fork, again, workoutEdit, workoutBody, shareText, full, plan, pays, counted, shows, starters, windowAt, windowPlan, calls, missed, restNote, tools, kit: { timed, only, num, num2, day, shown, setText: setLine }, log: () => W || [], state: () => A, load, hours, draft, routineEdit, added, routineBody, catalog, about, detail, split, ready, payload, readFace, svg, options, reel, reelMenu, sound, frame, demo, fix: f => J(Face.fix(JSON.parse(f))), random: () => J(Face.random()), matrix: p => Face.matrix(p), text: (k, v) => T(k, v), lang: n => { Lang.cur = n; }, length: () => Reel.len(R) };
+  return { entitle, named, idOf, landed, fork, again, workoutEdit, workoutBody, shareText, full, plan, pays, counted, shows, starters, windowAt, windowPlan, calls, missed, restNote, tools, kit: { timed, only, num, num2, day, shown, setText: setLine }, log: () => W || [], state: () => A, load, hours, draft, routineEdit, added, routineBody, catalog, about, detail, split, ready, payload, readFace, svg, options, reel, reelMenu, sound, frame, demo, fix: f => J(Face.fix(JSON.parse(f))), random: () => J(Face.random()), matrix: p => Face.matrix(p), text: (k, v) => T(k, v), lang: n => { Lang.cur = n; }, length: () => Reel.len(R) };
 })();

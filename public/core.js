@@ -8,7 +8,7 @@ window.App = (function () {
   const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const store = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, J(v)); } catch (e) { /* storage full or blocked: the app still works for this visit */ } };
   /* What belongs to a person is never written while the demo is open. */
-  const S = { demo: false, session: null, workouts: [], routines: [], profile: load('sc_profile'), prefs: { coach: true, hungry: true, training: true, missions: true, sounds: true, web: false, hidden: true, ...load('sc_prefs') }, o: null, hours: 0, draft: null, folded: false, editing: null, reel: { kind: 'char' } };
+  const S = { demo: false, session: null, workouts: [], routines: [], profile: load('sc_profile'), prefs: { coach: true, hungry: true, training: true, missions: true, sounds: true, web: false, ...load('sc_prefs') }, o: null, hours: 0, draft: null, folded: false, editing: null, reel: { kind: 'char' } };
   const keep = (k, v) => { if (!S.demo) store(k, v); };
   const savePrefs = () => store('sc_prefs', S.prefs);
 
@@ -48,12 +48,18 @@ window.App = (function () {
     } return out;
   }
   const slim = w => ({ id: w.id, title: w.title, start_time: w.start_time, end_time: w.end_time, exercises: (w.exercises || []).map(e => ({ title: e.title, exercise_template_id: e.exercise_template_id, sets: e.sets || [] })) });
-  const saveData = () => keep('sc_data', { at: Date.now(), workouts: S.workouts, routines: S.routines });
+  let index = [], unnamed = 0;
+  const saveData = () => keep('sc_data', { at: Date.now(), workouts: S.workouts, routines: S.routines, index, unnamed });
+  /* Gives every exercise the title that goes with its id. entitle in bridge.js says why. */
+  const tidy = (w, r) => JSON.parse(Bridge.entitle(J(w), J(r), J(index)));
+  function restore(kept) { index = kept.index || []; unnamed = kept.unnamed || 0; S.routines = kept.routines; S.workouts = tidy(kept.workouts, kept.routines).workouts; }
   async function sync(force) {
-    const cached = load('sc_data'); if (!force && cached && Date.now() - cached.at < 10 * 60000) { S.workouts = cached.workouts; S.routines = cached.routines; return; }
+    const cached = load('sc_data'); if (!force && cached && Date.now() - cached.at < 10 * 60000) return restore(cached);
     const cutoff = Date.now() - 175 * Engine.DAY;
     const w = (await pages('workouts', 30, l => l.every(x => new Date(x.start_time) < cutoff))).map(slim), r = await pages('routines', 10); await App.askPlan();
-    S.workouts = w; S.routines = r; saveData();
+    let got = tidy(w, r);
+    if (got.missing > unnamed || !index.length && got.missing) try { index = (await pages('exercise_templates', 20)).map(t => ({ id: t.id, title: t.title })); got = tidy(w, r); unnamed = got.missing; } catch (e) { /* the routines already name most of them */ }
+    S.workouts = got.workouts; S.routines = r; saveData();
   }
 
   /* ---------- drawing ---------- */
@@ -131,5 +137,5 @@ window.App = (function () {
     if (App.plan) App.plan();
     S.o = JSON.parse(Bridge.load(J(S.workouts), J(S.profile))); S.hours = JSON.parse(Bridge.hours(Date.now())).hours; if (App.phone) App.phone.refresh();
   }
-  return { eats, S, LB, J, $, view, over, esc, rich, load, store, keep, savePrefs, setLanguage, locale, n, num, unit, parse, words, hour, clock, midnight, local, api, call, pages, sync, slim, saveData, icon, src, pic, bust, ring, meter, note, about, figure, watch, animate, still, sound, acts, routes, path, tab, go, nav, show, render, sheet, closeAll, up, heading, choose, push, askPush, canPush, compute };
+  return { eats, S, LB, J, $, view, over, esc, rich, load, store, keep, savePrefs, setLanguage, locale, n, num, unit, parse, words, hour, clock, midnight, local, api, call, pages, sync, restore, slim, saveData, icon, src, pic, bust, ring, meter, note, about, figure, watch, animate, still, sound, acts, routes, path, tab, go, nav, show, render, sheet, closeAll, up, heading, choose, push, askPush, canPush, compute };
 })();

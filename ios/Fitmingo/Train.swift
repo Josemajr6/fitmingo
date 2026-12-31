@@ -174,9 +174,33 @@ private struct ExerciseBlock: View {
     }
     private func put(_ s: Int, _ change: (inout Draft.Entry) -> Void) { if draft.ex.indices.contains(e), draft.ex[e].sets.indices.contains(s) { change(&draft.ex[e].sets[s]) } }
     private func field(_ s: Int, _ key: WritableKeyPath<Draft.Entry, String>, _ tag: String, _ width: CGFloat, _ label: String, _ done: Bool) -> some View {
-        TextField("", text: Binding(get: { draft.ex.indices.contains(e) && draft.ex[e].sets.indices.contains(s) ? draft.ex[e].sets[s][keyPath: key] : "" }, set: { v in put(s) { $0[keyPath: key] = String(v.prefix(7)) } }))
-            .keyboardType(.decimalPad).multilineTextAlignment(.center).font(.body.weight(.semibold)).frame(width: width, height: 44).background(done ? .clear : Color.raised, in: .rect(cornerRadius: 10))
-            .focused(focus, equals: "\(e).\(s).\(tag)").accessibilityLabel(label)
+        NumberField(text: Binding(get: { draft.ex.indices.contains(e) && draft.ex[e].sets.indices.contains(s) ? draft.ex[e].sets[s][keyPath: key] : "" }, set: { v in put(s) { $0[keyPath: key] = v } }),
+                    proposed: live && !done && draft.ex.indices.contains(e) && draft.ex[e].sets.indices.contains(s) && draft.ex[e].sets[s].own != true, live: live, id: "\(e).\(s).\(tag)", focus: focus) { put(s) { $0.own = true } }
+            .frame(width: width, height: 44).background(done ? .clear : Color.raised, in: .rect(cornerRadius: 10)).accessibilityLabel(label)
+    }
+}
+
+/// Weight, reps, time or distance of one set. In a workout the number that was there steps aside for the one being typed, and comes back if
+/// nothing is typed. In the editors it is selected instead, so it can also be erased.
+private struct NumberField: View {
+    @Binding var text: String
+    var proposed: Bool, live: Bool, id: String
+    var focus: FocusState<String?>.Binding
+    var typed: () -> Void
+    @State private var now: String?
+    @State private var was = ""
+    private var on: Bool { live && focus.wrappedValue == id }
+    var body: some View {
+        TextField("", text: Binding(get: { on ? now ?? "" : text }, set: { v in
+            let new = String(v.prefix(7))
+            if !live { text = new } else if on, new != now ?? "" { now = new; text = new.isEmpty ? was : new; if !new.isEmpty { typed() } }
+        }), prompt: Text(on ? was.isEmpty ? text : was : "").foregroundStyle(Color.dim))
+        .keyboardType(.decimalPad).multilineTextAlignment(.center).font(.body.weight(.semibold)).foregroundStyle(proposed && !on ? Color.dim : Color.paper)
+        .focused(focus, equals: id)
+        .onChange(of: focus.wrappedValue == id) { _, here in was = here ? text : ""; now = nil }
+        .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { n in
+            if !live, focus.wrappedValue == id, let field = n.object as? UITextField { DispatchQueue.main.async { field.selectAll(nil) } }
+        }
     }
 }
 
@@ -613,7 +637,9 @@ private struct SaveSheet: View {
     @Environment(Model.self) private var model
     @Environment(\.dismiss) private var dismiss
     var end: Date, volume: String
-    @AppStorage("hidden") private var hidden = true
+    /// "all" or "me". Empty until the person chooses: Hevy keeps private workouts out of its Home, and they looked lost.
+    @AppStorage("sees") private var sees = ""
+    @State private var choosing = false
     @State private var start = Date.now
     @State private var minutes = 1
     @State private var timing = false
@@ -641,13 +667,13 @@ private struct SaveSheet: View {
                     VStack(spacing: 0) {
                         DatePicker(T("whenT"), selection: $start, in: ...Date.now).frame(minHeight: 54); line
                         Button { typing = false; timing = true } label: { HStack { Text(T("dur")); Spacer(); Text(span(minutes * 60, exact: false)).monospacedDigit().foregroundStyle(Color.mint) }.frame(minHeight: 54).contentShape(.rect) }.buttonStyle(.plain).accessibilityHint(T("editDur"))
-                        if !model.demo {
-                            line
-                            HStack { Text(T("visT")); Spacer(); Picker(T("visT"), selection: $hidden) { Text(T("visAll")).tag(false); Text(T("visMe")).tag(true) }.labelsHidden() }.frame(minHeight: 54)
-                        }
                     }.padding(.horizontal, 14).background(Color.card, in: .rect(cornerRadius: 14))
-                    if let problem { Notice(text: problem) }
-                    Button(busy ? T("saving") : T(model.demo ? "saveDemo" : "saveTo"), action: save).buttonStyle(Big(fill: .mint)).disabled(busy)
+                    if !model.demo {
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(T("visT")).font(.headline).padding(.top, 14).accessibilityAddTraits(.isHeader)
+                            who("all", "visAll", "visAllT"); line; who("me", "visMe", "visMeT")
+                        }.padding(.horizontal, 14).background(Color.card, in: .rect(cornerRadius: 14))
+                    }
                     if !model.demo { Text(T("photoNote")).font(.footnote).foregroundStyle(Color.dim) }
                     VStack(alignment: .leading, spacing: 14) {
                         ForEach(Array((model.draft?.ex ?? []).enumerated()), id: \.offset) { _, x in
@@ -660,21 +686,39 @@ private struct SaveSheet: View {
             .scrollDismissesKeyboard(.interactively).background(Color.night).navigationTitle(T("saveT")).navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { Button(T("back")) { dismiss() }.disabled(busy) }
-                ToolbarItem(placement: .topBarTrailing) { Button(T("saveShort"), action: save).fontWeight(.semibold).disabled(busy) }
                 ToolbarItemGroup(placement: .keyboard) { Spacer(); Button(T("done")) { typing = false } }
             }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                VStack(spacing: 10) {
+                    if let problem { Notice(text: problem) }
+                    Button(busy ? T("saving") : T(model.demo ? "saveDemo" : "saveTo")) { if sees.isEmpty, !model.demo { typing = false; choosing = true } else { save() } }.buttonStyle(Big(fill: .mint)).disabled(busy)
+                }.padding(.horizontal, 20).padding(.vertical, 10).background(Color.night)
+            }
+            .confirmationDialog(T("visT"), isPresented: $choosing, titleVisibility: .visible) {
+                Button(T("visAll")) { sees = "all"; save() }
+                Button(T("visMe")) { sees = "me"; save() }
+                Button(T("cancel"), role: .cancel) {}
+            } message: { Text(T("visAskT")) }
         }
         .foregroundStyle(Color.paper).environment(\.locale, Locale(identifier: model.spanish ? "es" : "en")).interactiveDismissDisabled(busy)
         .sheet(isPresented: $timing) { DurationWheel(minutes: minutes, live: false) { minutes = $0 } }
         .onAppear { if let d = model.draft { start = Date(timeIntervalSince1970: d.start / 1000); minutes = min(600, max(1, Int((end.timeIntervalSince(start) / 60).rounded()))) } }
     }
     private var line: some View { Rectangle().fill(Color.raised).frame(height: 1) }
+    private func who(_ key: String, _ name: String, _ why: String) -> some View {
+        Button { sees = key } label: {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) { Text(T(name)); Text(T(why)).font(.footnote).foregroundStyle(Color.dim) }.multilineTextAlignment(.leading)
+                Spacer(minLength: 0); Image(systemName: sees == key ? "checkmark.circle.fill" : "circle").font(.title3).foregroundStyle(sees == key ? Color.mint : Color.dim)
+            }.padding(.vertical, 10).frame(minHeight: 54).contentShape(.rect)
+        }.buttonStyle(.plain).accessibilityAddTraits(sees == key ? .isSelected : [])
+    }
     private func number(_ name: String, _ value: String) -> some View { VStack(alignment: .leading, spacing: 2) { Text(name).font(.subheadline).foregroundStyle(Color.dim); Text(value).font(.headline).monospacedDigit() }.frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .combine) }
     private func save() {
         busy = true; problem = nil; typing = false
         Task {
             let name = title.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines)
-            problem = await model.finish(title: name.isEmpty ? T("freeName") : name, hidden: hidden, start: start, end: start.addingTimeInterval(Double(minutes) * 60)); busy = false; if problem == nil { dismiss() }
+            problem = await model.finish(title: name.isEmpty ? T("freeName") : name, hidden: sees != "all", start: start, end: start.addingTimeInterval(Double(minutes) * 60)); busy = false; if problem == nil { dismiss() }
         }
     }
 }
@@ -690,7 +734,7 @@ struct Passed: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
             Text(T(up ? "levelUp" : "passed")).font(.loud(64, .largeTitle)).lineLimit(1).minimumScaleFactor(0.5).padding(.top, 12)
-            if !model.saved.isEmpty { Text(model.saved).font(.body).fixedSize(horizontal: false, vertical: true).padding(.bottom, 6) }
+            if !model.saved.isEmpty { Text(model.saved).font(.body).fixedSize(horizontal: false, vertical: true); Button { model.openHevy() } label: { Label(T("seeHevy"), systemImage: "arrow.up.forward.app").fontWeight(.semibold).frame(minHeight: 44).contentShape(.rect) }.buttonStyle(.plain).padding(.bottom, 2) }
             ForEach(Array(zip(old, new)), id: \.0.key) { a, b in
                 HStack {
                     VStack(alignment: .leading) {

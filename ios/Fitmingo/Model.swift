@@ -28,7 +28,10 @@ struct Overview: Decodable {
 struct Routine: Identifiable { var id: String, title: String, names: [String], titles: [String], json: String }
 
 struct Draft: Codable, Equatable {
-    struct Entry: Codable, Hashable { var type: String, prev: String, a: String, b: String, done: Bool, raw: String? = nil }
+    struct Entry: Codable, Hashable { var type: String, prev: String, a: String, b: String, done: Bool, raw: String? = nil
+        /// Written by the person, and not just what the app proposes.
+        var own: Bool? = nil
+    }
     struct Exercise: Codable, Hashable { var title: String, id: String, sup: Int?, rest: Int, c: Bool, sets: [Entry], only: String? = nil, note: String? = nil, pinned: [String]? = nil, raw: String? = nil }
     var title: String, start: Double, ex: [Exercise], raw: String? = nil, desc: String? = nil
     /// Only for a past workout being edited: how long it was, and whether it is private once that is known.
@@ -94,6 +97,9 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
     @ObservationIgnored private var pictures: [String: UIImage] = [:]
     @ObservationIgnored private var known: [String: About] = [:]
     @ObservationIgnored private var templates: [[String: Any]] = []
+    /// Hevy's exercises, as id and title, and how many of the person's are not among them.
+    @ObservationIgnored private var index: [[String: Any]] = []
+    @ObservationIgnored private var unnamed = 0
     @ObservationIgnored private let store = UserDefaults.standard
     @ObservationIgnored private let signIn = SignIn()
     private static let cache = URL.applicationSupportDirectory.appending(path: "hevy.json")
@@ -143,7 +149,8 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
     private func open() async {
         demo = false
         if let saved = try? Data(contentsOf: Self.cache), let d = try? JSONSerialization.jsonObject(with: saved) as? [String: Any] {
-            workouts = d["workouts"] as? [[String: Any]] ?? []; setRoutines(d["routines"] as? [[String: Any]] ?? [])
+            index = d["index"] as? [[String: Any]] ?? []; unnamed = d["unnamed"] as? Int ?? 0
+            let kept = d["routines"] as? [[String: Any]] ?? []; workouts = tidy(d["workouts"] as? [[String: Any]] ?? [], kept).0; setRoutines(kept)
             draft = store.data(forKey: "draft").flatMap { try? JSONDecoder().decode(Draft.self, from: $0) }
             arrive(); let age = Date.now.timeIntervalSince1970 - (d["at"] as? Double ?? 0); synced = .now - age; if age > 600 { await sync() }
         } else { phase = .loading; await sync() }
@@ -158,19 +165,29 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
             let w = try await Hevy.shared.list("workouts", max: 30) { $0.allSatisfy { ($0["start_time"] as? String ?? "") < limit } }
             let r = try await Hevy.shared.list("routines", max: 10); await askPlan()
             guard !demo, await Hevy.shared.connected else { return }
-            workouts = (try JSONSerialization.jsonObject(with: w) as? [[String: Any]] ?? []).map(Self.slim)
-            setRoutines(try JSONSerialization.jsonObject(with: r) as? [[String: Any]] ?? []); synced = .now; stamp += 1; saveCache(); notice = ""; arrive()
+            let past = (try JSONSerialization.jsonObject(with: w) as? [[String: Any]] ?? []).map(Self.slim), mine = try JSONSerialization.jsonObject(with: r) as? [[String: Any]] ?? []
+            var (named, missing) = tidy(past, mine)
+            if missing > unnamed || index.isEmpty && missing > 0, let data = try? await Hevy.shared.list("exercise_templates", max: 20, size: 100), let all = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] {
+                index = all.map { $0.filter { ["id", "title"].contains($0.key) } }; (named, missing) = tidy(past, mine); unnamed = missing
+            }
+            guard !demo, await Hevy.shared.connected else { return }
+            workouts = named; setRoutines(mine); synced = .now; stamp += 1; saveCache(); notice = ""; arrive()
         } catch let e as HevyError {
             if e.status == 401 { forget(); overview = nil; notice = T("signedOut"); phase = .landing }
             else if overview != nil { notice = T(e.status == -1 ? "offline" : e.status == 429 ? "rate" : "stale") }
             else { phase = .failed(T(e.status == 429 ? "rate" : "loadFail")) }
         } catch { if overview == nil { phase = .failed(T("loadFail")) } }
     }
+    /// Gives every exercise the title that goes with its id. entitle in bridge.js says why.
+    private func tidy(_ past: [[String: Any]], _ routines: [[String: Any]]) -> ([[String: Any]], Int) {
+        let got = (try? JSONSerialization.jsonObject(with: Data(script.string("entitle", [Self.string(past), Self.string(routines), Self.string(index)]).utf8))) as? [String: Any]
+        return (got?["workouts"] as? [[String: Any]] ?? past, got?["missing"] as? Int ?? 0)
+    }
     /// One of the characters, also before signing in.
     func cast(_ key: String) -> Phone.Person? { let all: [Phone.Person]? = script.decode("people"); return all?.first { $0.key == key } }
     /// Hevy no longer gives access: its data cannot stay on this phone.
     private func forget() {
-        try? FileManager.default.removeItem(at: Self.cache); store.removeObject(forKey: "hevyPaid"); workouts = []; setRoutines([])
+        try? FileManager.default.removeItem(at: Self.cache); store.removeObject(forKey: "hevyPaid"); workouts = []; index = []; unnamed = 0; setRoutines([])
         Snapshot.clear(); WidgetCenter.shared.reloadAllTimelines()
     }
     /// Back in the app: what changed in Hevy meanwhile shows here too.
@@ -200,7 +217,7 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
     }
     static func string(_ value: Any) -> String { (try? JSONSerialization.data(withJSONObject: value)).map { String(decoding: $0, as: UTF8.self) } ?? "null" }
     private func saveCache() {
-        guard !demo, let data = try? JSONSerialization.data(withJSONObject: ["at": Date.now.timeIntervalSince1970, "workouts": workouts, "routines": rawRoutines]) else { return }
+        guard !demo, let data = try? JSONSerialization.data(withJSONObject: ["at": Date.now.timeIntervalSince1970, "workouts": workouts, "routines": rawRoutines, "index": index, "unnamed": unnamed]) else { return }
         try? FileManager.default.createDirectory(at: .applicationSupportDirectory, withIntermediateDirectories: true)
         try? data.write(to: Self.cache, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
     }
@@ -234,7 +251,7 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
         if !demo {
             await Hevy.shared.signOut(); draft = nil; try? FileManager.default.removeItem(at: Self.cache); store.removeObject(forKey: "profile"); store.removeObject(forKey: "hevyPaid"); Snapshot.clear(); WidgetCenter.shared.reloadAllTimelines()
         }
-        Diary.shared.wipe(); skipRest(); editing = nil; catalog = []; catalogNote = ""; templates = []; demo = false; draft = nil; overview = nil; workouts = []; routines = []; notice = ""; phase = .loading; await launch()
+        Diary.shared.wipe(); skipRest(); editing = nil; catalog = []; catalogNote = ""; templates = []; index = []; unnamed = 0; demo = false; draft = nil; overview = nil; workouts = []; routines = []; notice = ""; phase = .loading; await launch()
     }
 
     // MARK: training
@@ -290,7 +307,7 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
         let kept = workouts.first { $0["id"] as? String == id }
         if demo { return Self.string(kept ?? [:]) }
         let got = try JSONSerialization.jsonObject(with: try await Hevy.shared.call("workouts/\(id)")) as? [String: Any] ?? [:]
-        return Self.string(got["workout"] as? [String: Any] ?? got)
+        return script.string("named", [Self.string(got["workout"] as? [String: Any] ?? got)])
     }
     private func why(_ error: Error) -> String { let s = (error as? HevyError)?.status; return T(s == 401 ? "signedOut" : s == 404 ? "fixGone" : s == 429 ? "rate" : s == -1 ? "offline" : "fixLoad") }
     func shareText(workout id: String) -> String { workouts.first { $0["id"] as? String == id }.map { script.string("shareText", [Self.string($0), true]) } ?? "" }

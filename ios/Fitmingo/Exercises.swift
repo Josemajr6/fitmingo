@@ -69,6 +69,8 @@ struct Detail: Decodable {
     struct Row: Decodable, Hashable { var title: String, value: String, sub: String }
     struct Session: Decodable, Hashable { var title: String, date: String, sets: [Row] }
     var metrics: [Metric], records: [Row], sets: [Row], sessions: [Session]
+    /// Why there is nothing to show, when there is not.
+    var none: String
 }
 
 struct ExercisePage: View {
@@ -108,7 +110,7 @@ struct ExercisePage: View {
     }
     @ViewBuilder private var history: some View {
         let list = data?.sessions ?? []
-        if list.isEmpty { Text(T("noHist")).foregroundStyle(Color.dim) }
+        if list.isEmpty { Text(data?.none ?? "").foregroundStyle(Color.dim) }
         LazyVStack(alignment: .leading, spacing: 26) {
             ForEach(Array(list.enumerated()), id: \.offset) { _, s in
                 VStack(alignment: .leading, spacing: 4) {
@@ -153,7 +155,7 @@ private struct Summary: View {
                     }
                 }.card()
             }
-        } else if data != nil { Text(T("noHist")).foregroundStyle(Color.dim) }
+        } else if let data { Text(data.none).foregroundStyle(Color.dim) }
     }
     private func row(_ r: Detail.Row) -> some View { HStack(alignment: .firstTextBaseline) { VStack(alignment: .leading, spacing: 2) { Text(r.title); Text(r.sub).font(.caption).foregroundStyle(Color.dim) }; Spacer(); Text(r.value).fontWeight(.semibold).monospacedDigit() }.accessibilityElement(children: .combine) }
     private func chart(_ m: Detail.Metric) -> some View {

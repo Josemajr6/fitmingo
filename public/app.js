@@ -39,7 +39,7 @@
   const expired = () => { ['sc_data', 'sc_refreshed'].forEach(k => store(k, null)); S.workouts = []; S.routines = []; S.session.connected = false; landing(T('signedOut')); };
   async function boot(force) {
     const kept = load('sc_data'); S.demo = false; S.notice = ''; if (!kept) waiting();
-    try { await sync(force); } catch (e) { if (e.status === 401) return expired(); if (!kept) return failed(e); S.workouts = kept.workouts; S.routines = kept.routines; S.notice = T(e.status ? 'stale' : 'offline'); }
+    try { await sync(force); } catch (e) { if (e.status === 401) return expired(); if (!kept) return failed(e); App.restore(kept); S.notice = T(e.status ? 'stale' : 'offline'); }
     const d = load('sc_draft'), p = S.profile; S.draft = d && d.ex && d.ex.every(x => 'only' in x) ? d : null; if (!(p && p.bw && p.sex)) { landing(''); return App.settings(true); } App.arrive();
   }
   /* Everything kept in this browser about the account. Language and alert choices stay. */
