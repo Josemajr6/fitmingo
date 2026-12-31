@@ -1,0 +1,52 @@
+# Dishes USDA does not have, worked out from their ingredients.
+# Spanish | English | usual portion in g | weight once cooked in g | ingredient: grams, taken from the table by its Spanish name or from USDA by id.
+# 789890 is wheat flour. Breadcrumbs count as bread times 1.5, since they have no water.
+Tortilla de patatas|Spanish potato omelette|150|820|Patata cocida:450;Huevo cocido:250;Cebolla:80;Aceite de oliva:40
+Fabada asturiana|Asturian bean stew|350|1750|Alubias blancas cocidas:1100;Chorizo cocinado:150;Morcilla:120;Beicon:80;Aceite de oliva:15
+Cocido madrileño|Madrid chickpea stew|450|2380|Garbanzos cocidos:600;Filete de ternera:200;Chorizo cocinado:100;Morcilla:80;Pollo asado:150;Patata cocida:250;Zanahoria:100;Repollo:200;Pasta cocida:200
+Lentejas con chorizo|Lentils with chorizo|350|1750|Lentejas cocidas:900;Chorizo cocinado:150;Patata cocida:250;Zanahoria:100;Cebolla:80;Aceite de oliva:20
+Lentejas con verduras|Lentils with vegetables|350|1750|Lentejas cocidas:900;Patata cocida:250;Zanahoria:150;Cebolla:100;Pimiento verde:80;Aceite de oliva:30
+Garbanzos con espinacas|Chickpeas with spinach|300|880|Garbanzos cocidos:500;Espinacas:300;Pan blanco:40;Aceite de oliva:40
+Salmorejo|Salmorejo|250|1430|Tomate:1000;Pan blanco:200;Aceite de oliva:150;Huevo cocido:50;Jamón serrano:30
+Ajoblanco|Cold almond soup|250|1500|Almendras:200;Pan blanco:150;Aceite de oliva:150
+Huevos rotos con jamón|Broken eggs with ham|300|450|Patatas fritas:300;Huevo frito:100;Jamón serrano:50
+Patatas bravas|Spicy fried potatoes|200|380|Patatas fritas:300;Salsa de tomate:60;Mayonesa:20
+Patatas alioli|Potatoes with aioli|180|500|Patata cocida:400;Mayonesa:100
+Ensaladilla rusa|Potato and tuna salad|200|1050|Patata cocida:500;Zanahoria:100;Guisantes:80;Huevo cocido:100;Atún al natural:120;Mayonesa:150
+Pan con tomate|Tomato bread|110|108|Pan blanco:60;Tomate:40;Aceite de oliva:8
+Tostada con tomate y jamón|Toast with tomato and ham|130|133|Pan blanco:60;Tomate:40;Aceite de oliva:8;Jamón serrano:25
+Tostada con aguacate|Avocado toast|110|110|Pan blanco:60;Aguacate:50
+Tostada con mantequilla y mermelada|Toast with butter and jam|90|90|Pan blanco:60;Mantequilla:10;Mermelada:20
+Bocadillo de jamón serrano|Serrano ham sandwich|190|188|Pan blanco:100;Jamón serrano:50;Tomate:30;Aceite de oliva:8
+Bocadillo de tortilla de patatas|Spanish omelette sandwich|220|220|Pan blanco:100;Tortilla de patatas:120
+Bocadillo de lomo|Pork loin sandwich|200|198|Pan blanco:100;Asado de cerdo:90;Aceite de oliva:8
+Bocadillo de calamares|Fried squid sandwich|210|210|Pan blanco:100;Calamares fritos:110
+Bocadillo de chorizo|Chorizo sandwich|150|150|Pan blanco:100;Chorizo cocinado:50
+Bocadillo de queso|Cheese sandwich|150|150|Pan blanco:100;Queso gouda:50
+Sándwich mixto|Ham and cheese toastie|120|120|Pan blanco:60;Jamón cocido:30;Queso gouda:25;Mantequilla:5
+Arroz a la cubana|Cuban-style rice|400|460|Arroz blanco cocido:250;Huevo frito:50;Salsa de tomate:100;Plátano:60
+Fideuá|Seafood noodles|300|560|Pasta cocida:380;Calamares fritos:40;Gambas cocidas:60;Tomate:40;Aceite de oliva:20
+Pulpo a la gallega|Galician-style octopus|200|315|Pulpo:150;Patata cocida:150;Aceite de oliva:15
+Gambas al ajillo|Garlic shrimp|150|220|Gambas (crudas):200;Aceite de oliva:40;Ajo:10
+Escalivada|Roasted vegetables|180|550|Berenjena:300;Pimiento rojo:300;Cebolla:100;Aceite de oliva:30
+Menestra de verduras|Mixed cooked vegetables|250|660|Guisantes:150;Alcachofas:150;Zanahoria:150;Judías verdes:200;Aceite de oliva:20
+Judías verdes con patata|Green beans with potato|300|620|Judías verdes:300;Patata cocida:300;Aceite de oliva:20
+Migas|Fried breadcrumbs with chorizo|250|600|Pan blanco:300;Chorizo cocinado:80;Beicon:50;Aceite de oliva:60
+San Jacobo|Breaded ham and cheese|150|270|Jamón cocido:100;Queso gouda:60;789890:10;Huevo (crudo):40;Pan blanco:60;Aceite de oliva:25
+Cachopo|Breaded beef with ham and cheese|300|600|Filete de ternera:300;Jamón serrano:60;Queso gouda:60;Huevo (crudo):60;Pan blanco:90;789890:20;Aceite de oliva:50
+Filete empanado|Breaded beef fillet|180|230|Filete de ternera:150;Huevo (crudo):25;Pan blanco:50;Aceite de oliva:25
+Pechuga de pollo empanada|Breaded chicken breast|180|230|Pechuga de pollo a la plancha:150;Huevo (crudo):25;Pan blanco:50;Aceite de oliva:20
+Pollo al ajillo|Garlic chicken|200|205|Pollo asado:180;Aceite de oliva:15;Ajo:10
+Crema de calabacín|Zucchini soup|300|1050|Calabacín:600;Patata cocida:150;Cebolla:80;Queso crema:40;Aceite de oliva:20
+Sopa de ajo|Garlic soup|300|1050|Pan blanco:100;Huevo cocido:100;Jamón serrano:40;Aceite de oliva:40;Ajo:10
+Macarrones con chorizo|Pasta with chorizo|300|940|Pasta cocida:600;Salsa de tomate:200;Chorizo cocinado:100;Queso parmesano:40
+Pasta con atún|Tuna pasta|300|480|Pasta cocida:300;Atún al natural:80;Salsa de tomate:100
+Pasta al pesto|Pasta with pesto|300|300|Pasta cocida:250;Aceite de oliva:20;Queso parmesano:15;Nueces:10
+Canelones de carne|Meat cannelloni|300|1050|Pasta cocida:250;Carne picada de ternera hecha:220;Leche entera:400;789890:35;Mantequilla:35;Queso gouda:50;Salsa de tomate:80
+Berenjena rellena de carne|Stuffed eggplant with meat|300|1000|Berenjena:600;Carne picada de ternera hecha:200;Cebolla:80;Tomate:100;Queso gouda:60;Aceite de oliva:20
+Empanada gallega|Galician tuna pie|150|1500|789890:500;Aceite de oliva:150;Cebolla:400;Pimiento rojo:150;Salsa de tomate:200;Atún al natural:250;Huevo (crudo):50
+Ensalada mixta|Mixed salad|250|250|Lechuga:80;Tomate:80;Cebolla:20;Huevo cocido:25;Atún al natural:30;Aceitunas:10;Aceite de oliva:10
+Bol de poke|Poke bowl|450|455|Arroz blanco cocido:200;Salmón (crudo):100;Aguacate:50;Pepino:50;Edamame:40;Salsa de soja:15
+Batido de proteínas|Protein shake|280|280|Proteína en polvo:30;Leche semidesnatada:250
+Yogur con granola|Yogurt with granola|170|165|Yogur natural:125;Granola:40
+Leche con cereales|Milk with cereal|240|240|Leche semidesnatada:200;Copos de maíz:40

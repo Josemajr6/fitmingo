@@ -113,10 +113,18 @@ for line in rows.strip().splitlines():
     p, c, t = (max(0, n.get(k, 0)) for k in ('203', '205', '204')); kcal = n.get('208') or n.get('958') or n.get('957') or 4 * p + 4 * c + 9 * t
     out.append([es, en, round(kcal), round(p, 1), round(c, 1), round(t, 1), int(g)])
     if '203' not in n or '204' not in n or abs(kcal - (4 * p + 4 * c + 9 * t)) > max(25, kcal * .3): print('check', en, f['description'], n.get('203'), n.get('205'), n.get('204'), kcal)
-# Dishes USDA only has in a different version, worked out from their ingredients: grams of each one, oil as pure fat.
+# Dishes USDA does not have, worked out from their ingredients.
 by = {r[0]: r for r in out}
-for es, en, g, parts in [('Tortilla de patatas', 'Spanish potato omelette', 150, {'Patata cocida': 450, 'Huevo cocido': 250, 'Cebolla': 80, None: 40})]:
-    w = sum(parts.values()); v = [sum((by[k][c] if k else (884, 0, 0, 100)[c - 2]) * m for k, m in parts.items()) / w for c in (2, 3, 4, 5)]
-    out.append([es, en, round(v[0])] + [round(x, 1) for x in v[1:]] + [g])
-text = '/* Per 100 g: [Spanish, English, kcal, protein, carbs, fat, usual portion in g]. Source: USDA FoodData Central, public domain. Made by tools/build_foods.py. */\nvar FOODS = [\n' + ',\n'.join(json.dumps(r, ensure_ascii=False) for r in out) + '\n];\n'
+def ingredient(name):
+    if not name.isdigit(): return by[name][2:6]
+    n = {str(x.get('number') or x.get('nutrientNumber') or x.get('nutrient', {}).get('number')): x.get('amount', x.get('value')) for x in found[int(name)]['foodNutrients']}
+    p, c, t = (n.get(k) or 0 for k in ('203', '205', '204')); return [n.get('208') or n.get('958') or n.get('957') or 4 * p + 4 * c + 9 * t, p, c, t]
+for line in pathlib.Path(__file__).with_name('recipes.txt').read_text().splitlines():
+    if not line or line[0] == '#': continue
+    es, en, g, w, parts = line.split('|'); parts = [x.split(':') for x in parts.split(';')]
+    v = [sum(ingredient(k)[c] * float(m) for k, m in parts) / float(w) for c in range(4)]
+    row = [es, en, round(v[0])] + [round(x, 1) for x in v[1:]] + [int(g)]; out.append(row); by[es] = row
+for at in (0, 1):
+    seen = [r[at] for r in out]; print('repeated names:', sorted({x for x in seen if seen.count(x) > 1}))
+text = '/* Per 100 g: [Spanish, English, kcal, protein, carbs, fat, usual portion in g]. Source: USDA FoodData Central, public domain; dishes in tools/recipes.txt are worked out from their ingredients. Made by tools/build_foods.py. */\nvar FOODS = [\n' + ',\n'.join(json.dumps(r, ensure_ascii=False) for r in out) + '\n];\n'
 (pathlib.Path(__file__).parent.parent / 'public/foods.js').write_text(text); print(len(out), 'foods; missing', missing)

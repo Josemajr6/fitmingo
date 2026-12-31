@@ -176,3 +176,119 @@
 2710610|Cerveza sin alcohol|Alcohol-free beer|330
 2710688|Vino tinto|Red wine|150
 2710689|Vino blanco|White wine|150
+2710186|Aceite de oliva|Olive oil|10
+2710192|Aceite de girasol|Sunflower oil|10
+2709270|Sandía|Watermelon|300
+2709231|Cerezas|Cherries|120
+2709265|Ciruela|Plum|70
+2709221|Albaricoque|Apricot|40
+2709235|Higos|Figs|100
+2709203|Dátiles|Dates|30
+2709212|Pasas|Raisins|30
+2709281|Frambuesas|Raspberries|100
+2709273|Moras|Blackberries|100
+2709267|Granada|Pomegranate|150
+2709246|Papaya|Papaya|150
+2709259|Caqui|Persimmon|170
+2709168|Limón|Lemon|60
+2709165|Pomelo|Grapefruit|200
+2707500|Coco|Coconut|40
+2709852|Judías verdes|Green beans|150
+2709962|Guisantes|Green peas|120
+2709766|Alcachofas|Artichokes|120
+2709834|Espárragos|Asparagus|120
+2709897|Coliflor|Cauliflower|150
+2709929|Berenjena|Eggplant|150
+2709773|Repollo|Cabbage|100
+2709770|Remolacha|Beet|80
+2709910|Maíz|Corn|80
+2709935|Puerro|Leek|80
+2709575|Acelgas|Chard|150
+2709692|Calabaza|Pumpkin|150
+2709976|Pimiento verde|Green pepper|80
+2709932|Ajo|Garlic|5
+2710097|Pepinillos|Pickles|30
+2708409|Arroz integral cocido|Brown rice, cooked|180
+2708398|Gachas de avena|Oatmeal porridge|250
+2708461|Granola|Granola|50
+2707616|Pan de pita|Pita bread|60
+2707755|Pan de centeno|Rye bread|60
+2707599|Tostada|Toast|40
+2707684|Bagel|Bagel|95
+2708162|Tortitas de arroz|Rice cakes|18
+2708132|Galletas saladas|Crackers|25
+2707971|Galletas maría|Marie biscuits|30
+2707435|Tofu|Tofu|120
+2707512|Cacahuetes|Peanuts|30
+2707502|Avellanas|Hazelnuts|25
+2707582|Pipas de girasol|Sunflower seeds|25
+2707504|Frutos secos|Mixed nuts|30
+2707587|Tahini|Tahini|15
+2705410|Bebida de almendras|Almond milk|250
+2705394|Kéfir|Kefir|200
+2705426|Yogur de frutas|Fruit yogurt|125
+2705592|Nata|Cream|20
+2705597|Nata para montar|Heavy cream|20
+2705764|Queso en lonchas|Sliced cheese|20
+2705717|Queso gouda|Gouda cheese|30
+2705716|Queso de cabra|Goat cheese|30
+2705705|Queso azul|Blue cheese|30
+2705708|Queso brie|Brie|30
+2705760|Queso crema|Cream cheese|25
+2705750|Requesón|Ricotta|60
+2710731|Proteína en polvo|Whey protein powder|30
+2708124|Barrita de proteínas|Protein bar|60
+2707205|Huevos revueltos|Scrambled eggs|120
+2706173|Morcilla|Blood sausage|60
+2706182|Mortadela|Mortadella|40
+2706155|Paté|Liver pâté|30
+2705912|Conejo|Rabbit|180
+2706139|Pato asado|Roast duck|180
+2705854|Carne picada de ternera hecha|Ground beef, cooked|150
+2706313|Merluza al horno|Baked hake|160
+2706314|Merluza a la plancha|Grilled hake|160
+2706316|Merluza frita|Fried hake|160
+2706293|Sardinas|Sardines|90
+2706232|Anchoas|Anchovies|15
+2706268|Caballa en lata|Canned mackerel|80
+2706265|Caballa a la plancha|Grilled mackerel|150
+2706304|Trucha a la plancha|Grilled trout|160
+2706301|Pez espada|Swordfish|160
+2706331|Pulpo|Octopus|150
+2706338|Almejas|Clams|100
+2706363|Gambas cocidas|Boiled shrimp|100
+2706344|Cangrejo|Crab|100
+2706568|Palitos de cangrejo|Crab sticks|60
+2706508|Croquetas de jamón|Ham croquettes|140
+2706545|Croquetas de pollo|Chicken croquettes|140
+2706467|Albóndigas en salsa|Meatballs in sauce|200
+2708570|Tamal|Tamale|150
+2706463|Ceviche|Ceviche|200
+2708608|Pupusa|Pupusa|120
+2708724|Pan bao|Bao bun|90
+2705682|Natillas|Custard|125
+2710355|Turrón|Nougat|30
+2708053|Hojaldre|Puff pastry|60
+2709314|Sorbete|Sorbet|100
+2710320|Polo|Popsicle|70
+2710359|Gominolas|Gummy candy|30
+2710289|Crema de cacao y avellanas|Chocolate hazelnut spread|20
+2710301|Mermelada|Jam|20
+2707442|Salsa de soja|Soy sauce|10
+2705472|Leche con cacao|Hot chocolate|250
+2710506|Té con leche|Tea with milk|250
+2710502|Té|Tea|250
+2710603|Horchata|Horchata|250
+2710542|Refresco de cola zero|Diet cola|330
+2710551|Refresco de naranja|Orange soda|330
+2710538|Tónica|Tonic water|200
+2710756|Bebida energética|Energy drink|250
+2709319|Zumo de manzana|Apple juice|250
+2710621|Sidra|Hard cider|250
+2710695|Sangría|Sangria|250
+2710633|Gin-tonic|Gin and tonic|300
+2710660|Ron con cola|Rum and cola|300
+2710700|Whisky|Whiskey|50
+2710703|Ron|Rum|50
+2710702|Ginebra|Gin|50
+2710623|Licor|Liqueur|40
