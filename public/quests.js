@@ -236,5 +236,6 @@
   const trainer = t => { const h = kept.hires; if (h) { const x = h.filter(y => y[0] <= t).pop(); return x ? x[1] : 'tito'; } return kept.coach || 'tito'; };
   /* A mission that asks for less work: nobody laughs at lighter sets then. */
   const easyWeek = () => !!kept.active && kept.active.goals.some(g => g.k === 'easy');
-  Object.assign(Bridge, { trainer, easyWeek, quests, questAct, questDemo, questSession, questMail, look });
+  let called = null, said = -1; const prizeName = (part, i) => { if (said !== Lang.cur) { said = Lang.cur; called = prizes(read('')); } const p = called.find(x => x.part === part && x.value === i); return p ? p.name : ''; };
+  Object.assign(Bridge, { prizeName, trainer, easyWeek, quests, questAct, questDemo, questSession, questMail, look });
 })();
