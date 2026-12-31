@@ -87,9 +87,11 @@ import SwiftUI
 
 /// When a message was sent, the way a phone says it.
 @MainActor private func sent(_ d: Date, clock: Bool = true) -> String {
-    let c = Calendar.current, l = Locale(identifier: Model.shared.spanish ? "es" : "en")
+    let c = Calendar.current, l = Locale(identifier: Model.shared.spanish ? "es_ES" : "en_GB")
     if c.isDateInToday(d) { return clock ? d.formatted(Date.FormatStyle(date: .omitted, time: .shortened).locale(l)) : T("today") }
-    return c.isDateInYesterday(d) ? T("yesterday") : d.formatted(Date.FormatStyle().day().month(.abbreviated).locale(l))
+    if c.isDateInYesterday(d) { return T("yesterday") }
+    if let n = c.dateComponents([.day], from: c.startOfDay(for: d), to: c.startOfDay(for: .now)).day, n < 7 { let w = d.formatted(Date.FormatStyle().weekday(.wide).locale(l)); return w.prefix(1).uppercased() + w.dropFirst() }
+    return d.formatted(Date.FormatStyle().day().month(.abbreviated).locale(l))
 }
 
 /// The messages app is the one light screen: white bars, square bubbles, indigo ink.

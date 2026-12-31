@@ -15,12 +15,12 @@ window.App = (function () {
   /* ---------- language: the device's, unless one was picked by hand ---------- */
   const device = () => /^es\b/i.test((navigator.languages && navigator.languages[0]) || navigator.language || '') ? 0 : 1;
   function setLanguage(pick) { if (pick !== undefined) store('sc_lang', pick); const l = load('sc_lang'); Lang.cur = l == null ? device() : l; document.documentElement.lang = Lang.cur ? 'en' : 'es'; }
-  setLanguage(); const locale = () => Lang.cur ? 'en' : 'es';
+  setLanguage(); const locale = () => Lang.cur ? 'en' : 'es', day = () => Lang.cur ? 'en-GB' : 'es'; /* 19 Dec and 17:47, as everywhere else in the app */
 
   /* ---------- numbers and dates ---------- */
   const n = v => Math.round(v).toLocaleString(locale()), num = v => (Math.round(v * 10) / 10).toLocaleString(locale(), { maximumFractionDigits: 1 }), unit = () => S.profile && S.profile.unit === 'lb' ? 'lb' : 'kg';
   const parse = s => { const v = parseFloat(String(s).replace(',', '.')); return isFinite(v) && v >= 0 ? v : null; };
-  const words = (t, o) => new Date(t).toLocaleDateString(locale(), o), hour = t => new Date(t).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' });
+  const words = (t, o) => new Date(t).toLocaleDateString(day(), o), hour = t => new Date(t).toLocaleTimeString(day(), { hour: '2-digit', minute: '2-digit' });
   const clock = ms => { const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), p = x => String(x).padStart(2, '0'); return h ? `${h}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}` : `${Math.floor(s / 60)}:${p(s % 60)}`; };
   const midnight = (t, days) => { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + (days || 0)); return +d; };
   /* For <input type=datetime-local>, which has no time zone. */
@@ -78,7 +78,7 @@ window.App = (function () {
   const meter = (value, color) => `<span class="bar"${color ? ` style="--c:${color}"` : ''}><i style="width:${Math.max(0, Math.min(1, value)) * 100}%"></i></span>`;
   const note = text => text ? `<div class="note" role="alert">${esc(text)}</div>` : '';
   /* An exercise as a still picture; the first frame of its animation. Painted when it scrolls into view. */
-  const about = title => JSON.parse(Bridge.about(title)), figure = (title, size) => { const a = about(title).art; return `<canvas class="fig" style="--s:${size}px" width="${size * 2}" height="${size * 2}" ${a ? `data-art="${a}"` : ''} aria-hidden="true"></canvas>`; };
+  const about = title => JSON.parse(Bridge.about(title)), figure = (title, size) => { const x = about(title), a = x.art; return !a ? `<span class="fig bare" style="--s:${size}px" aria-hidden="true">${icon('train')}</span>` : `<canvas class="fig" style="--s:${size}px" width="${size * 2}" height="${size * 2}" data-art="${a}" aria-hidden="true"></canvas>`; };
   const seen = new IntersectionObserver(list => { for (const e of list) if (e.isIntersecting) { seen.unobserve(e.target); const c = e.target, i = new Image(); i.onload = () => { const g = c.getContext('2d'), k = Math.min(c.width / i.width, c.height / i.height); g.drawImage(i, (c.width - i.width * k) / 2, (c.height - i.height * k) / 2, i.width * k, i.height * k); }; i.src = `/moves/${c.dataset.art}.webp`; } }, { rootMargin: '200px' });
   const watch = el => el.querySelectorAll('canvas[data-art]').forEach(c => seen.observe(c));
   let loops = 0;

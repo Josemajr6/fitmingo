@@ -72,7 +72,7 @@ import UserNotifications
             try? await Task.sleep(for: .seconds(1)); guard !Task.isCancelled else { return }
             center.removePendingNotificationRequests(withIdentifiers: ["live"])
             let model = Model.shared; guard training, let d = model.draft, await center.notificationSettings().authorizationStatus == .authorized, !Task.isCancelled else { return }
-            let since = Date(timeIntervalSince1970: d.start / 1000).formatted(Date.FormatStyle(date: .omitted, time: .shortened).locale(Locale(identifier: model.spanish ? "es" : "en")))
+            let since = Date(timeIntervalSince1970: d.start / 1000).formatted(Date.FormatStyle(date: .omitted, time: .shortened).locale(Locale(identifier: model.spanish ? "es_ES" : "en_GB")))
             await add("live", from: "desk", title: d.title, text: T("p_live", ["h": since]), at: .now + 3600)
         }
     }
