@@ -107,6 +107,8 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
     private init() {
         let es = UserDefaults.standard.object(forKey: "spanish") as? Bool ?? Self.phoneSpanish
         spanish = es; script = Script(spanish: es)
+        let code = script.sculpture
+        Foundation.Thread.detachNewThread { Sculptor.shared.warmUp(code); DispatchQueue.main.async { Model.shared.sculpted = true } }
     }
 
     /// The language of the phone. Phones in neither language get English.
@@ -115,14 +117,30 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
     var language: Bool? { store.object(forKey: "spanish") as? Bool }
     func setLanguage(_ pick: Bool?) { let es = pick ?? Self.phoneSpanish; spanish = es; store.set(pick, forKey: "spanish"); script.call("lang", [es ? 0 : 1]); known = [:]; catalog = []; setRoutines(rawRoutines); if overview != nil { compute() } }
 
+    /// The characters can be modelled. Until then only their background shows, so the app never waits for them.
+    private(set) var sculpted = false
+
     /// Avatars are drawn once per look and size.
     func avatar(_ face: FaceParts?, bare: Bool = false, size: Int = 256, close: String = "") -> UIImage {
         let key = (face.map(json) ?? "coach") + "\(bare)\(size)\(close)"
         if let hit = pictures[key] { return hit }
+        guard sculpted else { return bare ? UIImage() : script.backdrop(face.map(json), size: size, close: close).map { UIImage(cgImage: $0) } ?? UIImage() }
         if pictures.count > 300 { pictures = [:] }
         let image = script.avatar(face.map(json), size: size, bare: bare, close: close).map { UIImage(cgImage: $0) } ?? UIImage()
         pictures[key] = image; return image
     }
+
+    /// The same picture without holding up the screen, for the long lists of the creator.
+    func avatar(later face: FaceParts, size: Int, close: String) async -> UIImage {
+        let key = json(face) + "false\(size)\(close)"
+        if let hit = pictures[key] { return hit }
+        let work = script.model(json(face), size: size, close: close)
+        guard sculpted, let image = await Task.detached(priority: .userInitiated, operation: { work().map { UIImage(cgImage: $0) } }).value else { return avatar(face, size: size, close: close) }
+        pictures[key] = image; return image
+    }
+
+    /// Not kept: it is drawn again while a finger turns the head.
+    func avatar(_ face: FaceParts, turn: Double) -> UIImage { script.avatar(json(face), size: 400, turn: turn).map { UIImage(cgImage: $0) } ?? UIImage() }
 
     func about(_ title: String) -> About {
         if let hit = known[title] { return hit }

@@ -226,7 +226,7 @@ private struct FaceEditor: View {
         VStack(alignment: .leading, spacing: 14) {
             if reference != nil { Text(T("fromPhoto")).font(.subheadline).foregroundStyle(Color.dim).padding(.horizontal, 20) }
             HStack(alignment: .bottom, spacing: -28) {
-                Face(face: seen, size: 200)
+                TurningFace(face: seen)
                 if let reference { Image(uiImage: reference).resizable().frame(width: 84, height: 84).clipShape(.circle).overlay(Circle().stroke(Color.night, lineWidth: 4)).accessibilityLabel(T("photoT")) }
                 Spacer()
                 Button { face = model.script.decode("random") ?? face; if let need = now?.needs, face[need] == 0 { part = need } } label: { Label(T("shuffle"), systemImage: "dice.fill").font(.subheadline.weight(.semibold)).padding(.horizontal, 14).frame(height: 44).background(Color.raised, in: .capsule) }.sensoryFeedback(.impact, trigger: face)
@@ -246,7 +246,7 @@ private struct FaceEditor: View {
                         Button { if let shut { want = shut } else { face[part] = i } } label: {
                             Group {
                                 if let c = now?.colors, c.indices.contains(i) { if c[i].isEmpty { Circle().strokeBorder(Color.dim, lineWidth: 2).overlay { Image(systemName: "slash.circle").foregroundStyle(Color.dim) } } else { Circle().fill(Color(hex: c[i])) } }
-                                else { Image(uiImage: model.avatar(seen.merging([part: i]) { $1 }, size: 300, close: part)).resizable().clipShape(.circle) }
+                                else { Option(face: seen.merging([part: i]) { $1 }, part: part) }
                             }.aspectRatio(1, contentMode: .fit).padding(4).opacity(shut == nil ? 1 : 0.45).overlay(Circle().stroke(face[part] == i ? Color.paper : .clear, lineWidth: 3))
                                 .overlay(alignment: .bottomTrailing) { if shut != nil { Image(systemName: "lock.fill").font(.caption.weight(.bold)).frame(width: 26, height: 26).background(Color.raised, in: .circle) } }
                         }.accessibilityLabel("\(now?.name ?? ""), \(T("option", ["n": i + 1]))\(shut == nil ? "" : ", " + T("pz_lock"))").accessibilityAddTraits(face[part] == i ? .isSelected : [])
@@ -256,5 +256,30 @@ private struct FaceEditor: View {
             HStack(spacing: 10) { Button(T("cancel")) { dismiss() }.buttonStyle(Big(fill: .raised, ink: .paper)); Button(T("done")) { done(face); dismiss() }.buttonStyle(Big()) }.padding(.horizontal, 20)
         }.padding(.vertical, 16).background(Color.night).foregroundStyle(Color.paper)
             .sheet(item: $want) { PrizeSheet(prize: $0).presentationDetents([.height(430)]).presentationBackground(Color.card) }
+    }
+}
+
+/// One choice of the creator, drawn when it comes into view.
+private struct Option: View {
+    let face: FaceParts, part: String
+    @State private var image: UIImage?
+    var body: some View {
+        let model = Model.shared
+        ZStack { Circle().fill(Color.raised); if let image { Image(uiImage: image).resizable().clipShape(.circle) } }
+            .task(id: "\(face)\(part)\(model.sculpted)") { let i = await model.avatar(later: face, size: 300, close: part); if !Task.isCancelled { image = i } }
+    }
+}
+
+/// The character in the creator. A finger turns the head, and it comes back on its own.
+private struct TurningFace: View {
+    let face: FaceParts
+    @State private var turn: Double?
+    @State private var back: Task<Void, Never>?
+    var body: some View {
+        let model = Model.shared
+        Image(uiImage: turn.map { model.avatar(face, turn: $0) } ?? model.avatar(face, size: 400)).resizable().frame(width: 200, height: 200).clipShape(.circle).contentShape(.circle).accessibilityHidden(true)
+            .gesture(DragGesture(minimumDistance: 4).onChanged { v in back?.cancel(); turn = max(-0.6, min(0.6, 0.2 + v.translation.width / 170)) }.onEnded { _ in
+                back = Task { while let t = turn, abs(t - 0.2) > 0.02, !Task.isCancelled { turn = 0.2 + (t - 0.2) * 0.8; try? await Task.sleep(for: .milliseconds(16)) }; if !Task.isCancelled { turn = nil } }
+            })
     }
 }
