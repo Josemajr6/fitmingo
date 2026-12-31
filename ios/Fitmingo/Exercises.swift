@@ -180,8 +180,7 @@ private struct Summary: View {
                 }
                 .chartXSelection(value: $picked).chartYScale(domain: 0...((list.map(\.v).max() ?? 1) * 1.12))
                 .chartYAxis { AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) { AxisGridLine().foregroundStyle(Color.raised); AxisValueLabel().foregroundStyle(Color.dim) } }
-                .chartXAxis { AxisMarks(values: .automatic(desiredCount: 4)) { v in AxisValueLabel(format: .dateTime.day().month(.abbreviated).locale(Locale(identifier: Model.shared.spanish ? "es" : "en_GB"))).foregroundStyle(Color.dim) } }
-                .frame(height: 180).accessibilityElement().accessibilityLabel(m.name + ". " + list.map { "\($0.label): \($0.text)" }.joined(separator: ". "))
+                .dated(list.map(\.date)).frame(height: 180).accessibilityElement().accessibilityLabel(m.name + ". " + list.map { "\($0.label): \($0.text)" }.joined(separator: ". "))
             }
         }.sensoryFeedback(.selection, trigger: picked == nil ? nil : on)
     }

@@ -102,10 +102,10 @@ struct Numbers: View {
 
 /// Names, sets and a bar for each muscle.
 private struct Muscles: View {
-    var list: [Share], text: (Share) -> String
+    var list: [Share], whole: Double? = nil, text: (Share) -> String
     var body: some View {
         ForEach(list, id: \.self) { m in
-            VStack(spacing: 6) { HStack { Text(m.title); Spacer(); Text(text(m)).fontWeight(.semibold).monospacedDigit() }; Meter(value: m.value / (list.first?.value ?? 1), color: .pink, height: 8) }.accessibilityElement(children: .combine)
+            VStack(spacing: 6) { HStack { Text(m.title); Spacer(); Text(text(m)).fontWeight(.semibold).monospacedDigit() }; Meter(value: m.value / max(0.001, whole ?? list.first?.value ?? 1), color: .pink, height: 8) }.accessibilityElement(children: .combine)
         }
     }
 }
@@ -129,7 +129,7 @@ struct WorkoutPage: View {
                     VStack(alignment: .leading, spacing: 4) { Text(d.title).font(.loud(40, .largeTitle)); Text(d.date).foregroundStyle(Color.dim) }
                     Numbers(card: c)
                     if !d.split.isEmpty {
-                        VStack(alignment: .leading, spacing: 14) { Text(T("pf_split")).font(.headline); Muscles(list: d.split.prefix(6).map { Share(key: $0.key, title: $0.title, value: $0.value) }) { m in "\(d.split.first { $0.key == m.key }?.share ?? 0) %" } }.card()
+                        VStack(alignment: .leading, spacing: 14) { Text(T("pf_split")).font(.headline); Muscles(list: d.split.prefix(6).map { Share(key: $0.key, title: $0.title, value: $0.value) }, whole: d.split.reduce(0) { $0 + $1.value }) { m in "\(d.split.first { $0.key == m.key }?.share ?? 0)" + T("pct") } }.card()
                     }
                     ForEach(Array(d.ex.enumerated()), id: \.offset) { _, e in
                         VStack(alignment: .leading, spacing: 6) {
@@ -258,8 +258,7 @@ struct WeightPage: View {
                     }
                     .chartYScale(domain: (low - room)...(top + room))
                     .chartYAxis { AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) { AxisGridLine().foregroundStyle(Color.raised); AxisValueLabel().foregroundStyle(Color.dim) } }
-                    .chartXAxis { AxisMarks(values: .automatic(desiredCount: 4)) { _ in AxisValueLabel(format: .dateTime.day().month(.abbreviated).locale(Locale(identifier: model.spanish ? "es" : "en_GB"))).foregroundStyle(Color.dim) } }
-                    .frame(height: 190).accessibilityElement().accessibilityLabel(list.map { "\($0.label): \($0.text)" }.joined(separator: ". "))
+                    .dated(list.map { Date(timeIntervalSince1970: $0.t) }).frame(height: 190).accessibilityElement().accessibilityLabel(list.map { "\($0.label): \($0.text)" }.joined(separator: ". "))
                 }
                 VStack(alignment: .leading, spacing: 14) {
                     HStack { Text(T("pf_today")); Spacer(); TextField(shown(lb), text: $text).keyboardType(.decimalPad).multilineTextAlignment(.trailing).focused($typing).padding(.horizontal, 12).frame(width: 110, height: 48).background(Color.raised, in: .rect(cornerRadius: 10)).accessibilityLabel(T("pf_today")); Text(model.profile.unit).foregroundStyle(Color.dim) }
@@ -275,5 +274,24 @@ struct WeightPage: View {
     private func add(_ lb: Bool) {
         let kg = (Double(text.replacingOccurrences(of: ",", with: ".")) ?? 0) / (lb ? 2.2046226218 : 1); bad = !(35...250).contains(kg); guard !bad else { return }
         model.weigh(kg); text = ""; typing = false
+    }
+}
+
+extension View {
+    /// The dates of a line chart, each one centred under a point it really has.
+    @MainActor func dated(_ all: [Date]) -> some View {
+        let days = all.sorted(), l = Locale(identifier: Model.shared.spanish ? "es_ES" : "en_GB")
+        let some = days.count < 5 ? days : [1, 3, 5, 7].map { days[$0 * days.count / 8] }, room = (days.last ?? .now).timeIntervalSince(days.first ?? .now) * 0.16
+        let ticks = some.reduce(into: [Date]()) { kept, d in if kept.last.map({ d.timeIntervalSince($0) > room }) ?? true { kept.append(d) } }
+        return chartXAxis(.hidden).chartOverlay { chart in
+            GeometryReader { g in
+                if let plot = chart.plotFrame {
+                    let r = g[plot]
+                    ForEach(ticks, id: \.self) { d in
+                        if let x = chart.position(forX: d) { Text(d.formatted(Date.FormatStyle().day().month(.abbreviated).locale(l))).font(.caption2).foregroundStyle(Color.dim).fixedSize().position(x: min(max(r.minX + x, r.minX + 16), r.maxX - 18), y: r.maxY + 13) }
+                    }
+                }
+            }.allowsHitTesting(false)
+        }.padding(.bottom, 22)
     }
 }
