@@ -1,81 +1,91 @@
+![Fitmingo: your gym is a video game](docs/cover.png)
+
 # Fitmingo for Hevy
 
-Your Hevy training, turned into the stats screen of a video game character. Strength, Cardio and Discipline go from level 1 to 5 using only what you really logged. Independent add-on, not affiliated with Hevy or any game studio.
+**Every set you log in [Hevy](https://www.hevyapp.com) levels up a character, and a cast of badly behaved trainers has something to say about it.**
 
-- **See it:** scores, 12-week trend, upper/leg balance and a coach who jokes about your real numbers.
-- **Notice it:** upper body against legs, week by week, in one mirrored chart.
-- **Act on it:** three weekly missions built from your own gaps, and the exact sets that would take you to the next level.
-- **Be it:** a character creator with 14 categories. It can start from a photo, read on the device: you mark both eyes and the chin, and it samples the colour of each face zone: no AI, no uploads, nothing saved.
-- **Train (iOS):** start a Hevy routine or an empty workout. 401 of Hevy's 428 listed exercises have an animation (373 clips; about 27 are marked in the app as a very similar movement), plus muscles, steps, history, charts and records. Add sets, warm-ups and drop sets, swap or reorder exercises, and rest with a timer. Routines are created and changed in Hevy.
-- **Eat (iOS):** a few questions give a daily calorie and macro target that includes the hours you really train in Hevy. Type "2 eggs and rice" and the app works it out from its own food table, search the list, or take a photo on iPhones with Apple Intelligence. It all runs on the phone: no API keys and no meal ever leaves it. Go too long without eating and your character is Hungry.
-- **Get messages (iOS):** the coach texts you when rest is over, when you are hungry and when a mission is still open.
-- **Share it:** three 11-second 9:16 videos cut to an original beat, showing real numbers, sets and training days, made on the device.
+[Try the demo](https://fitmingo.vercel.app), no account needed. Native iPhone app and web app, in English and Spanish.
 
-Spanish and English, kg and lb. A demo character works without an account.
+> **Travis:** Zero leg sets. Apologize to them! Out loud! I WANT PEOPLE TO HEAR IT!
+> **You:** Calm down
+> **Travis:** I’M EXTREMELY CALM! ASK THE CHAIR! OH WAIT, I THREW IT!
 
-## Run it
+## What it does
 
-Needs Python 3.9+ and nothing else.
+![Your Hevy log, as character stats](docs/stats.png)
 
-    cp .env.example .env
-    python3 dev.py        # http://localhost:8765
+**Stats.** Strength, Cardio and Discipline go from level 1 to 5, worked out only from workouts you really logged.
 
-Fill in `.env` with an OAuth app from https://developers.hevy.com/apps. The redirect URI is `BASE_URL` + `/api/callback`. Scopes: `modify-workout` (read history, save workouts), `read-routine` (show routines), `read-exercise` (the full exercise list) and `read-profile` (whether the account is Hevy Pro; without it history stays at three months). Without `read-exercise`, everything works except browsing exercises you have never used.
+![Trainers with opinions](docs/trainers.png)
 
-The web app has the same sections as the iOS app: stats, training, missions, food and video. It follows the device's language, and the layout switches to a sidebar on a computer. Alerts show only while the page is open, and meal photos can only be analysed in the iOS app.
+**Trainers.** Seven of them, each with their own way of being unbearable. They text you about the set you just did, the legs you skipped and the record you broke. You can answer back. They will too. Any message can be shared as a picture.
 
-## The iOS app
+![Missions, rewards, one traffic cone](docs/missions.png)
 
-`ios/Fitmingo.xcodeproj` is a native SwiftUI app (iOS 17 or later, no packages). Start the server above, open the project, pick a simulator and run.
+**Missions.** Pick a trainer and follow a six-mission campaign with real training goals. You win clothes, chains and backgrounds for your character. They can't be bought.
 
-- Scores, missions, drawings and videos come from the same scripts as the web version (`public/*.js`), run by JavaScriptCore and painted with Core Graphics.
-- Videos are rendered on the phone: 1080 x 1920, 30 frames a second, with an original soundtrack.
-- Sign-in uses the system web sheet. The Hevy secret stays on the server; the tokens live in the Keychain and the app talks to Hevy directly.
-- Photos are read on the phone with Vision to build an editable character. They are never stored or sent.
-- `Widget/` is a Home Screen widget with the three levels and the weekly mission.
+![Log a set, get judged](docs/train.png)
 
-Before a Release build, set `SERVER_URL` to the deployed address.
+**Training.** Start one of your Hevy routines or an empty workout, tick off sets, rest with a timer and collect medals. The workout is saved to your Hevy account. Routines are still created and changed in Hevy.
 
-## How scores work
+**And also:** a character creator that can start from a photo read on the device, a food diary that needs no API key, and 9:16 videos of your stats, drawn on your phone.
+
+## How the scores work
 
 | Stat | Data | 100 points |
 |---|---|---|
-| Strength | Best set per movement in 90 days, Epley estimated 1RM (12 reps max), divided by bodyweight. Average of the best three of five movements. | Bench 1.5×, squat 2×, deadlift 2.5×, overhead press 1×, pull 1.5× bodyweight |
-| Cardio | Cardio minutes in 28 days (70 points) and longest session (30 points) | 150 min per week and a 60 min session |
+| Strength | Best set per movement in 90 days as an estimated one-rep max (Epley, up to 12 reps), divided by bodyweight. Average of the best three of five movements. | Bench 1.5×, squat 2×, deadlift 2.5×, overhead press 1×, pull 1.5× bodyweight |
+| Cardio | Minutes in 28 days (70 points) and longest session (30 points) | 150 min a week and one 60 min session |
 | Discipline | Different training days in 28 days | 16 days |
 
-Every 20 points is a level.
-
-**Missions** reset on Monday. Targets come from the 28 days before that Monday, so they never move mid-week: 8 leg or upper sets when the split is lopsided, about 15% more cardio than your average (20 to 150 min), and 2 to 4 training days.
-
-**Limits.** This is a game score, not a fitness test. Machines and dumbbells are converted with rough factors and marked "approx". Exercises are recognised by name, in English and Spanish, so custom names may not count. Cardio without a duration does not count. Hevy's API has no heart rate, so Stamina measures volume, not VO₂ max.
+Every 20 points is a level. This is a game score, not a fitness test: machines and dumbbells are converted with rough factors and marked "approx", and custom exercise names may not count.
 
 ## Privacy
 
-There is no database. Tokens live in HttpOnly cookies and the client secret stays on the server. Workouts are cached only on the user's device and are erased on disconnect. No analytics.
+- There is no database and no analytics.
+- The Hevy secret stays on the server. Tokens live in HttpOnly cookies on the web and in the Keychain on the iPhone.
+- Workouts are cached only on your device and erased when you disconnect.
+- Photos and meals are read on the device and are never uploaded.
 
-Meals stay on the phone. AI analysis is optional and only sends the photo and text of that meal, straight to the provider you picked. Hevy data is never sent to an AI.
+## Run it
 
-## Tests
+Needs Python 3.9 or later and nothing else.
 
-    python3 -m unittest tests/server_test.py
-    /System/Library/Frameworks/JavaScriptCore.framework/Versions/Current/Helpers/jsc public/engine.js public/demo.js tests/engine.test.js
-    sh tests/exercises.sh
-    sh tests/exercises.sh food
-    sh tests/syntax.sh
+```bash
+cp .env.example .env
+python3 dev.py        # http://localhost:8765
+```
 
-Code map: `api/index.py` is the backend, `public/engine.js` the scoring, the web screens are `public/core.js` (shared helpers and routes), `home.js`, `train.js`, `quest.js` (missions and messages), `meals.js`, `character.js`, `clips.js` and `app.js` (start and alerts), `public/reel.js` the videos, `public/face.js` the character, `public/library.js` the exercise list and steps (generated by `tools/build_library.py` from `tools/hevy-map.txt` and `tools/steps.json`), `public/exercises.js` the exercise lookup, `public/moves/` the animations (shared with the iOS app), and `public/art.js` the scenery.
+The demo works straight away. To connect real accounts, fill in `.env` with an OAuth app from the [Hevy developer portal](https://developers.hevy.com/apps). The redirect URI is `BASE_URL` + `/api/callback`. Scopes: `modify-workout`, `read-routine`, `read-exercise` and `read-profile`.
+
+For the iPhone app, open `ios/Fitmingo.xcodeproj` (iOS 17 or later, no packages), pick a simulator and run. Set `SERVER_URL` to your deployed address before a Release build.
+
+## How it is built
+
+No frameworks and no dependencies. The rules, jokes, drawings and videos are plain JavaScript shared by both apps: the browser runs them directly, and the SwiftUI app runs the same files in JavaScriptCore and paints them with Core Graphics.
+
+| Where | What |
+|---|---|
+| `api/index.py` | The whole backend: sign-in with Hevy and a thin proxy |
+| `public/engine.js` | Scores and levels |
+| `public/quests.js`, `inbox.js` | Missions and messages, worked out from the log each time |
+| `public/voices.js`, `coach.js`, `lines*.js` | What the trainers say, and when |
+| `public/face.js`, `art.js`, `reel.js` | Characters, icons and videos, all drawn in code |
+| `public/library.js`, `moves/` | Exercise list, steps and animations |
+| `ios/Fitmingo` | The native screens |
+
+Tests run with what macOS already has:
+
+```bash
+python3 -m unittest tests/server_test.py
+for t in exercises coach moment quests inbox food video medals limits face; do sh tests/exercises.sh $t; done
+sh tests/syntax.sh
+```
 
 ## Credits
 
-Exercise animations, muscles and steps: [Open Exercises Dataset](https://github.com/laurentwu/open-exercises-dataset) by Laurent Wu, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The author made the animations with AI. We adjusted brightness and crop in the app and translated the steps into Spanish.
+- Exercise animations, muscles and steps: [Open Exercises Dataset](https://github.com/laurentwu/open-exercises-dataset) by Laurent Wu, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The author made the animations with AI. We adjusted brightness and crop, and translated the steps into Spanish.
+- Muscle map: [react-native-body-highlighter](https://github.com/HichamELBSI/react-native-body-highlighter) by Hicham ELABBASSI, MIT (copy in `public/body-license.txt`).
+- Food values: [FoodData Central](https://fdc.nal.usda.gov), U.S. Department of Agriculture, public domain.
 
-Food values: [FoodData Central](https://fdc.nal.usda.gov), U.S. Department of Agriculture, public domain. `tools/build_foods.py` builds the list.
-
-Muscle map: [react-native-body-highlighter](https://github.com/HichamELBSI/react-native-body-highlighter) by Hicham ELABBASSI, MIT licence (copy in `public/body-license.txt`). `tools/build_body.py` converts it.
-
-## Messages and sounds
-
-Four made-up contacts write to the character: the coach, the Boss (missions), the front desk (absences) and Grandma (food). `public/inbox.js` works every message out from the log, so only what was read and answered is stored, on the phone. Test: `sh tests/exercises.sh inbox`.
-
-The sounds are our own. `tools/build_sounds.py` computes every note and writes them to `ios/Fitmingo/Sounds`.
+Independent project made with the public Hevy API. Not affiliated with Hevy or any game studio. All characters are invented.
