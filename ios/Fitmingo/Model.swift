@@ -346,7 +346,7 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
     /// nil when saved, otherwise what to tell the person.
     func finish(title: String, hidden: Bool, start: Date, end: Date) async -> String? {
         guard let draft, let body = try? JSONSerialization.jsonObject(with: Data(script.string("payload", [json(draft), title, hidden, end.timeIntervalSince1970 * 1000, start.timeIntervalSince1970 * 1000]).utf8)) as? [String: Any], let send = body["send"], var keep = body["keep"] as? [String: Any] else { return T("saveFail") }
-        saved = ""
+        saved = demo ? T("savedDemo") : ""
         if !demo {
             do {
                 let reply = try await Hevy.shared.call("workouts", body: JSONSerialization.data(withJSONObject: send)), (answer, held) = await landed(reply, start, Self.string(keep)), id = held.id.isEmpty ? script.string("idOf", [String(decoding: reply, as: UTF8.self)]) : held.id, user = await Hevy.shared.username
