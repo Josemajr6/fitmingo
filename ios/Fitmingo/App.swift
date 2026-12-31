@@ -67,11 +67,11 @@ struct Landing: View {
     /// A trainer talking about somebody's numbers, which is what the app does. A tap brings the next one.
     private func stage(_ p: Phone.Person) -> some View {
         Button { held = true; turn += 1 } label: {
-            VStack(spacing: 14) {
+            VStack(spacing: 0) {
                 Say(text: T("say_\(p.key)"), small: "\(p.name). \(T("example"))")
-                Image(uiImage: model.avatar(p.face ?? [:], bare: true, size: 900)).resizable().scaledToFit().frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom).accessibilityHidden(true)
+                Talker(face: p.face, say: T("say_\(p.key)")).padding(.top, -16).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom).accessibilityHidden(true)
             }.id(p.key).transition(.opacity).padding(.horizontal, 20).padding(.top, 8).frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(.rect)
-        }.buttonStyle(.plain).background { p.tint.ignoresSafeArea() }
+        }.buttonStyle(.plain).background { Rays(tint: p.tint).ignoresSafeArea() }
     }
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -89,7 +89,7 @@ struct Landing: View {
                     Button(T("credits")) { credits = true }.underline()
                     if let site = Bundle.main.object(forInfoDictionaryKey: "ServerURL") as? String, !site.isEmpty, let url = URL(string: site + "/privacy.html") { Link(T("privacy"), destination: url).underline() }
                 }.font(.footnote).foregroundStyle(Color.dim).frame(minHeight: 32)
-            }.fixedSize(horizontal: false, vertical: true).padding(20)
+            }.fixedSize(horizontal: false, vertical: true).padding([.horizontal, .top], 20).padding(.bottom, 2)
         }.sheet(isPresented: $credits) { Credits() }
             .task(id: held) { while !held, !still, (try? await Task.sleep(for: .seconds(5.5))) != nil { turn += 1 } }
     }
@@ -99,14 +99,17 @@ struct Landing: View {
 
 /// What somebody says, over their head.
 struct Say: View {
-    var text: String, small = "", font = Font.title3
+    var text: String, small = "", size: CGFloat = 26
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
-            if !small.isEmpty { Text(small).font(.footnote) }
-            Text(text).font(font.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
-        }.multilineTextAlignment(.leading).padding(.horizontal, 16).padding(.vertical, 14).frame(maxWidth: .infinity, alignment: .leading).foregroundStyle(Color.night)
-            .background(Color.paper, in: .rect(cornerRadius: 18))
-            .overlay(alignment: .bottom) { Path { p in p.move(to: .zero); p.addLine(to: CGPoint(x: 24, y: 0)); p.addLine(to: CGPoint(x: 12, y: 12)) }.fill(Color.paper).frame(width: 24, height: 12).offset(y: 11) }
+            if !small.isEmpty { Text(small).font(.footnote.weight(.semibold)) }
+            Text(text).font(.loud(size, .title2)).modifier(Tight()).fixedSize(horizontal: false, vertical: true)
+        }.multilineTextAlignment(.leading).padding(.horizontal, 16).padding(.top, 14).padding(.bottom, 20).frame(maxWidth: .infinity, alignment: .leading).foregroundStyle(Color.night)
+            .background { RoundedRectangle(cornerRadius: 22).fill(.white).strokeBorder(Color.inked, lineWidth: 4) }
+            .overlay(alignment: .bottom) {
+                let tail = Path { p in p.move(to: CGPoint(x: 0, y: 0)); p.addLine(to: CGPoint(x: 9, y: 22)); p.addLine(to: CGPoint(x: 26, y: 0)) }
+                ZStack { tail.stroke(Color.inked, style: StrokeStyle(lineWidth: 8, lineJoin: .round)).mask(Rectangle().padding(.horizontal, -10).padding(.bottom, -30).padding(.top, 2)); tail.fill(.white); Rectangle().fill(.white).frame(width: 25, height: 6).offset(y: -12) }.frame(width: 26, height: 24).offset(y: 20)
+            }.padding(.bottom, 14)
             .accessibilityElement(children: .combine)
     }
 }

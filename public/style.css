@@ -214,3 +214,10 @@ body.deep{background:#060607}.deep .sec .loud{font-size:30px}.deep .sec.line{ali
 .steps li small+small:not(.got){color:#9a989e}
 .eat>.line>.ib:last-child:not(.disk){margin-right:0}.eat>.tag{display:inline-block;margin:2px 0 12px}
 .card.list{gap:0;padding-top:6px;padding-bottom:6px}.card.list>button{padding:12px 0}
+
+/* The comic: rays behind whoever talks and an inked balloon. */
+.stage,.brief header,.banner,.wonq .up,.wait>div{background:repeating-conic-gradient(from 4deg at 50% 78%,var(--c) 0 12deg,color-mix(in srgb,var(--c) 80%,#fff) 0 24deg)}.brief header{background:repeating-conic-gradient(from 4deg at calc(100% - 104px) 78%,var(--c) 0 12deg,color-mix(in srgb,var(--c) 80%,#fff) 0 24deg)}.wait>div{--c:var(--strength)}
+.wonq .live,.stage .live{aspect-ratio:1}.stage .live{width:auto;margin-top:-6px}.stage{min-height:max(400px,49dvh);gap:14px}.stage .say{font-size:25px}
+.say{border:4px solid #120d18;border-radius:22px;padding:12px 18px 14px;background:#fff;color:#120d18;font:800 27px/1.04 "Avenir Next Condensed","Bahnschrift","Roboto Condensed","Arial Narrow",Impact,sans-serif;font-stretch:condensed;transform-origin:50% 120%;animation:say .3s cubic-bezier(.2,1.3,.4,1)}@keyframes say{from{transform:scale(.6);opacity:0}}
+.say small{font:600 14px/1.3 -apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}.say::before{content:'';position:absolute;left:50%;bottom:-24px;margin-left:-4px;border:16px solid transparent;border-top:24px solid #120d18;border-bottom:0;border-left-width:6px}.say::after{border:11px solid transparent;border-top:18px solid #fff;border-bottom:0;border-left-width:4px;bottom:-15px;margin-left:0}
+@media(min-width:900px){.stage .say{font-size:40px}}

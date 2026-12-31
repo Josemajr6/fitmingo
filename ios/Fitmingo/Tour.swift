@@ -12,7 +12,7 @@ struct Tour: View {
         VStack(spacing: 0) {
             VStack(spacing: 14) {
                 if s.n == 1, model.overview?.status == "new", let line = model.overview?.coach, !line.isEmpty { Say(text: line).padding(.horizontal, 20) }
-                Image(uiImage: model.avatar(p?.face ?? model.profile.face, bare: true, size: 1100)).resizable().scaledToFit().frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom).accessibilityHidden(true)
+                Talker(face: p?.face ?? model.profile.face, say: p == nil ? "" : T("tt\(s.n)")).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom).accessibilityHidden(true)
             }.padding(.top, 56)
                 .overlay(alignment: .top) {
                     HStack { Label(T(s.tab), systemImage: s.icon).font(.headline); Spacer(); if !last { Button(T("ttSkip"), action: close).font(.headline).frame(minWidth: 44, minHeight: 44) } }.frame(minHeight: 44).padding(.horizontal, 20)
@@ -25,7 +25,7 @@ struct Tour: View {
                 HStack(spacing: 4) { ForEach(stops.indices, id: \.self) { i in Capsule().fill(i <= step ? Color.paper : Color(hex: 0x3a3a3d)).frame(height: 5) } }.accessibilityElement().accessibilityLabel(T("ttOf", ["n": step + 1, "m": stops.count]))
                 Button(T(last ? "ttGo" : "ttNext")) { if last { close() } else { move(1) } }.buttonStyle(Big(fill: tint))
             }.padding(20).frame(maxWidth: .infinity, minHeight: 330, alignment: .leading).fixedSize(horizontal: false, vertical: true).background { Color.night.ignoresSafeArea() }
-        }.background { tint.ignoresSafeArea() }.contentShape(.rect)
+        }.background { Rays(tint: tint, at: UnitPoint(x: 0.5, y: 0.4)).ignoresSafeArea() }.contentShape(.rect)
             .gesture(DragGesture(minimumDistance: 30).onEnded { g in if abs(g.translation.width) > 60, abs(g.translation.width) > abs(g.translation.height) { move(g.translation.width < 0 ? 1 : -1) } })
             .accessibilityAddTraits(.isModal)
     }
@@ -44,9 +44,9 @@ struct MomentScreen: View {
     var body: some View {
         let m = moment, tint = Color(hex: m.color)
         VStack(spacing: 0) {
-            VStack(spacing: 14) {
-                Say(text: m.text, small: m.name, font: .title2)
-                Image(uiImage: model.avatar(m.face, bare: true, size: 1100)).resizable().scaledToFit().frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom).accessibilityHidden(true)
+            VStack(spacing: 0) {
+                Say(text: m.text, small: m.name, size: 28)
+                Talker(face: m.face, say: m.text).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom).accessibilityHidden(true)
             }.padding(.horizontal, 20).padding(.top, 12)
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 14) {
@@ -62,7 +62,7 @@ struct MomentScreen: View {
                 Button(T(m.kind == "first" ? "mo_go" : "mo_quest")) { if m.kind != "first" { model.tab = .quest }; close() }.buttonStyle(Big(fill: .raised, ink: .paper))
                 if m.kind != "first" { Button(T("mo_close"), action: close).font(.headline).frame(maxWidth: .infinity, minHeight: 44) }
             }.padding(20).frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true).background { Color.night.ignoresSafeArea() }
-        }.background { tint.ignoresSafeArea() }.accessibilityAddTraits(.isModal).onAppear { Sound.message.play() }
+        }.background { Rays(tint: tint, at: UnitPoint(x: 0.5, y: 0.4)).ignoresSafeArea() }.accessibilityAddTraits(.isModal).onAppear { Sound.message.play() }
     }
     private func close() { withAnimation(.snappy) { Phone.shared.dismiss(moment) } }
 }

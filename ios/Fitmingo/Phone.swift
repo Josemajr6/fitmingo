@@ -305,7 +305,7 @@ struct Loading: View {
     var body: some View {
         let tips = T("tips").split(separator: "|").map(String.init)
         ZStack(alignment: .bottomLeading) {
-            VStack(spacing: 0) { Color.pink; Color.night.frame(height: 230) }.ignoresSafeArea()
+            VStack(spacing: 0) { Rays(tint: .pink); Color.night.frame(height: 230) }.ignoresSafeArea()
             Image(uiImage: model.avatar(nil, bare: true, size: 1200)).resizable().scaledToFit().frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom).padding(.bottom, 210).ignoresSafeArea().accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 12) {
                 HStack { Text(T("loading")).font(.loud(34)); Spacer(); ProgressView().controlSize(.large).tint(.paper) }

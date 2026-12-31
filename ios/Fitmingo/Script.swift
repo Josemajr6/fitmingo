@@ -30,6 +30,15 @@ final class Script {
     func drawing(_ face: String?, bare: Bool = false, close: String = "") -> String { string("svg", [face ?? NSNull(), bare, close]) }
     func avatar(_ face: String?, size: Int, bare: Bool = false, close: String = "") -> CGImage? { SVGPainter.image(drawing(face, bare: bare, close: close), size: size) }
 
+    /// How a trainer stands t seconds after starting to talk, and one of their layers. See cast.js.
+    struct Pose { var turn = 0.0, hair = 0.0, bob = 0.0, side = 0.0, mood = 0, mouth = 0, lid = 0 }
+    private lazy var actor = context.objectForKeyedSubscript("Cast")!
+    func pose(_ cast: Int, at t: Double, say: String, loud: Bool) -> Pose {
+        guard let v = actor.invokeMethod("frame", withArguments: [cast, t, say, loud])?.toArray() as? [Double], v.count == 7 else { return Pose() }
+        return Pose(turn: v[0], hair: v[1], bob: v[2], side: v[3], mood: Int(v[4]), mouth: Int(v[5]), lid: Int(v[6]))
+    }
+    func layer(_ cast: Int, _ n: Int, mood: Int = 0, mouth: Int = 0, lid: Int = 0) -> String { actor.invokeMethod("still", withArguments: [cast, n, mood, mouth, lid]).toString() }
+
     /// Hands raw pixels to the script without going through text.
     func bytes(_ data: Data) -> JSValue {
         let copy = UnsafeMutableRawPointer.allocate(byteCount: data.count, alignment: 8)

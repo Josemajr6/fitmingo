@@ -95,6 +95,7 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
     @ObservationIgnored let script: Script
     @ObservationIgnored private(set) var workouts: [[String: Any]] = []
     @ObservationIgnored private var pictures: [String: UIImage] = [:]
+    @ObservationIgnored private var sheets: [String: UIImage] = [:]
     @ObservationIgnored private var known: [String: About] = [:]
     @ObservationIgnored private var templates: [[String: Any]] = []
     /// Hevy's exercises, as id and title, and how many of the person's are not among them.
@@ -122,6 +123,22 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
         if pictures.count > 300 { pictures = [:] }
         let image = script.avatar(face.map(json), size: size, bare: bare, close: close).map { UIImage(cgImage: $0) } ?? UIImage()
         pictures[key] = image; return image
+    }
+
+    /// Every layer a trainer needs to move, painted without holding up the screen.
+    func layers(_ cast: Int, talks: Bool, loud: Bool) async -> [String: UIImage] {
+        var wanted = ["0": script.layer(cast, 0), "1": script.layer(cast, 1), "4": script.layer(cast, 4)]
+        for (mood, mouths) in talks ? [(0, 0...0), (loud ? 2 : 1, 0...4)] : [(0, 0...0)] {
+            for m in mouths { wanted["2 \(mood) \(m) 0"] = script.layer(cast, 2, mood: mood, mouth: m); for e in 0...2 { wanted["3 \(mood) \(m) \(e)"] = script.layer(cast, 3, mood: mood, mouth: m, lid: e) } }
+        }
+        let missing = wanted.filter { sheets["\(cast) " + $0.key] == nil }
+        let painted = await withTaskGroup(of: (String, UIImage?).self) { group in
+            for (key, svg) in missing { group.addTask(priority: .userInitiated) { (key, SVGPainter.image(svg, size: 640).map { UIImage(cgImage: $0) }) } }
+            return await group.reduce(into: [String: UIImage]()) { $0[$1.0] = $1.1 }
+        }
+        if sheets.count > 70 { sheets = [:] }
+        for (key, image) in painted { sheets["\(cast) " + key] = image }
+        return wanted.reduce(into: [:]) { $0[$1.key] = painted[$1.key] ?? sheets["\(cast) " + $1.key] }
     }
 
     /// The same picture without holding up the screen, for the long lists of the creator.

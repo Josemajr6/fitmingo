@@ -170,14 +170,14 @@ private struct Briefing: View {
         let p = Phone.shared.person(card.coach), tint = p?.tint ?? .sun
         VStack(alignment: .leading, spacing: 0) {
             ZStack(alignment: .bottomLeading) {
-                Image(uiImage: model.avatar(p?.face, bare: true, size: 700)).resizable().frame(width: 176, height: 176).frame(maxWidth: .infinity, alignment: .trailing).accessibilityHidden(true)
+                Talker(face: p?.face, say: card.brief).frame(width: 176, height: 176).frame(maxWidth: .infinity, alignment: .trailing).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(p?.name ?? "").font(.headline)
                     Text(T("q_of", ["n": card.number]) + (card.season > 1 ? ". " + T("q_season", ["n": card.season]) : "")).font(.subheadline)
                     Spacer()
                     Button(action: help) { Label(T("qhBtn"), systemImage: "questionmark.circle.fill").font(.headline).padding(.horizontal, 14).frame(minHeight: 44).background(Color.night, in: .rect(cornerRadius: 12)).foregroundStyle(Color.paper) }.buttonStyle(Press())
                 }.padding(.vertical, 18).padding(.horizontal, 14).frame(height: 176)
-            }.background(alignment: .bottom) { tint.frame(height: 1200) }.foregroundStyle(Color.night)
+            }.background(alignment: .bottom) { Rays(tint: tint, at: UnitPoint(x: 0.76, y: 0.94)).frame(height: 1200) }.foregroundStyle(Color.night)
             VStack(alignment: .leading, spacing: 14) {
                 Text(card.title).font(.loud(54, .largeTitle)).modifier(Tight()).padding(.bottom, 6).foregroundStyle(tint).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
                 Text(card.brief).font(.title3).fixedSize(horizontal: false, vertical: true)
@@ -257,8 +257,8 @@ private struct CoachPage: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {
-                        Image(uiImage: model.avatar(p?.face, bare: true, size: 900)).resizable().scaledToFit().frame(height: 270).frame(maxWidth: .infinity).accessibilityHidden(true)
-                    }.background(alignment: .bottom) { tint.frame(height: 1200) }
+                        Talker(face: p?.face, say: c.about).frame(height: 270).frame(maxWidth: .infinity).accessibilityHidden(true)
+                    }.background(alignment: .bottom) { Rays(tint: tint, at: UnitPoint(x: 0.5, y: 0.9)).frame(height: 1200) }
                     VStack(alignment: .leading, spacing: 16) {
                         VStack(alignment: .leading, spacing: 0) { Text(c.name).font(.loud(58, .largeTitle)).foregroundStyle(tint).lineLimit(1).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader); Text(c.about).font(.title3) }
                         Text(c.how).font(.title3).fixedSize(horizontal: false, vertical: true)
@@ -296,10 +296,10 @@ private struct QuestWon: View {
     var body: some View {
         let p = Phone.shared.person(card.coach), tint = p?.tint ?? .sun, b = Quests.shared.board
         ZStack(alignment: .bottom) {
-            tint.ignoresSafeArea()
+            Rays(tint: tint, at: UnitPoint(x: 0.5, y: 0.5)).ignoresSafeArea()
             VStack(alignment: .leading, spacing: 0) {
                 Text(T("q_won")).font(.loud(88, .largeTitle)).modifier(Tight()).minimumScaleFactor(0.5).lineLimit(2).foregroundStyle(Color.night).scaleEffect(shown ? 1 : 1.5, anchor: .topLeading).opacity(shown ? 1 : 0).padding(.horizontal, 20).padding(.top, 16)
-                Image(uiImage: model.avatar(p?.face, bare: true, size: 1100)).resizable().scaledToFit().frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom).accessibilityHidden(true)
+                Talker(face: p?.face, say: T("q_won"), loud: true).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 14) {
                     Text(card.title).font(.loud(40)).foregroundStyle(tint).lineLimit(1).minimumScaleFactor(0.6)
                     /* Three or more go in a row that scrolls, so the trainer keeps their place. */
