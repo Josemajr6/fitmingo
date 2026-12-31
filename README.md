@@ -1,14 +1,22 @@
-![Fitmingo: your gym is a video game](docs/cover.png)
+[![Travis asks where your legs are, you do the mission, he wins a traffic cone](docs/trailer.gif)](docs/trailer.mp4)
 
 # Fitmingo for Hevy
 
 **Every set you log in [Hevy](https://www.hevyapp.com) levels up a character, and a cast of badly behaved trainers has something to say about it.**
 
-[Try the demo](https://fitmingo.vercel.app), no account needed. Native iPhone app and web app, in English and Spanish.
+**[Try the demo](https://fitmingo.vercel.app)**, no account needed · [Watch the trailer with music](docs/trailer.mp4) (24 s) · Native iPhone app and web app, in English and Spanish
 
 > **Travis:** Zero leg sets. Apologize to them! Out loud! I WANT PEOPLE TO HEAR IT!
 > **You:** Calm down
 > **Travis:** I’M EXTREMELY CALM! ASK THE CHAIR! OH WAIT, I THREW IT!
+
+## Thirty seconds of Fitmingo
+
+1. You connect Hevy. Travis reads your last 28 days: 166 upper body sets, 6 for legs.
+2. He has questions. Loud ones.
+3. He gives you a mission: 6 leg sets.
+4. You train, and the workout is saved to your Hevy account.
+5. You win a traffic cone. You can wear it.
 
 ## What it does
 
@@ -18,7 +26,7 @@
 
 ![Trainers with opinions](docs/trainers.png)
 
-**Trainers.** Seven of them, each with their own way of being unbearable. They text you about the set you just did, the legs you skipped and the record you broke. You can answer back. They will too. Any message can be shared as a picture.
+**Trainers.** Seven of them, each with their own way of being unbearable. They blink, look around and move their mouths as the words come out. They text you about the set you just did, the legs you skipped and the record you broke: 13,251 lines about 436 exercises, all written in English and in Spanish. You can answer back. They will too. Any message can be shared as a picture.
 
 ![Missions, rewards, one traffic cone](docs/missions.png)
 
@@ -26,7 +34,7 @@
 
 ![Log a set, get judged](docs/train.png)
 
-**Training.** Start one of your Hevy routines or an empty workout, tick off sets, rest with a timer and collect medals. The workout is saved to your Hevy account. Routines are still created and changed in Hevy.
+**Training.** Start one of your Hevy routines or an empty workout, tick off sets, rest with a timer and collect medals. 373 animated exercises show you how. The workout is saved to your Hevy account. Routines are still created and changed in Hevy.
 
 ![Characters, drawn in code](docs/characters.png)
 
@@ -43,6 +51,14 @@
 | Discipline | Different training days in 28 days | 16 days |
 
 Every 20 points is a level. This is a game score, not a fitness test: machines and dumbbells are converted with rough factors and marked "approx", and custom exercise names may not count.
+
+## What it does with Hevy
+
+| | |
+|---|---|
+| **Reads** | Workouts, routines, your own exercises, and whether you have Hevy Pro (nothing else from your profile) |
+| **Writes** | The workouts you save, and your edits to them. Nothing until you press save |
+| **Leaves to Hevy** | Creating and changing routines, and anything that belongs to Hevy Pro |
 
 ## Privacy
 
@@ -75,6 +91,7 @@ No frameworks and no dependencies. The rules, jokes, drawings and videos are pla
 | `public/quests.js`, `inbox.js` | Missions and messages, worked out from the log each time |
 | `public/voices.js`, `coach.js`, `lines.js`, `say-*.js` | What the trainers say, and when |
 | `public/face.js`, `art.js`, `reel.js` | Characters, icons and videos, all drawn in code |
+| `public/cast.js` | The trainers and how they talk, blink and shout, shared by both apps |
 | `public/library.js`, `moves/` | Exercise list, steps and animations |
 | `ios/Fitmingo` | The native screens |
 
@@ -90,6 +107,7 @@ sh tests/syntax.sh
 
 - Exercise animations, muscles and steps: [Open Exercises Dataset](https://github.com/laurentwu/open-exercises-dataset) by Laurent Wu, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The author made the animations with AI. We adjusted brightness and crop, and translated the steps into Spanish.
 - Muscle map: [react-native-body-highlighter](https://github.com/HichamELBSI/react-native-body-highlighter) by Hicham ELABBASSI, MIT (copy in `public/body-license.txt`).
+- Trailer music: “Miami Viceroy” by Kevin MacLeod ([incompetech.com](https://incompetech.com)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shortened.
 - Food values: [FoodData Central](https://fdc.nal.usda.gov), U.S. Department of Agriculture, public domain.
 
 Independent project made with the public Hevy API. Not affiliated with Hevy or any game studio. All characters are invented.
