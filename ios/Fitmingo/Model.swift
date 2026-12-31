@@ -374,14 +374,15 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
     func skipRest() { restUntil = nil; Pager.shared.cancelRest() }
 
     /// A yes from Hevy is not enough: the workout has to be in the list afterwards.
-    private func landed(_ reply: Data, _ start: Date) async -> String {
+    private struct Held: Decodable { var id = "", text = "" }
+    private func landed(_ reply: Data, _ start: Date, _ sent: String) async -> (is: String, held: Held) {
         for i in 0..<2 {
             if i > 0 { try? await Task.sleep(for: .seconds(2)) }
-            guard let page = try? await Hevy.shared.call("workouts?page=1&pageSize=10") else { return "unsure" }
+            guard let page = try? await Hevy.shared.call("workouts?page=1&pageSize=10") else { return ("unsure", Held()) }
             let answer = script.string("landed", [String(decoding: reply, as: UTF8.self), String(decoding: page, as: UTF8.self), start.timeIntervalSince1970 * 1000])
-            if answer != "no" { return answer }
+            if answer != "no" { return (answer, script.decode("held", [String(decoding: reply, as: UTF8.self), String(decoding: page, as: UTF8.self), start.timeIntervalSince1970 * 1000, sent]) ?? Held()) }
         }
-        return "no"
+        return ("no", Held())
     }
     /// nil when saved, otherwise what to tell the person.
     func finish(title: String, hidden: Bool, start: Date, end: Date) async -> String? {
@@ -389,10 +390,10 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
         saved = ""
         if !demo {
             do {
-                let reply = try await Hevy.shared.call("workouts", body: JSONSerialization.data(withJSONObject: send)), id = script.string("idOf", [String(decoding: reply, as: UTF8.self)]); if !id.isEmpty { keep["id"] = id; fresh = id } else { fresh = "" }
-                let answer = await landed(reply, start), user = await Hevy.shared.username
+                let reply = try await Hevy.shared.call("workouts", body: JSONSerialization.data(withJSONObject: send)), (answer, held) = await landed(reply, start, Self.string(keep)), id = held.id.isEmpty ? script.string("idOf", [String(decoding: reply, as: UTF8.self)]) : held.id, user = await Hevy.shared.username
+                fresh = id; if !id.isEmpty { keep["id"] = id }
                 if answer == "no" { return T("saveGone") }
-                saved = [T(answer == "yes" ? user.isEmpty ? "savedOk" : "savedIn" : "savedMaybe", ["u": user]), hidden ? T("savedMe") : ""].filter { !$0.isEmpty }.joined(separator: " ")
+                saved = [T(answer == "yes" ? user.isEmpty ? "savedOk" : "savedIn" : "savedMaybe", ["u": user]), held.text, hidden ? T("savedMe") : ""].filter { !$0.isEmpty }.joined(separator: " ")
             }
             catch let e as HevyError { return e.status == 401 ? T("signedOut") : e.status == 400 || e.status == 403 ? T("saveBad", ["m": e.message.isEmpty ? "\(e.status)" : e.message]) : e.status == 429 ? T("rate") : T("saveFail") }
             catch { return T("saveFail") }

@@ -35,6 +35,8 @@ for (const unit of ['kg', 'lb']) {
 { const at = Date.parse('2026-12-30T18:00:00Z'), day = n => new Date(at + n * 864e5).toISOString(), page = l => JSON.stringify({ workouts: l }), full = page([...Array(10)].map((x, i) => ({ id: 'a' + i, start_time: day(i + 1) })));
   ok('a saved workout is found by id, in both shapes', Bridge.landed('{"workout":[{"id":"x"}]}', page([{ id: 'x', start_time: day(3) }]), at) === 'yes' && Bridge.landed('{"id":"x"}', page([{ id: 'x', start_time: day(3) }]), at) === 'yes');
   ok('a saved workout is found by its start', Bridge.landed('', page([{ id: 'x', start_time: '2026-12-30T18:00:00+00:00' }]), at + 400) === 'yes');
+  const two = { id: 'x', start_time: day(3), exercises: [{ sets: [{}, {}] }] }, sent = JSON.stringify({ exercises: [{ sets: [{}, {}] }] }), more = JSON.stringify({ exercises: [{ sets: [{}, {}, {}] }] }), h = (r, s) => JSON.parse(Bridge.held(r, page([two]), new Date(day(3)), s));
+  ok('it counts the sets Hevy holds', /2/.test(h('{"id":"x"}', sent).text) && h('', sent).id === 'x' && /2 .*3/.test(h('{"id":"x"}', more).text), [h('', sent), h('{"id":"x"}', more)]);
   ok('a missing workout is noticed', Bridge.landed('{"workout":[{"id":"x"}]}', page([{ id: 'y', start_time: day(-1) }]), at) === 'no' && Bridge.landed('{}', page([]), at) === 'no');
   ok('an old workout may be on another page', Bridge.landed('{}', full, at) === 'unsure'); }
 { // the daily window

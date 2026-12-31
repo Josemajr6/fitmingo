@@ -213,6 +213,13 @@ var Bridge = (function () {
     return list.length >= 10 && list.every(x => when(x) > at) ? 'unsure' : 'no';
   }
 
+  /* What Hevy holds of that workout, counted in the same page: its id, its sets and the ones sent. Nothing when it is not there. */
+  function held(reply, page, start, sent) {
+    const id = idOf(reply), list = (JSON.parse(page || 'null') || {}).workouts || [], sets = w => (w.exercises || []).reduce((n, e) => n + (e.sets || []).length, 0);
+    const it = list.find(x => id && x.id === id) || list.find(x => Math.floor(new Date(x.start_time) / 1000) === Math.floor(start / 1000)); if (!it) return J({ id, text: '' });
+    const n = sets(it), of = sets(JSON.parse(sent)); return J({ id: it.id || id, text: T(n < of ? 'savedPart' : 'savedSets', { n, of }) });
+  }
+
   /* ---------- character ---------- */
   const readFace = (px, edge) => J(Face.fix(Face.read({ getContext: () => ({ getImageData: () => ({ data: px }) }), ...Face.edges(edge) })));
   const svg = (json, bare) => Art.avatar(json ? JSON.parse(json) : COACH, bare);
@@ -242,5 +249,5 @@ var Bridge = (function () {
     return J({ workouts: d.workouts, routines: d.routines, profile: { name: Lang.cur ? 'Chad Flamingo' : 'Paco Flamenco', bw: 80, log: [82.4, 82, 81.3, 81.5, 80.9, 80.6, 80.2, 80].map((kg, i) => [Date.now() - (7 - i) * 12 * 864e5, kg]), scale: 1, unit: Lang.cur ? 'lb' : 'kg', face: Face.fix([1, 3, 1, 1, 2]) } }); };
   /* What the trainers need to write a workout. */
   const tools = () => ({ bw: P.bw, lb: lb(), kg: kgText, num: kg => String(Math.round(shown(kg) * 100) / 100), last: lastSets, before });
-  return { entitle, named, idOf, place, landed, fork, again, workoutEdit, workoutBody, shareText, full, plan, pays, counted, shows, starters, windowAt, windowPlan, calls, missed, restNote, tools, kit: { timed, only, num, num2, day, shown, setText: setLine }, log: () => W || [], state: () => A, load, hours, draft, routineEdit, added, routineBody, catalog, about, detail, split, ready, payload, readFace, svg, options, reel, reelMenu, sound, frame, demo, fix: f => J(Face.fix(JSON.parse(f))), random: () => J(Face.random()), matrix: p => Face.matrix(p), text: (k, v) => T(k, v), lang: n => { Lang.cur = n; }, length: () => Reel.len(R) };
+  return { entitle, named, idOf, held, place, landed, fork, again, workoutEdit, workoutBody, shareText, full, plan, pays, counted, shows, starters, windowAt, windowPlan, calls, missed, restNote, tools, kit: { timed, only, num, num2, day, shown, setText: setLine }, log: () => W || [], state: () => A, load, hours, draft, routineEdit, added, routineBody, catalog, about, detail, split, ready, payload, readFace, svg, options, reel, reelMenu, sound, frame, demo, fix: f => J(Face.fix(JSON.parse(f))), random: () => J(Face.random()), matrix: p => Face.matrix(p), text: (k, v) => T(k, v), lang: n => { Lang.cur = n; }, length: () => Reel.len(R) };
 })();
