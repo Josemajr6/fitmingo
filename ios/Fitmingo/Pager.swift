@@ -5,6 +5,8 @@ import UserNotifications
 /// Every alert is an iPhone notification sent by one of the characters, with their picture. The app draws none of its own.
 @MainActor @Observable final class Pager: NSObject, UNUserNotificationCenterDelegate {
     static let shared = Pager()
+    /// The switch, and whether meals are logged at all.
+    var hungers: Bool { hungry && Model.shared.profile.meals }
     var hungry = !UserDefaults.standard.bool(forKey: "noHungry") { didSet { UserDefaults.standard.set(!hungry, forKey: "noHungry"); plan() } }
     var missions = !UserDefaults.standard.bool(forKey: "noMissions") { didSet { UserDefaults.standard.set(!missions, forKey: "noMissions"); plan() } }
     /// Your trainer's comments. Off means nothing new is written, not only silence.
@@ -86,7 +88,7 @@ import UserNotifications
             let real = !model.demo
             #endif
             guard real, model.phase == .ready, await center.notificationSettings().authorizationStatus == .authorized, !Task.isCancelled else { return }
-            if hungry, let last = Diary.shared.last {
+            if hungers, let last = Diary.shared.last {
                 let at = Date(timeIntervalSince1970: model.script.call("remindAt", [last.timeIntervalSince1970 * 1000]).toDouble() / 1000)
                 if at > .now { await add("hungry", from: "gran", text: T("p_hungry" + (model.profile.sex == "f" ? "f" : "")), at: at) }
             }

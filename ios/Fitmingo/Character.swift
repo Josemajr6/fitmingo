@@ -46,6 +46,9 @@ struct CharacterForm: View {
                 Section {
                     Picker(T("bodyPick"), selection: $draft.sex) { Text(T("bodyM")).tag(String?.some("m")); Text(T("bodyF")).tag(String?.some("f")) }.pickerStyle(.segmented)
                 } header: { Text(T("bodyPick")) } footer: { VStack(alignment: .leading) { Text(T("bodyWhy")); if noBody, draft.sex == nil { Notice(text: T("bodyNeed")) } } } }
+                if first { Section {
+                    Picker(T("mealsQ"), selection: Binding(get: { draft.meals }, set: { draft.food = $0 })) { Text(T("mealsYes")).tag(true); Text(T("mealsNo")).tag(false) }.pickerStyle(.segmented)
+                } header: { Text(T("mealsQ")) } footer: { Text(T(Brain.local ? "mealsPhone" : "mealsHand") + " " + T("mealsLater")) } }
                 if first || settings { Section {
                     Picker(T("units"), selection: Binding(get: { draft.unit }, set: { u in if u != draft.unit, let w = number { weight = show(u == "lb" ? w * pounds : w / pounds) }; draft.unit = u })) { Text("kg").tag("kg"); Text("lb").tag("lb") }
                     Picker(T("scale"), selection: $draft.scale) { Text(T("sc1")).tag(1.0); Text(T("sc2")).tag(0.72) }
@@ -64,8 +67,9 @@ struct CharacterForm: View {
                     }.padding(.vertical, 4)
                 } header: { Text(T("restDays")) } footer: { Text(model.script.string("restNote")) } }
                 if settings {
+                    Section { Toggle(isOn: Binding(get: { draft.meals }, set: { draft.food = $0 })) { VStack(alignment: .leading) { Text(T("mealsSet")); Text(T("mealsSetT")).font(.footnote).foregroundStyle(Color.dim) } } } footer: { if draft.meals { Text(T(Brain.local ? "mealsPhone" : "mealsHand")) } }.tint(.pink)
                     Section {
-                        Toggle(isOn: Binding(get: { Pager.shared.hungry }, set: { Pager.shared.hungry = $0; if $0 { allow() } })) { VStack(alignment: .leading) { Text(T("ntHungry")); Text(T("ntHungryT")).font(.footnote).foregroundStyle(Color.dim) } }
+                        if draft.meals { Toggle(isOn: Binding(get: { Pager.shared.hungry }, set: { Pager.shared.hungry = $0; if $0 { allow() } })) { VStack(alignment: .leading) { Text(T("ntHungry")); Text(T("ntHungryT")).font(.footnote).foregroundStyle(Color.dim) } } }
                         Toggle(isOn: Binding(get: { Pager.shared.training }, set: { Pager.shared.training = $0; if $0 { allow() } })) { VStack(alignment: .leading) { Text(T("ntTrain")); Text(T("ntTrainT")).font(.footnote).foregroundStyle(Color.dim) } }
                         Toggle(isOn: Binding(get: { Pager.shared.coach }, set: { Pager.shared.coach = $0; if $0 { allow() } })) { VStack(alignment: .leading) { Text(T("ntCoach")); Text(T("ntCoachT")).font(.footnote).foregroundStyle(Color.dim) } }
                         Toggle(isOn: Binding(get: { Pager.shared.missions }, set: { Pager.shared.missions = $0; if $0 { allow() } })) { VStack(alignment: .leading) { Text(T("ntMission")); Text(T("ntMissionT")).font(.footnote).foregroundStyle(Color.dim) } }
@@ -93,7 +97,7 @@ struct CharacterForm: View {
         .fullScreenCover(item: $photo) { p in Marks(photo: p) { face, small in photo = nil; Task { try? await Task.sleep(for: .milliseconds(450)); editing = Edit(face: face, reference: small) } } }
         .onChange(of: item) { _, new in guard let new else { return }; item = nil; Task { await load(new) } }
         .task {
-            guard !ready else { return }; ready = true; draft = model.profile
+            guard !ready else { return }; ready = true; draft = model.profile; if first, draft.food == nil { draft.food = Brain.local } // yes only where it takes no setting up
             if draft.bw > 0 { weight = show(draft.unit == "lb" ? draft.bw * pounds : draft.bw) } else if Locale.current.measurementSystem != .metric { draft.unit = "lb" }
             draft.face = model.script.decode("fix", [json(draft.face)]) ?? [:]
             if draft.name.isEmpty { draft.name = String(await Hevy.shared.username.prefix(18)) }

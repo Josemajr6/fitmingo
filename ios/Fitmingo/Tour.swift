@@ -5,7 +5,8 @@ struct Tour: View {
     @Environment(Model.self) private var model
     @State private var step = 0
     @AccessibilityFocusState private var heading: Bool
-    private let stops: [(who: String, icon: String, tab: String)] = [("", "chart.bar.fill", "navFit"), ("charly", "dumbbell.fill", "navTrain"), ("travis", "flag.checkered", "navQuest"), ("gran", "fork.knife", "navFood"), ("goran", "video.fill", "navReel")]
+    private let all: [(n: Int, who: String, icon: String, tab: String)] = [(1, "", "chart.bar.fill", "navFit"), (2, "charly", "dumbbell.fill", "navTrain"), (3, "travis", "flag.checkered", "navQuest"), (4, "gran", "fork.knife", "navFood"), (5, "goran", "video.fill", "navReel")]
+    private var stops: [(n: Int, who: String, icon: String, tab: String)] { all.filter { $0.n != 4 || model.profile.meals } }
     var body: some View {
         let s = stops[step], p = Phone.shared.person(s.who), tint = p?.tint ?? .stat("strength"), last = step == stops.count - 1
         VStack(spacing: 0) {
@@ -14,8 +15,8 @@ struct Tour: View {
                     HStack { Label(T(s.tab), systemImage: s.icon).font(.headline); Spacer(); if !last { Button(T("ttSkip"), action: close).font(.headline).frame(minWidth: 44, minHeight: 44) } }.frame(minHeight: 44).padding(.horizontal, 20)
                 }.foregroundStyle(Color.night)
             VStack(alignment: .leading, spacing: 14) {
-                Text(T("tt\(step + 1)")).font(.loud(54, .largeTitle)).modifier(Tight()).minimumScaleFactor(0.6).foregroundStyle(tint).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader).accessibilityFocused($heading)
-                Text(T("tt\(step + 1)T")).font(.title3).fixedSize(horizontal: false, vertical: true)
+                Text(T("tt\(s.n)")).font(.loud(54, .largeTitle)).modifier(Tight()).minimumScaleFactor(0.6).foregroundStyle(tint).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader).accessibilityFocused($heading)
+                Text(T(s.n == 4 && !Brain.local ? "tt4W" : "tt\(s.n)T")).font(.title3).fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 HStack(spacing: 4) { ForEach(stops.indices, id: \.self) { i in Capsule().fill(i <= step ? Color.paper : Color(hex: 0x3a3a3d)).frame(height: 5) } }.accessibilityElement().accessibilityLabel(T("ttOf", ["n": step + 1, "m": stops.count]))
                 Button(T(last ? "ttGo" : "ttNext")) { if last { close() } else { move(1) } }.buttonStyle(Big(fill: tint))

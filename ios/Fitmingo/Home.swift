@@ -19,9 +19,9 @@ struct Home: View {
                             if !model.notice.isEmpty { Notice(text: model.notice) }
                             title("fitness")
                             ForEach(o.stats) { s in row(.stat(s.key), s.key) { StatCard(stat: s) } }
-                            title("nutrition")
+                            title(model.profile.meals ? "nutrition" : "bodyOnly")
                             row(.split, "body") { note(o.build.title, o.build.rows) }
-                            Button { picked = "food"; model.tab = .food } label: { note(T("cal"), [T(Diary.shared.balance)]).modifier(Chosen(on: picked == "food")) }
+                            if model.profile.meals { Button { picked = "food"; model.tab = .food } label: { note(T("cal"), [T(Diary.shared.balance)]).modifier(Chosen(on: picked == "food")) } }
                             title("yourWeek")
                             HStack(alignment: .top, spacing: 10) { skip(o); streak(o) }.fixedSize(horizontal: false, vertical: true)
                         }.buttonStyle(Press()).padding(.horizontal, 14)

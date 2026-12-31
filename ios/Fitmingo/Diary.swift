@@ -60,7 +60,7 @@ struct Target: Decodable { var kcal: Int, protein: Int, carbs: Int, fat: Int, li
     }
     /// 0 fine, 1 hungry, 2 starving.
     func hunger(_ now: Date = .now) -> Int {
-        guard Pager.shared.hungry, let last else { return 0 }
+        guard Pager.shared.hungers, let last else { return 0 }
         return Int(script.call("hunger", [last.timeIntervalSince1970 * 1000, now.timeIntervalSince1970 * 1000]).toInt32())
     }
     func hungerText(_ level: Int) -> String { T("hungry\(level)" + (Model.shared.profile.sex == "f" ? "f" : "")) }

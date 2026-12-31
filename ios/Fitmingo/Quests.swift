@@ -12,6 +12,8 @@ import SwiftUI
     struct Board: Decodable { var state: String, prizes: [Prize], kit: String, card: Card?, done: Int, gold: Int, rank: String, coaches: [Coach] }
 
     private(set) var board: Board?
+    /// The food trainer only makes sense for whoever logs meals.
+    var coaches: [Coach] { (board?.coaches ?? []).filter { $0.key != "tray" || $0.hired || Model.shared.profile.meals } }
     /// The mission just finished, while its screen is up.
     var won: Card?
     /// Goals before the workout being saved.
@@ -98,7 +100,7 @@ struct QuestScreen: View {
                     VStack(alignment: .leading, spacing: 10) {
                         title(T("q_team"))
                         LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
-                            ForEach(quests.board?.coaches ?? []) { c in NavigationLink(value: Page.coach(c.key)) { Tile(coach: c) }.modifier(Opens(id: Page.coach(c.key), space: space)) }
+                            ForEach(quests.coaches) { c in NavigationLink(value: Page.coach(c.key)) { Tile(coach: c) }.modifier(Opens(id: Page.coach(c.key), space: space)) }
                         }
                         title(T("pz_t"))
                         NavigationLink(value: Page.prizes) { PrizeRow() }.modifier(Opens(id: Page.prizes, space: space))
@@ -372,7 +374,7 @@ private struct PrizePage: View {
             VStack(alignment: .leading, spacing: 28) {
                 VStack(alignment: .leading, spacing: 4) { Text(T("pz_t")).font(.loud(58, .largeTitle)).accessibilityAddTraits(.isHeader); Text(T("pz_n", ["n": all.filter(\.got).count, "m": all.count])).font(.title3); Text(T("pz_how")).foregroundStyle(Color.dim) }
                 group("", all)
-                ForEach(quests.board?.coaches ?? []) { c in group(c.key, all) }
+                ForEach(quests.coaches) { c in group(c.key, all) }
             }.padding(18)
         }.background(Color(hex: 0x060607)).scrollIndicators(.hidden).navigationTitle("").navigationBarTitleDisplayMode(.inline)
             .sheet(item: $open) { z in PrizeSheet(prize: z).presentationDetents([.height(430)]).presentationBackground(Color.card) }

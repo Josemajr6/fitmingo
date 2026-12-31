@@ -27,7 +27,7 @@ struct Root: View {
                     Home().modifier(UnderWay()).modifier(Arrive(tab: .home)).tabItem { Label(T("navFit"), systemImage: "chart.bar.fill") }.tag(Model.Tab.home)
                     Train().modifier(UnderWay()).modifier(Arrive(tab: .train)).tabItem { Label(T("navTrain"), systemImage: "dumbbell.fill") }.tag(Model.Tab.train)
                     QuestScreen().modifier(UnderWay()).modifier(Arrive(tab: .quest)).tabItem { Label(T("navQuest"), systemImage: "flag.checkered") }.badge(Phone.shared.unread).tag(Model.Tab.quest)
-                    FoodScreen().modifier(UnderWay()).modifier(Arrive(tab: .food)).tabItem { Label(T("navFood"), systemImage: "fork.knife") }.tag(Model.Tab.food)
+                    if model.profile.meals { FoodScreen().modifier(UnderWay()).modifier(Arrive(tab: .food)).tabItem { Label(T("navFood"), systemImage: "fork.knife") }.tag(Model.Tab.food) }
                     VideoScreen().modifier(UnderWay()).modifier(Arrive(tab: .video)).tabItem { Label(T("navReel"), systemImage: "video.fill") }.tag(Model.Tab.video)
                 }
                 .fullScreenCover(isPresented: Binding(get: { model.before != nil }, set: { if !$0 { model.before = nil } })) { Passed() }.accessibilityHidden(model.touring)

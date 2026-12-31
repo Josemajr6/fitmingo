@@ -85,11 +85,13 @@ window.App = (function () {
 
   /* ---------- screens and dialogs ---------- */
   const acts = {}, routes = {}, TABS = [['fit', 'stats', 'navFit'], ['train', 'train', 'navTrain'], ['quest', 'quest', 'navQuest'], ['food', 'food', 'navFood'], ['reel', 'video', 'navReel']];
+  /* Whether they log meals. Asked at the start; whoever came before that keeps them. */
+  const eats = () => !S.profile || S.profile.food !== false;
   const path = () => location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent), tab = () => routes[path()[0]] ? path()[0] : 'fit';
   const go = (to, again) => { const h = '#/' + to; if (location.hash === h) { if (again !== false) render(true); } else location.hash = h; };
   function nav() {
     const badge = App.phone ? App.phone.unread() : 0, el = $('#nav'); el.hidden = !S.o;
-    if (S.o) el.innerHTML = `<div class="brand">Fitmingo</div>${TABS.map(([t, i, l]) => `<a href="#/${t}" ${tab() === t ? 'aria-current="page"' : ''}>${icon(i)}<span>${T(l)}</span>${t === 'quest' && badge ? `<b class="badge" aria-label="${T('inboxNew', { n: badge })}">${badge}</b>` : ''}</a>`).join('')}<button class="me" data-act="go" data-to="me">${pic(S.profile.face, 40)}<span>${esc(S.profile.name)}<small>${T('pf_open')}</small></span></button>`;
+    if (S.o) el.innerHTML = `<div class="brand">Fitmingo</div>${TABS.filter(x => x[0] !== 'food' || eats()).map(([t, i, l]) => `<a href="#/${t}" ${tab() === t ? 'aria-current="page"' : ''}>${icon(i)}<span>${T(l)}</span>${t === 'quest' && badge ? `<b class="badge" aria-label="${T('inboxNew', { n: badge })}">${badge}</b>` : ''}</a>`).join('')}<button class="me" data-act="go" data-to="me">${pic(S.profile.face, 40)}<span>${esc(S.profile.name)}<small>${T('pf_open')}</small></span></button>`;
   }
   function show(html, cls) { document.body.className = 'app ' + (cls || ''); view.innerHTML = html; watch(view); }
   let last = '';
@@ -129,5 +131,5 @@ window.App = (function () {
     if (App.plan) App.plan();
     S.o = JSON.parse(Bridge.load(J(S.workouts), J(S.profile))); S.hours = JSON.parse(Bridge.hours(Date.now())).hours; if (App.phone) App.phone.refresh();
   }
-  return { S, LB, J, $, view, over, esc, rich, load, store, keep, savePrefs, setLanguage, locale, n, num, unit, parse, words, hour, clock, midnight, local, api, call, pages, sync, slim, saveData, icon, src, pic, bust, ring, meter, note, about, figure, watch, animate, still, sound, acts, routes, path, tab, go, nav, show, render, sheet, closeAll, up, heading, choose, push, askPush, canPush, compute };
+  return { eats, S, LB, J, $, view, over, esc, rich, load, store, keep, savePrefs, setLanguage, locale, n, num, unit, parse, words, hour, clock, midnight, local, api, call, pages, sync, slim, saveData, icon, src, pic, bust, ring, meter, note, about, figure, watch, animate, still, sound, acts, routes, path, tab, go, nav, show, render, sheet, closeAll, up, heading, choose, push, askPush, canPush, compute };
 })();

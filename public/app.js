@@ -16,12 +16,12 @@
   App.arrive = () => { screen = null; App.closeAll(); App.diary.open(); App.phone.open(); App.quests.open(); compute(); render(true); if (!load('sc_tour')) tour(); };
 
   /* The tour: one screen per section, the first time. Settings opens it again. */
-  const TOUR = [['', 'stats', 'navFit'], ['charly', 'train', 'navTrain'], ['travis', 'quest', 'navQuest'], ['gran', 'food', 'navFood'], ['goran', 'video', 'navReel']];
+  const TOUR = [[1, '', 'stats', 'navFit'], [2, 'charly', 'train', 'navTrain'], [3, 'travis', 'quest', 'navQuest'], [4, 'gran', 'food', 'navFood'], [5, 'goran', 'video', 'navReel']], stops = () => TOUR.filter(x => x[0] !== 4 || App.eats());
   let step = 0;
   function tour() { step = 0; App.sheet(tourPage(), 'full tour', () => store('sc_tour', 1)); }
   function tourPage() {
-    const [who, ic, tab] = TOUR[step], p = App.phone.person(who), n = step + 1, last = n === TOUR.length;
-    return `<div class="wonq" style="--c:${p ? p.color : 'var(--strength)'}"><div class="up"><div class="line"><b class="line start">${App.icon(ic)}${T(tab)}</b>${last ? '' : `<button class="ib wide" data-act="close">${T('ttSkip')}</button>`}</div>${bust(p ? p.face : S.profile.face)}</div><div class="low"><h1 class="loud big tint" tabindex="-1">${T('tt' + n)}</h1><p class="lead">${T(n === 4 ? 'tt4W' : `tt${n}T`)}</p><span class="pips" role="img" aria-label="${T('ttOf', { n, m: TOUR.length })}">${TOUR.map((_, i) => `<i class="${i < n ? 'done' : ''}"></i>`).join('')}</span><button class="btn" style="background:var(--c)" data-act="${last ? 'close' : 'tournext'}">${T(last ? 'ttGo' : 'ttNext')}</button></div></div>`;
+    const all = stops(), [k, who, ic, tab] = all[step], p = App.phone.person(who), n = step + 1, last = n === all.length;
+    return `<div class="wonq" style="--c:${p ? p.color : 'var(--strength)'}"><div class="up"><div class="line"><b class="line start">${App.icon(ic)}${T(tab)}</b>${last ? '' : `<button class="ib wide" data-act="close">${T('ttSkip')}</button>`}</div>${bust(p ? p.face : S.profile.face)}</div><div class="low"><h1 class="loud big tint" tabindex="-1">${T('tt' + k)}</h1><p class="lead">${T(k === 4 ? 'tt4W' : `tt${k}T`)}</p><span class="pips" role="img" aria-label="${T('ttOf', { n, m: all.length })}">${all.map((_, i) => `<i class="${i < n ? 'done' : ''}"></i>`).join('')}</span><button class="btn" style="background:var(--c)" data-act="${last ? 'close' : 'tournext'}">${T(last ? 'ttGo' : 'ttNext')}</button></div></div>`;
   }
   function demo() {
     const d = JSON.parse(Bridge.demo()); S.demo = true; S.notice = ''; S.workouts = d.workouts; S.routines = d.routines; S.draft = null; S.told = null; S.reel = { kind: 'char' };

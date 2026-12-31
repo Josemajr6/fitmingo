@@ -8,7 +8,7 @@
     open() { if (S.demo) { plan = { goal: 'gain', fast: false, job: 0, age: 29, cm: 181 }; meals = sample(); } else { const d = load('sc_food') || {}; meals = d.meals || []; plan = d.plan || null; } back = 0; },
     day: t => meals.filter(m => midnight(m.at) === midnight(t)), last: () => { const past = meals.filter(m => m.at <= Date.now()); return past.length ? past[past.length - 1].at : null; },
     target: p => { p = p || plan; if (!p) return null; const me = S.profile; return JSON.parse(Bridge.target(J({ sex: me.sex || 'm', kg: me.bw, age: p.age, cm: p.cm, goal: p.goal, fast: p.fast, job: p.job }), S.hours)); },
-    hunger: () => S.prefs.hungry && diary.last() ? Bridge.hunger(diary.last(), Date.now()) : 0, hungerText: k => T('hungry' + k + (S.profile.sex === 'f' ? 'f' : '')),
+    hunger: () => S.prefs.hungry && App.eats() && diary.last() ? Bridge.hunger(diary.last(), Date.now()) : 0, hungerText: k => T('hungry' + k + (S.profile.sex === 'f' ? 'f' : '')),
     /* Where the weight is heading: last week's full days against what the body burns. */
     balance() { const t = diary.target(); if (!t) return 'cal_plan'; const days = [1, 2, 3, 4, 5, 6, 7].map(i => diary.day(midnight(Date.now(), -i))).filter(d => d.length > 1); if (days.length < 3) return 'cal_few'; const eaten = sum(days.flat(), 'kcal') / days.length, burnt = t.live + t.train; return eaten > burnt * 1.05 ? 'cal_gain' : eaten < burnt * .95 ? 'cal_lose' : 'cal_keep'; },
     /* The last days, for the missions. Foods logged within an hour and a half of each other are one meal. */
@@ -36,7 +36,7 @@
       <div class="card"><div class="line"><h3>${T('fdWeek')}</h3>${t ? `<small class="line start"><i class="goalkey"></i>${T('fdGoalLine')} ${n(t.kcal)}</small>` : ''}</div><div class="week" role="img" aria-label="${days.map((d, i) => `${App.words(d, { weekday: 'long' })}: ${eat[i]} kcal`).join('. ')}">${days.map((d, i) => `<span title="${App.words(d, { weekday: 'long' })}: ${n(eat[i])} kcal"><i style="height:${eat[i] / top * 100}%" class="${i === 6 ? 'now' : ''}"></i><small>${App.words(d, { weekday: 'narrow' })}</small></span>`).join('')}${t ? `<u style="bottom:calc(24px + (100% - 24px) * ${t.kcal / top})"></u>` : ''}</div></div>
       ${t ? `<div class="card"><h3>${T('whyT', { n: n(t.kcal) })}</h3>${why(T('whyLive'), n(t.live))}${why(T('whyTrain', { h: num(S.hours) }), sign(t.train), 'var(--strength)')}${t.change ? why(T(t.held ? 'whyKeep' : { lose: 'whyLose', gain: 'whyGain' }[plan.goal] || 'whyKeep'), sign(t.change), 'var(--cardio)') : ''}<button class="link" data-act="plan">${T('planEdit')}</button></div>` : plan ? `<div class="card"><p>${T('planMinor')}</p><button class="link" data-act="plan">${T('planEdit')}</button></div>` : ''}<small class="dim">${T('foodSrc')}</small></section></div>`);
   }
-  routes.food = main;
+  routes.food = () => App.eats() ? main() : App.go('fit');
 
   /* ---------- adding and changing ---------- */
   function results() {

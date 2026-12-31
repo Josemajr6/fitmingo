@@ -30,12 +30,12 @@ import SwiftUI
     private func save() { if !demo { UserDefaults.standard.set(try? JSONEncoder().encode(kept), forKey: "phone") } }
 
     func refresh() {
-        let model = Model.shared, now = Date.now.timeIntervalSince1970 * 1000, meal = (Diary.shared.last?.timeIntervalSince1970 ?? 0) * 1000
+        let model = Model.shared, now = Date.now.timeIntervalSince1970 * 1000, meal = !model.profile.meals ? 0 : (Diary.shared.last?.timeIntervalSince1970 ?? 0) * 1000
         people = model.script.decode("people") ?? []
         guard model.overview != nil else { return }
         Quests.shared.refresh()
         if Pager.shared.coach { kept.said = model.script.string("tell", [kept.said ?? "", now, model.draft.map { json($0) } ?? ""]) }
-        messages = model.script.decode("inbox", [now, meal, Pager.shared.hungry, Pager.shared.missions, kept.said ?? ""]) ?? []
+        messages = model.script.decode("inbox", [now, meal, Pager.shared.hungers, Pager.shared.missions, kept.said ?? ""]) ?? []
         moods = model.script.decode("moods", [now, Diary.shared.hunger(), meal, model.profile.sex ?? "m"]) ?? []
         if fresh, !messages.isEmpty { fresh = false; kept.seen = Set(messages.filter { $0.t < now - 2 * 864e5 }.map(\.id)); kept.told = kept.seen }
         let ids = Set(messages.map(\.id)); if !ids.isEmpty { kept.seen.formIntersection(ids); kept.told.formIntersection(ids); kept.answers = kept.answers.filter { ids.contains($0.key) } }

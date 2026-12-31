@@ -3,7 +3,10 @@ import WidgetKit
 
 typealias FaceParts = [String: Int]
 
-struct Profile: Codable, Equatable { var sex: String? = nil, name = "", bw = 0.0, unit = "kg", scale = 1.0, face: FaceParts = [:], rest: [Int]? = nil, hour: Int? = nil, log: [[Double]]? = nil }
+struct Profile: Codable, Equatable { var sex: String? = nil, name = "", bw = 0.0, unit = "kg", scale = 1.0, face: FaceParts = [:], rest: [Int]? = nil, hour: Int? = nil, log: [[Double]]? = nil
+    /// Whether they log meals. Asked at the start; whoever came before that keeps them.
+    var food: Bool? = nil; var meals: Bool { food ?? true }
+}
 
 struct Overview: Decodable {
     struct Line: Decodable, Hashable { var title: String, value: String, sub: String?, off: Bool? }
@@ -184,7 +187,7 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
         Snapshot(stats: o.stats.map { .init(key: $0.key, name: $0.name, score: Int($0.score.rounded()), level: $0.level, ring: $0.ring) }, mission: m.title, now: min(m.now, m.goal), goal: m.goal, done: m.done, caption: T("mission")).write()
         WidgetCenter.shared.reloadAllTimelines()
     }
-    func save(_ p: Profile) { profile = p; if !demo { store.set(try? JSONEncoder().encode(p), forKey: "profile") }; compute(); phase = .ready }
+    func save(_ p: Profile) { profile = p; if !p.meals, tab == .food { tab = .home }; if !demo { store.set(try? JSONEncoder().encode(p), forKey: "profile") }; compute(); phase = .ready }
 
     /// Logs today's bodyweight, which is also the one the strength score uses.
     func weigh(_ kg: Double) { if let p: Profile = script.decode("weigh", [json(profile), kg, Date.now.timeIntervalSince1970 * 1000]) { save(p) } }
@@ -192,7 +195,12 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
     func startDemo() {
         guard let d = try? JSONSerialization.jsonObject(with: Data(script.string("demo").utf8)) as? [String: Any], let p = d["profile"] else { return }
         demo = true; notice = ""; workouts = d["workouts"] as? [[String: Any]] ?? []; setRoutines(d["routines"] as? [[String: Any]] ?? [])
-        profile = (try? JSONDecoder().decode(Profile.self, from: Data(Self.string(p).utf8))) ?? Profile(); profile.sex = "m"; profile.face = ["build": 2, "skin": 2, "mood": 1, "hair": 1, "hc": 0, "beard": 2, "top": 4, "tc": 3, "bg": 0]; draft = nil; editing = nil; catalog = []; catalogNote = ""; tab = .home; compute(); Diary.shared.open(demo: true); phase = .ready
+        profile = (try? JSONDecoder().decode(Profile.self, from: Data(Self.string(p).utf8))) ?? Profile(); profile.sex = "m"; profile.face = ["build": 2, "skin": 2, "mood": 1, "hair": 1, "hc": 0, "beard": 2, "top": 4, "tc": 3, "bg": 0]; draft = nil; editing = nil; catalog = []; catalogNote = ""; tab = .home
+        #if DEBUG
+        /* -novice YES: somebody on their first day, with nothing logged, from the first form on. */
+        if store.bool(forKey: "novice") { workouts = []; setRoutines([]); profile = Profile(); Diary.shared.open(demo: false); compute(); phase = .hello; return }
+        #endif
+        compute(); Diary.shared.open(demo: true); phase = .ready
     }
     /// Leaves the demo, or disconnects and deletes everything kept on this phone.
     func leave() async {
