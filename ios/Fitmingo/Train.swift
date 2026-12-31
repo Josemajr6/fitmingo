@@ -50,7 +50,7 @@ private struct Pick: View {
                         Text(r.names.joined(separator: ", ")).font(.subheadline).foregroundStyle(Color.dim).lineLimit(2)
                     }.multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
                 }
-                RoutineMenu(routine: r)
+                RoutineMenu(routine: r).padding(.trailing, -13)
             }
             HStack(spacing: 8) { ForEach(Array(r.titles.prefix(4).enumerated()), id: \.offset) { Figure(title: $0.element, size: 58) } }
             Button(T("startRoutine")) { begin { model.start(r) } }.buttonStyle(Big(fill: .pink))
@@ -123,7 +123,7 @@ private struct ExerciseBlock: View {
                         if e > 0 { Button { withAnimation { draft.ex.swapAt(e, e - 1) } } label: { Label(T("up"), systemImage: "arrow.up") } }
                         if e < draft.ex.count - 1 { Button { withAnimation { draft.ex.swapAt(e, e + 1) } } label: { Label(T("down"), systemImage: "arrow.down") } }
                         Button(role: .destructive) { focus.wrappedValue = nil; _ = withAnimation { draft.ex.remove(at: e) } } label: { Label(T("removeEx"), systemImage: "trash") }
-                    } label: { Image(systemName: "ellipsis").frame(width: 44, height: 44).contentShape(.rect) }.accessibilityLabel("\(name), \(T("more"))")
+                    } label: { Image(systemName: "ellipsis").frame(width: 44, height: 44).contentShape(.rect) }.padding(.trailing, -13).accessibilityLabel("\(name), \(T("more"))")
                 }
                 HStack(spacing: 8) {
                     if !past { chip(x.rest == 0 ? T("restOff") : T("restOf", ["t": clock(x.rest)]), "timer") { resting = true } }
@@ -144,7 +144,7 @@ private struct ExerciseBlock: View {
     }
     /// Hevy keeps pinned notes apart; those are shown but not edited here.
     private func canNote(_ x: Draft.Exercise) -> Bool { live || x.pinned?.isEmpty != false }
-    private func chip(_ text: String, _ icon: String, _ go: @escaping () -> Void) -> some View { Button(action: go) { Label(text, systemImage: icon).font(.subheadline).padding(.horizontal, 12).frame(height: 36).background(Color.raised, in: .capsule).frame(minHeight: 44).contentShape(.rect) }.buttonStyle(Press()) }
+    private func chip(_ text: String, _ icon: String, _ go: @escaping () -> Void) -> some View { Button(action: go) { HStack(spacing: 8) { Image(systemName: icon).frame(width: 20, height: 20); Text(text) }.font(.subheadline).padding(.horizontal, 12).frame(height: 36).background(Color.raised, in: .capsule).frame(minHeight: 44).contentShape(.rect) }.buttonStyle(Press()) }
 
     private func row(_ s: Int, _ x: Draft.Exercise, _ name: String) -> some View {
         let set = x.sets[s], normal = set.type == "normal", number = x.sets.prefix(s + 1).filter { $0.type != "warmup" }.count, label = "\(name), \(T("set")) \(s + 1)"
@@ -223,7 +223,7 @@ private struct DurationWheel: View {
             Text(T("editDur")).font(.headline).padding(.top, 22)
             if live {
                 let at = Date.now.addingTimeInterval(Double(-(h * 60 + m)) * 60), today = Calendar.current.isDateInToday(at)
-                Text(T(today ? "began" : "beganDay", ["t": at.formatted(Date.FormatStyle(date: today ? .omitted : .abbreviated, time: .shortened).locale(Locale(identifier: model.spanish ? "es" : "en")))]) + ". " + T("durNote")).font(.subheadline).foregroundStyle(Color.dim).multilineTextAlignment(.center)
+                Text(T(today ? "began" : "beganDay", ["t": at.formatted(Date.FormatStyle(date: today ? .omitted : .abbreviated, time: .shortened).locale(Locale(identifier: model.spanish ? "es_ES" : "en_GB")))]) + ". " + T("durNote")).font(.subheadline).foregroundStyle(Color.dim).multilineTextAlignment(.center)
             }
             HStack(spacing: 0) {
                 Picker(T("hoursN"), selection: $h) { ForEach(0..<10, id: \.self) { Text("\($0) h").tag($0) } }
