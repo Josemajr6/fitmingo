@@ -126,6 +126,7 @@ window.App = (function () {
 
   /* ---------- everything worked out from the log ---------- */
   function compute() {
+    if (App.plan) App.plan();
     S.o = JSON.parse(Bridge.load(J(S.workouts), J(S.profile))); S.hours = JSON.parse(Bridge.hours(Date.now())).hours; if (App.phone) App.phone.refresh();
   }
   return { S, LB, J, $, view, over, esc, rich, load, store, keep, savePrefs, setLanguage, locale, n, num, unit, parse, words, hour, clock, midnight, local, api, call, pages, sync, slim, saveData, icon, src, pic, bust, ring, meter, note, about, figure, watch, animate, still, sound, acts, routes, path, tab, go, nav, show, render, sheet, closeAll, up, heading, choose, push, askPush, canPush, compute };

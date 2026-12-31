@@ -12,13 +12,17 @@ private struct Pick: View {
     @State private var clash: (() -> Void)?
     private func begin(_ go: @escaping () -> Void) { if model.draft == nil { go() } else { clash = go; clashing = true } }
     @State private var clashing = false
+    @State private var full = false
     var body: some View {
         @Bindable var model = model
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    Button { begin { model.startEmpty() } } label: { Label(T("empty"), systemImage: "plus") }.buttonStyle(Big(fill: .raised, ink: .paper))
-                    HStack { Text(T("myRoutines")).font(.title3.weight(.semibold)); Spacer(); Button { model.edit(nil) } label: { Label(T("newRoutine"), systemImage: "square.and.pencil").font(.subheadline.weight(.semibold)).frame(minHeight: 44) } }.padding(.top, 8)
+                    HStack(spacing: 12) {
+                        tile("emptyW", "bolt.fill", .lilac) { begin { model.startEmpty() } }
+                        tile("newRoutine", "plus", .mint) { if model.routinesFull { full = true } else { model.edit(nil) } }
+                    }.fixedSize(horizontal: false, vertical: true)
+                    Text(T("myRoutines")).font(.title3.weight(.semibold)).padding(.top, 12).accessibilityAddTraits(.isHeader)
                     ForEach(model.routines) { r in card(r) }
                     if model.routines.isEmpty { Text(T("noRoutines")).foregroundStyle(Color.dim) }
                 }.padding(16)
@@ -29,8 +33,17 @@ private struct Pick: View {
                     Button(T("backTo")) { model.folded = false }
                     Button(T("clashNew"), role: .destructive) { model.skipRest(); model.draft = nil; clash?(); clash = nil }
                 }
+                .alert(T("routineMax", ["n": model.routines.count]), isPresented: $full) { Button(T("havePro")) { model.hasPro(); model.edit(nil) }; Button(T("cancel"), role: .cancel) {} } message: { Text(T("routineMaxT")) }
                 .fullScreenCover(isPresented: Binding(get: { model.editing != nil && open == nil }, set: { if !$0 { model.editing = nil } })) { RoutineEditor() }
         }
+    }
+    private func tile(_ key: String, _ icon: String, _ color: Color, _ go: @escaping () -> Void) -> some View {
+        Button(action: go) {
+            VStack(alignment: .leading, spacing: 18) {
+                Image(systemName: icon).font(.title2.weight(.bold)).accessibilityHidden(true)
+                Text(T(key)).font(.loud(28)).multilineTextAlignment(.leading).minimumScaleFactor(0.7).frame(maxHeight: .infinity, alignment: .bottom)
+            }.padding(16).frame(maxWidth: .infinity, minHeight: 118, maxHeight: .infinity, alignment: .leading).background(color, in: .rect(cornerRadius: 18)).foregroundStyle(Color.night)
+        }.buttonStyle(Press())
     }
     private func card(_ r: Routine) -> some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -389,12 +402,17 @@ private struct RoutineEditor: View {
             ScrollViewReader { reader in
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 30) {
-                        VStack(spacing: 12) {
-                            TextField(T("routineName"), text: draft.title).font(.title3.weight(.semibold)).padding(14).background(Color.raised, in: .rect(cornerRadius: 12)).focused($focus, equals: "title").submitLabel(.done)
+                        VStack(alignment: .leading, spacing: 14) {
+                            TextField(T("routineAsk"), text: draft.title, axis: .vertical).font(.loud(44, .largeTitle)).lineLimit(1...3).focused($focus, equals: "title").submitLabel(.done).accessibilityLabel(T("routineName"))
+                                .onChange(of: draft.wrappedValue.title) { _, t in if t.contains("\n") { draft.wrappedValue.title = t.replacingOccurrences(of: "\n", with: ""); focus = nil } }
+                            if draft.wrappedValue.title.isEmpty {
+                                ScrollView(.horizontal) { HStack(spacing: 8) { ForEach(T("routineIdeas").split(separator: "|").map(String.init), id: \.self) { name in Button(name) { draft.wrappedValue.title = name; focus = nil }.font(.subheadline.weight(.semibold)).padding(.horizontal, 14).frame(height: 44).background(Color.raised, in: .capsule) } }.padding(.horizontal, 16) }.scrollIndicators(.hidden).padding(.horizontal, -16)
+                            }
                             if let problem { Notice(text: problem) }
                         }.id("top")
                         ForEach(draft.wrappedValue.ex.indices, id: \.self) { e in ExerciseBlock(draft: draft, e: e, live: false, focus: $focus, info: { panel = .how($0) }, swap: { panel = .swap($0) }) }
-                        Button { focus = nil; panel = .add } label: { Label(T("addEx"), systemImage: "plus") }.buttonStyle(Big(fill: .pink))
+                        if model.editing?.raw == nil { offers }
+                        Button { focus = nil; panel = .add } label: { Label(T(model.editing?.raw == nil && !ideas.isEmpty ? "allEx" : "addEx"), systemImage: "plus") }.buttonStyle(Big(fill: .pink))
                     }.padding(16)
                 }
                 .scrollDismissesKeyboard(.interactively).background(Color.night).navigationTitle(T(model.editing?.raw == nil ? "newRoutine" : "editRoutine")).navigationBarTitleDisplayMode(.inline)
@@ -405,7 +423,7 @@ private struct RoutineEditor: View {
                 }
             }
         }
-        .foregroundStyle(Color.paper).onAppear { if first == nil { first = model.editing } }
+        .foregroundStyle(Color.paper).onAppear { if first == nil { first = model.editing } }.task { if model.catalog.isEmpty { await model.loadCatalog() } }
         .confirmationDialog(T("leaveEdit"), isPresented: $asking, titleVisibility: .visible) { Button(T("leaveYes"), role: .destructive) { model.editing = nil } }
         .sheet(item: $panel) { p in
             switch p {
@@ -413,6 +431,27 @@ private struct RoutineEditor: View {
             case .add: ExercisePicker(single: false) { put($0, in: &draft.wrappedValue, at: nil, live: false) }
             case .swap(let i): ExercisePicker(single: true) { put($0, in: &draft.wrappedValue, at: i, live: false) }
             case .muscles, .time, .timer: EmptyView()
+            }
+        }
+    }
+    /// The favourites that are not in yet, or a few classics for whoever has none: one tap adds them.
+    private var ideas: [CatalogItem] {
+        let taken = Set(draft.wrappedValue.ex.map(\.title)), used = model.catalog.filter { $0.used > 0 }.sorted { $0.used > $1.used }, classics: [String] = model.script.decode("starters") ?? []
+        return Array((used.isEmpty ? classics.compactMap { t in model.catalog.first { $0.title == t } } : used).filter { !taken.contains($0.title) }.prefix(6))
+    }
+    @ViewBuilder private var offers: some View {
+        if !ideas.isEmpty {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T(model.catalog.contains { $0.used > 0 } ? "oftenEx" : "startEx")).font(.title3.weight(.semibold)).padding(.bottom, 6).accessibilityAddTraits(.isHeader)
+                ForEach(ideas) { x in
+                    Button { focus = nil; withAnimation(.snappy) { put([x], in: &draft.wrappedValue, at: nil, live: false) } } label: {
+                        HStack(spacing: 14) {
+                            Figure(title: x.title, size: 56)
+                            VStack(alignment: .leading, spacing: 2) { Text(x.name).font(.headline); Text(x.muscleName).font(.subheadline).foregroundStyle(Color.dim) }.multilineTextAlignment(.leading)
+                            Spacer(minLength: 0); Image(systemName: "plus").font(.body.weight(.bold)).foregroundStyle(Color.night).frame(width: 36, height: 36).background(Color.mint, in: .circle)
+                        }.frame(minHeight: 68).contentShape(.rect)
+                    }.buttonStyle(Press())
+                }
             }
         }
     }

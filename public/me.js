@@ -1,8 +1,8 @@
 /* The profile, the way Hevy lays it out: weeks, statistics, exercises, calendar, bodyweight and past workouts.
-   Everything comes from the workouts we hold, about the last 25 weeks. */
+   Everything comes from the workouts we hold, about the last 25 weeks. With a free Hevy account it goes back three months, as Hevy does. */
 (function () {
   'use strict';
-  const J = JSON.stringify, K = Bridge.kit, DAY = 864e5, W = () => Bridge.log(), t0 = w => +new Date(w.start_time), real = s => s.type !== 'warmup', sum = (l, f) => l.reduce((n, x) => n + f(x), 0);
+  const J = JSON.stringify, K = Bridge.kit, DAY = 864e5, ALL = () => Bridge.log(), W = () => ALL().filter(w => Bridge.shows(+new Date(w.start_time))), t0 = w => +new Date(w.start_time), real = s => s.type !== 'warmup', sum = (l, f) => l.reduce((n, x) => n + f(x), 0);
   const big = v => { const s = String(Math.round(v)); return s.length < 5 && !Lang.cur ? s : s.replace(/\B(?=(\d{3})+$)/g, Lang.cur ? ',' : '.'); }, unit = () => Bridge.tools().lb ? 'lb' : 'kg';
   const minutes = w => Math.max(0, Math.round((+new Date(w.end_time) - t0(w)) / 6e4)) || 0, span = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`;
   const total = m => m < 600 ? span(m) : big(m / 60) + ' h'; // long totals in whole hours
@@ -16,7 +16,7 @@
   function profile(now) {
     const n = 12, first = new Date(monday(now)), starts = Array.from({ length: n }, (_, i) => +new Date(first.getFullYear(), first.getMonth(), first.getDate() - 7 * (n - 1 - i))), of = i => W().filter(w => t0(w) >= starts[i] && t0(w) < (starts[i + 1] || Infinity));
     const make = (key, name, f, show) => ({ key, name, bars: starts.map((t, i) => { const v = f(of(i)); return { label: K.day(t), v, text: show(v) }; }) });
-    return J({ workouts: String(W().length), time: total(sum(W(), minutes)), streak: T('pf_wk', { n: Bridge.state().discipline.streak }), charts: [
+    return J({ workouts: String(ALL().length), time: total(sum(ALL(), minutes)), streak: T('pf_wk', { n: Bridge.state().discipline.streak }), charts: [
       make('dur', T('dur'), l => sum(l, minutes) / 60, v => span(Math.round(v * 60))), make('volume', T('volume'), l => K.shown(sum(l, kilos)), v => big(v) + ' ' + unit()), make('reps', T('pf_reps'), l => sum(l.flatMap(sets), s => s.reps || 0), v => big(v))] });
   }
   const list = (from, count) => J(W().slice(from, from + count).map(card));
@@ -48,7 +48,7 @@
     return J(out);
   }
   function workout(id) {
-    const w = W().find(x => String(x.id) === id); if (!w) return 'null'; const m = muscles(w.exercises), all = sum(m, x => x.value) || 1, d = new Date(w.start_time);
+    const w = ALL().find(x => String(x.id) === id); if (!w) return 'null'; const m = muscles(w.exercises), all = sum(m, x => x.value) || 1, d = new Date(w.start_time);
     return J({ ...card(w), date: `${date(t0(w))}, ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`, split: m.map(x => ({ ...x, share: Math.round(x.value / all * 100) })),
       ex: w.exercises.map(e => { const c = K.timed(e), o = K.only(e.title, c, e.sets); let n = 0; return { title: e.title || '', name: Exercises.name(e.title), sets: e.sets.map(s => ({ title: s.type && s.type !== 'normal' && T('tl_' + s.type) || String(++n), value: K.setText(s, c, o) })) }; }) });
   }

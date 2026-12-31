@@ -160,8 +160,12 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
         return out
     }
     @ObservationIgnored private var rawRoutines: [[String: Any]] = []
+    /// What is known of the person's Hevy plan. `full` and `plan` in bridge.js say what each number means.
+    private var cap: Int { get { store.integer(forKey: "hevyCap") } set { store.set(newValue, forKey: "hevyCap"); script.call("plan", [routines.count, newValue, demo]) } }
+    var routinesFull: Bool { !demo && script.call("full", [routines.count, cap]).toBool() }
+    func hasPro() { cap = -1 }
     private func setRoutines(_ list: [[String: Any]]) {
-        rawRoutines = list
+        rawRoutines = list; script.call("plan", [list.count, cap, demo])
         routines = list.enumerated().map { i, r in Routine(id: r["id"] as? String ?? "\(i)", title: r["title"] as? String ?? "", names: (r["exercises"] as? [[String: Any]] ?? []).map { about($0["title"] as? String ?? "").name }, titles: (r["exercises"] as? [[String: Any]] ?? []).map { $0["title"] as? String ?? "" }, json: Self.string(r)) }
     }
     static func string(_ value: Any) -> String { (try? JSONSerialization.data(withJSONObject: value)).map { String(decoding: $0, as: UTF8.self) } ?? "null" }
@@ -193,7 +197,7 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
     /// Leaves the demo, or disconnects and deletes everything kept on this phone.
     func leave() async {
         if !demo {
-            await Hevy.shared.signOut(); Brain.forget(); draft = nil; try? FileManager.default.removeItem(at: Self.cache); store.removeObject(forKey: "profile"); Snapshot.clear(); WidgetCenter.shared.reloadAllTimelines()
+            await Hevy.shared.signOut(); Brain.forget(); draft = nil; try? FileManager.default.removeItem(at: Self.cache); store.removeObject(forKey: "profile"); store.removeObject(forKey: "hevyCap"); Snapshot.clear(); WidgetCenter.shared.reloadAllTimelines()
         }
         Diary.shared.wipe(); skipRest(); editing = nil; catalog = []; catalogNote = ""; templates = []; demo = false; draft = nil; overview = nil; workouts = []; routines = []; notice = ""; phase = .loading; await launch()
     }
@@ -227,13 +231,18 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
         guard let body = try? JSONSerialization.jsonObject(with: Data(script.string("routineBody", [json(d), title]).utf8)) as? [String: Any], let send = body["send"], let keep = body["keep"] as? [String: Any], let id = keep["id"] as? String else { return T("routineFail") }
         if !demo {
             do { _ = try await Hevy.shared.call(d.raw == nil ? "routines" : "routines/\(id)", method: d.raw == nil ? "POST" : "PUT", body: JSONSerialization.data(withJSONObject: send)) }
-            catch let e as HevyError { return e.status == 401 ? T("signedOut") : e.status == 403 ? T("noScope") : e.status == 400 ? T("routineBad", ["m": e.message.isEmpty ? "400" : e.message]) : e.status == 429 ? T("rate") : T("routineFail") }
+            catch let e as HevyError { return e.status == 401 ? T("signedOut") : e.status == 403 ? refused(e, new: d.raw == nil) : e.status == 400 ? T("routineBad", ["m": e.message.isEmpty ? "400" : e.message]) : e.status == 429 ? T("rate") : T("routineFail") }
             catch { return T("routineFail") }
         }
         var list = rawRoutines
         if let i = list.firstIndex(where: { $0["id"] as? String == id }) { list[i] = keep } else { list.insert(keep, at: 0) }
         setRoutines(list); saveCache(); editing = nil; if !demo { Task { await sync() } }
         return nil
+    }
+
+    private func refused(_ e: HevyError, new: Bool) -> String {
+        guard new, e.message.localizedCaseInsensitiveContains("limit") else { return T("noScope") }
+        cap = max(1, routines.count); return T("routineLimit")
     }
 
     /// Returns false when the set still needs numbers.

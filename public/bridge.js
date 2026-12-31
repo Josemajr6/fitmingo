@@ -112,6 +112,14 @@ var Bridge = (function () {
   const about = title => { const r = Exercises.find(title), m = Exercises.muscles(title); return J({ name: Exercises.name(title), muscle: names(m.main), help: names(m.help), steps: Exercises.how(title), art: r && r[2] ? r[2] : null, near: !!(r && r[3]) }); };
   /* One logged set in words. */
   const setLine = (s, c, o) => c ? [s.duration_seconds ? num(s.duration_seconds / per(o)) + (o === 'a' ? ' s' : ' min') : '', s.distance_meters ? num2(s.distance_meters / 1000) + ' km' : ''].filter(Boolean).join(', ') || '–' : `${s.weight_kg ? kgText(s.weight_kg) + ' × ' : ''}${s.reps || 0}${s.weight_kg ? '' : ' reps'}`;
+  /* What Hevy keeps for its paying members stays there: a free account holds four routines and shows three months of history.
+     cap: 0 when nothing is known, -1 when they say they have Hevy Pro, or how many routines there were when Hevy refused one more. */
+  const FREE = { routines: 4, days: 92 }; let since = 0;
+  const full = (n, cap) => cap < 0 ? false : cap > 0 ? n >= cap : n === FREE.routines;
+  const plan = (n, cap, demo) => { since = demo || cap < 0 || !cap && n > FREE.routines ? 0 : FREE.days; };
+  const shows = t => !since || t > Date.now() - since * 864e5;
+  /* What a first routine usually has, for whoever has no favourites yet. */
+  const starters = () => J(['Bench Press (Barbell)', 'Squat (Barbell)', 'Lat Pulldown (Cable)', 'Shoulder Press (Dumbbell)', 'Deadlift (Barbell)', 'Bicep Curl (Dumbbell)']);
   /* Everything the exercise page shows, from the workouts we hold: one point per session, records, and each session's sets. */
   function detail(title) {
     const list = [];
@@ -123,8 +131,9 @@ var Bridge = (function () {
     const metrics = defs.map(([k, f, show]) => ({ key: k, name: T('x_' + k), points: list.map(x => ({ t: x.t / 1000, label: day(x.t), v: f(x.sets) })).filter(p => p.v > 0).map(p => ({ ...p, text: show(p.v) })) })).filter(m => m.points.length);
     const records = metrics.map(m => { const p = m.points.reduce((a, b) => b.v > a.v ? b : a); let value = p.text; if (m.key === 'setVol') { const s = every.reduce((a, b) => vol(b) > vol(a) ? b : a); value = text(s); } return { title: m.name, value, sub: p.label }; });
     const best = {}; if (w) for (const x of list) for (const s of x.sets) if (s.reps && s.weight_kg && !(best[s.reps] && best[s.reps].kg >= s.weight_kg)) best[s.reps] = { kg: s.weight_kg, t: x.t };
-    return J({ metrics, records, sets: Object.keys(best).map(Number).sort((a, b) => a - b).map(r => ({ title: String(r), value: num(shown(best[r].kg)) + U, sub: day(best[r].t) })),
-      sessions: list.slice().reverse().map(x => { let n = 0; return { title: x.title, date: day(x.t), sets: x.all.map(s => ({ title: s.type && s.type !== 'normal' && T('tl_' + s.type) || String(++n), value: text(s), sub: '' })) }; }) });
+    for (const m of metrics) m.points = m.points.filter(p => shows(p.t * 1000));
+    return J({ metrics: metrics.filter(m => m.points.length), records, sets: Object.keys(best).map(Number).sort((a, b) => a - b).map(r => ({ title: String(r), value: num(shown(best[r].kg)) + U, sub: day(best[r].t) })),
+      sessions: list.filter(x => shows(x.t)).reverse().map(x => { let n = 0; return { title: x.title, date: day(x.t), sets: x.all.map(s => ({ title: s.type && s.type !== 'normal' && T('tl_' + s.type) || String(++n), value: text(s), sub: '' })) }; }) });
   }
   /* Ticked sets per muscle in the workout under way. A helping muscle gets half a set. */
   function split(json) {
@@ -162,5 +171,5 @@ var Bridge = (function () {
     return J({ workouts: d.workouts, routines: d.routines, profile: { name: Lang.cur ? 'Chad Flamingo' : 'Paco Flamenco', bw: 80, log: [82.4, 82, 81.3, 81.5, 80.9, 80.6, 80.2, 80].map((kg, i) => [Date.now() - (7 - i) * 12 * 864e5, kg]), scale: 1, unit: Lang.cur ? 'lb' : 'kg', face: Face.fix([1, 3, 1, 1, 2]) } }); };
   /* What the trainers need to write a workout. */
   const tools = () => ({ bw: P.bw, lb: lb(), kg: kgText, num: kg => String(Math.round(shown(kg) * 100) / 100), last: lastSets, before });
-  return { windowAt, windowPlan, calls, missed, restNote, tools, kit: { timed, only, num, num2, day, shown, setText: setLine }, log: () => W || [], state: () => A, load, hours, draft, routineEdit, added, routineBody, catalog, about, detail, split, ready, payload, readFace, svg, options, reel, reelMenu, sound, frame, demo, fix: f => J(Face.fix(JSON.parse(f))), random: () => J(Face.random()), matrix: p => Face.matrix(p), text: (k, v) => T(k, v), lang: n => { Lang.cur = n; }, length: () => Reel.len(R) };
+  return { full, plan, shows, starters, windowAt, windowPlan, calls, missed, restNote, tools, kit: { timed, only, num, num2, day, shown, setText: setLine }, log: () => W || [], state: () => A, load, hours, draft, routineEdit, added, routineBody, catalog, about, detail, split, ready, payload, readFace, svg, options, reel, reelMenu, sound, frame, demo, fix: f => J(Face.fix(JSON.parse(f))), random: () => J(Face.random()), matrix: p => Face.matrix(p), text: (k, v) => T(k, v), lang: n => { Lang.cur = n; }, length: () => Reel.len(R) };
 })();
