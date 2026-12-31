@@ -4,7 +4,7 @@ import SwiftUI
 @MainActor @Observable final class Quests {
     static let shared = Quests()
     struct Goal: Decodable, Hashable { var text: String, now: Int, goal: Int, done: Bool, gold: Bool }
-    struct Card: Decodable, Equatable { var prize: String, extra: String, coach: String, number: Int, season: Int, title: String, brief: String, goals: [Goal], phase: String, left: String, until: Double, nudge: String, chase: Bool, session: Bool; var golden: Bool { goals.last?.done == true } }
+    struct Card: Decodable, Equatable { var prize: String, also: String, extra: String, coach: String, number: Int, season: Int, title: String, brief: String, goals: [Goal], phase: String, left: String, until: Double, nudge: String, chase: Bool, session: Bool; var golden: Bool { goals.last?.done == true } }
     struct Step: Decodable, Hashable { var title: String, prize: String, extra: String, golden: Bool, state: String }
     /// Something a mission pays with. part and value are set for what the character wears.
     struct Prize: Decodable, Identifiable, Equatable { var id: String, coach: String, kind: String, name: String, what: String, from: String, part: String?, value: Int, colors: [String], got: Bool, on: Bool }
@@ -182,8 +182,8 @@ private struct Briefing: View {
                 Text(card.brief).font(.title3).fixedSize(horizontal: false, vertical: true)
                 VStack(alignment: .leading, spacing: 16) { ForEach(card.goals, id: \.self) { GoalRow(goal: $0, tint: tint) } }
                 if card.phase == "on" { note(T("q_auto")) }
-                let z = prize(card.prize), x = prize(card.extra)
-                if z != nil || x != nil { HStack(alignment: .top, spacing: 14) { if let z { Reward(prize: z, tint: tint, label: "pz_win") }; if let x { Reward(prize: x, tint: .sun, label: "pz_winG") } } }
+                let z = prize(card.prize), y = prize(card.also), x = prize(card.extra)
+                if z != nil || x != nil { HStack(alignment: .top, spacing: 14) { if let z { Reward(prize: z, tint: tint, label: "pz_win") }; if let y { Reward(prize: y, tint: tint, label: "pz_win") }; if let x { Reward(prize: x, tint: .sun, label: "pz_winG") } } }
                 if card.season > 1 { note(T(quests.board?.prizes.contains { $0.coach == card.coach && !$0.got } == true ? "pz_left" : "pz_season", ["x": p?.name ?? ""])) }
                 if !card.left.isEmpty { Label(card.left, systemImage: "clock").font(.headline).foregroundStyle(tint) }
                 actions(tint)
@@ -301,7 +301,9 @@ private struct QuestWon: View {
                 Image(uiImage: model.avatar(p?.face, bare: true, size: 1100)).resizable().scaledToFit().frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 14) {
                     Text(card.title).font(.loud(40)).foregroundStyle(tint).lineLimit(1).minimumScaleFactor(0.6)
-                    ForEach(quests.fresh) { z in PrizeLine(prize: z, tint: tint) }
+                    /* Three or more go in a row that scrolls, so the trainer keeps their place. */
+                    if quests.fresh.count > 2 { ScrollView(.horizontal) { HStack(alignment: .top, spacing: 16) { ForEach(quests.fresh) { PrizeLine(prize: $0, tint: tint, tall: true) } }.padding(.horizontal, 20) }.scrollIndicators(.hidden).padding(.horizontal, -20) }
+                    else { ForEach(quests.fresh) { PrizeLine(prize: $0, tint: tint) } }
                     if quests.fresh.isEmpty { ForEach(card.goals.filter { !$0.gold }, id: \.self) { g in Label(g.text, systemImage: "checkmark").font(.headline) } }
                     if !card.golden, let z = b?.prizes.first(where: { $0.id == card.extra && !$0.got }) { Text(T("pz_missed", ["x": z.name])).foregroundStyle(Color.dim).fixedSize(horizontal: false, vertical: true) }
                     if card.golden { Label(T("q_wonGold"), systemImage: "medal.fill").font(.headline).foregroundStyle(Color.sun) }
@@ -346,13 +348,13 @@ private struct Reward: View {
 
 /// A reward just won, with its button.
 private struct PrizeLine: View {
-    var prize: Quests.Prize, tint: Color
+    var prize: Quests.Prize, tint: Color, tall = false
     var body: some View {
-        let on = Quests.shared.wears(prize)
-        HStack(spacing: 14) {
+        let on = Quests.shared.wears(prize), way = tall ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 14))
+        way {
             PrizeArt(prize: prize, size: 88)
             VStack(alignment: .leading, spacing: 6) {
-                Text(prize.name).font(.title3.weight(.bold)).fixedSize(horizontal: false, vertical: true)
+                Text(prize.name).font(tall ? .headline : .title3.weight(.bold)).fixedSize(horizontal: tall, vertical: true)
                 Button(wearText(prize, on)) { Quests.shared.wear(prize) }.font(.subheadline.weight(.semibold)).padding(.horizontal, 14).frame(minHeight: 44).background(on ? Color.raised : Color.paper, in: .rect(cornerRadius: 12)).foregroundStyle(on ? Color.paper : .night)
             }
         }

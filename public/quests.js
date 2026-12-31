@@ -83,6 +83,16 @@
     tony: [['Diamante rosa', 'Pink diamond'], ['Flamenco tatuado', 'Flamingo tattoo'], ['Gafas rosas de piloto', 'Pink aviators'], ['Flotador de flamenco', 'Flamingo float'], ['Yate al atardecer', 'Yacht at sunset'], ['Albornoz rosa', 'Pink bathrobe']],
     tray: [['Cadena de patatas fritas', 'French fries chain'], ['Hamburguesa tatuada', 'Burger tattoo'], ['Gafas de pizza', 'Pizza glasses'], ['Gorro de chef', 'Chef hat'], ['Lluvia de hamburguesas', 'Burger rain'], ['Delantal de la casa', 'House apron']],
     luz: [['Llave de la moto', 'Motorbike key'], ['Luna tatuada', 'Moon tattoo'], ['Gafas de motera', 'Biker goggles'], ['Boina roja', 'Red beret'], ['Ciudad de neón', 'Neon city'], ['Mono de carreras', 'Racing suit']] };
+  /* The second, fourth and sixth missions also pay something to wear: a fanny pack, a cap and one more thing. */
+  const ALSO = {
+    charly: [['bag', 8, ['Riñonera del barrio', 'Block fanny pack']], ['hat', 40, ['Gorra del barrio', 'Block cap']], ['beard', 37, ['Perilla con trenza', 'Braided goatee']]],
+    travis: [['bag', 9, ['Riñonera de tormenta', 'Storm fanny pack']], ['hat', 41, ['Gorra en llamas', 'Cap on fire']], ['beard', 38, ['Perilla del rayo', 'Lightning goatee']]],
+    goran: [['bag', 10, ['Riñonera de la bolera', 'Bowling fanny pack']], ['hat', 42, ['Gorra de la bolera', 'Bowling cap']], ['beard', 39, ['Perilla de carámbanos', 'Icicle goatee']]],
+    tony: [['bag', 11, ['Riñonera de flamenco', 'Flamingo fanny pack']], ['hat', 43, ['Gorra de flamenco', 'Flamingo cap']], ['beard', 40, ['Perilla rosa', 'Pink-tipped goatee']]],
+    tray: [['bag', 12, ['Riñonera hamburguesa', 'Burger fanny pack']], ['hat', 44, ['Gorra con patatas', 'French fries cap']], ['ear', 11, ['Pendientes hamburguesa', 'Burger earrings']]],
+    luz: [['bag', 13, ['Riñonera de motera', 'Biker fanny pack']], ['hat', 45, ['Gorra de noche', 'Night sky cap']], ['ear', 12, ['Lunas', 'Moon earrings']]] };
+  /* And so does the number of missions, whoever gave them. */
+  const TOTAL = [[2, 'glasses', 25, ['Gafas en llamas', 'Flame shades']], [4, 'neck', 18, ['Guantes de boxeo', 'Boxing gloves']], [7, 'bag', 15, ['Riñonera de leopardo', 'Leopard fanny pack']], [10, 'hat', 47, ['Gorra con barra', 'Barbell cap']], [14, 'glasses', 26, ['Gafas de discos', 'Weight plate glasses']], [18, 'neck', 19, ['Medallón de campeón', 'Champion’s medallion']], [24, 'hat', 46, ['Gorra de oro', 'Golden cap']], [30, 'bag', 14, ['Riñonera de oro', 'Golden fanny pack']]];
   /* Gold medals pay apart. */
   const GOLD = [[3, 'glasses', 13, ['Gafas de oro', 'Gold shades']], [8, 'neck', 9, ['Cadena con barra de oro', 'Gold barbell chain']], [18, 'skin', 10, ['Piel de oro', 'Golden skin']]];
   const fill = (s, v) => { for (const k in v) s = s.split('{' + k + '}').join(v[k]); return s; }, name = k => T('c_' + k);
@@ -164,7 +174,9 @@
     const gold = s.log.filter(x => x.gold).length, kit = s.kit || {}, out = [];
     for (const k of KEYS) KIND.forEach((kind, i) => { const [v, label] = PRIZE[k][i] || [0, null], part = i % 2 ? null : kind, got = passed(s, k) > i, more = MORE[i];
       out.push({ id: k + i, coach: k, kind, name: label ? L(label) : fill(T('pz_duoN'), { x: name(k) }), what: T('pz_' + kind), from: fill(T('pz_from'), { x: name(k), n: i + 1 }), part, value: part ? v : 0, colors: kind === 'style' ? v : [], got, on: got && !part && kit[kind] === k },
-        { id: k + i + 'g', coach: k, kind: more, name: L(EXTRA[k][i]), what: T('pz_x' + more), from: fill(T('pz_fromG'), { x: name(k), n: i + 1 }), part: more, value: FIRST[more] + KEYS.indexOf(k), colors: [], got: golden(s, k, i), on: false }); });
+        { id: k + i + 'g', coach: k, kind: more, name: L(EXTRA[k][i]), what: T('pz_x' + more), from: fill(T('pz_fromG'), { x: name(k), n: i + 1 }), part: more, value: FIRST[more] + KEYS.indexOf(k), colors: [], got: golden(s, k, i), on: false });
+      if (i % 2) { const [part, value, label] = ALSO[k][(i - 1) / 2]; out.push({ id: k + i + 'b', coach: k, kind: part, name: L(label), what: T('pz_x' + part), from: fill(T('pz_from'), { x: name(k), n: i + 1 }), part, value, colors: [], got, on: false }); } });
+    TOTAL.forEach(([n, part, value, label]) => out.push({ id: 'total' + n, coach: '', kind: part, name: L(label), what: T('pz_x' + part), from: fill(T('pz_count'), { n, m: Math.min(n, s.log.length) }), part, value, colors: [], got: s.log.length >= n, on: false }));
     GOLD.forEach(([n, part, value, label]) => out.push({ id: 'gold' + n, coach: '', kind: part, name: L(label), what: T('pz_' + part), from: fill(T('pz_gold'), { n, m: Math.min(n, gold) }), part, value, colors: [], got: gold >= n, on: false }));
     return out;
   }
@@ -184,7 +196,7 @@
     const food = JSON.parse(foodText || 'null'), s = kept = check(read(state), now, food), rec = best(now), ch = s.coach ? passed(s, s.coach) : 0; let card = null;
     if (s.coach) {
       const a = s.active, over = a && !a.won && now > a.until, list = a ? a.goals : goals(s.coach, ch, now, food), r = rows(list, a ? a.t0 : null, a ? Math.min(now, a.until) : now, food), days = a ? Math.ceil((a.until - now) / DAY) : 7;
-      card = { prize: ch < SIZE ? s.coach + ch : '', extra: golden(s, s.coach, ch % SIZE) ? '' : s.coach + ch % SIZE + 'g', coach: s.coach, number: ch % SIZE + 1, season: Math.floor(ch / SIZE) + 1, title: title(s.coach, ch), brief: L(COACH[s.coach].m[ch % SIZE][1]), goals: r, phase: !a ? 'offer' : a.won ? 'won' : over ? 'over' : 'on', left: !a || a.won || over ? '' : days <= 1 ? L(SAY.left1) : fill(L(SAY.left), { n: days }), until: a ? a.until : 0, nudge: fill(L(NUDGE[s.coach][a ? 0 : 1]), { t: title(s.coach, ch) }), chase: !!a && !!a.won && now <= a.until && !r[r.length - 1].done, session: !!a && !over && !!plan(s, now) };
+      card = { prize: ch < SIZE ? s.coach + ch : '', also: ch < SIZE && ch % 2 ? s.coach + ch + 'b' : '', extra: golden(s, s.coach, ch % SIZE) ? '' : s.coach + ch % SIZE + 'g', coach: s.coach, number: ch % SIZE + 1, season: Math.floor(ch / SIZE) + 1, title: title(s.coach, ch), brief: L(COACH[s.coach].m[ch % SIZE][1]), goals: r, phase: !a ? 'offer' : a.won ? 'won' : over ? 'over' : 'on', left: !a || a.won || over ? '' : days <= 1 ? L(SAY.left1) : fill(L(SAY.left), { n: days }), until: a ? a.until : 0, nudge: fill(L(NUDGE[s.coach][a ? 0 : 1]), { t: title(s.coach, ch) }), chase: !!a && !!a.won && now <= a.until && !r[r.length - 1].done, session: !!a && !over && !!plan(s, now) };
     }
     const n = s.log.length, gold = s.log.filter(x => x.gold).length;
     return J({ state: J(s), prizes: prizes(s), kit: J(kitOf(s)), card, done: n, gold, rank: L(SAY.rank).split('|')[n >= 24 ? 5 : n >= 12 ? 4 : n >= 6 ? 3 : n >= 2 ? 2 : n >= 1 ? 1 : 0], coaches: KEYS.map(k => {
