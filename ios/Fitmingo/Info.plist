@@ -5,7 +5,7 @@
 <key>CFBundleLocalizations</key><array><string>en</string><string>es</string></array>
 <key>ITSAppUsesNonExemptEncryption</key><false/>
 <key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
-<key>NSCameraUsageDescription</key><string>Only to photograph your meal, or you to draw your character, when you ask.</string>
+<key>NSCameraUsageDescription</key><string>Only to photograph your meal, when you ask.</string>
 <key>NSUserActivityTypes</key><array><string>INSendMessageIntent</string></array>
 <key>UILaunchScreen</key><dict><key>UIColorName</key><string>Launch</string></dict>
 </dict></plist>

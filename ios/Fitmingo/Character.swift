@@ -1,5 +1,3 @@
-import AVFoundation
-import PhotosUI
 import SwiftUI
 
 private let pounds = 2.2046226218
@@ -17,32 +15,18 @@ struct CharacterForm: View {
     @State private var noBody = false
     /// Where the form has to scroll to show what is missing.
     @State private var missing: (at: String, n: Int) = ("", 0)
-    @State private var photoBad = false
     @State private var editing: Edit?
-    @State private var camera = false
-    @State private var shot: UIImage?
-    @State private var noCamera = false
-    @State private var item: PhotosPickerItem?
     @State private var leaving = false
     @State private var blocked = false
-    struct Edit: Identifiable { let id = UUID(); var face: FaceParts, photo: UIImage? }
+    struct Edit: Identifiable { let id = UUID(); var face: FaceParts }
 
     var body: some View {
-        let hasCamera = UIImagePickerController.isSourceTypeAvailable(.camera), choose = T(hasCamera ? "fromLibrary" : "tryPhoto")
         NavigationStack {
             ScrollViewReader { proxy in Form {
                 if !settings { Section {
                     VStack(spacing: 14) {
                         Face(face: draft.face, size: 148)
-                        /* A photo does all the work, so it goes first. */
-                        if hasCamera { Button { snap() } label: { Label(T("selfie"), systemImage: "camera.fill") }.buttonStyle(Big(fill: .pink)) }
-                        ViewThatFits(in: .horizontal) {
-                            HStack(spacing: 10) { ways(choose, hasCamera) }
-                            VStack(spacing: 10) { ways(choose, hasCamera) }
-                        }
-                        Text(T("readingT")).font(.footnote).foregroundStyle(Color.dim)
-                        if photoBad { Notice(text: T("photoBad")) }
-                        if noCamera { Notice(text: T("camNo")); Link(T("ntOpen"), destination: URL(string: UIApplication.openSettingsURLString)!).underline().frame(minHeight: 44) }
+                        Button(T("faceEdit")) { editing = Edit(face: draft.face) }.buttonStyle(Big())
                     }.frame(maxWidth: .infinity)
                 }.listRowBackground(Color.clear).listRowInsets(EdgeInsets()) }
                 Group {
@@ -97,9 +81,7 @@ struct CharacterForm: View {
         }
         .foregroundStyle(Color.paper)
         .confirmationDialog(T("logout"), isPresented: $leaving, titleVisibility: .visible) { Button(T("logout"), role: .destructive, action: leave) }
-        .fullScreenCover(item: $editing) { e in Studio(face: e.face, photo: e.photo) { draft.face = $0 } }
-        .fullScreenCover(isPresented: $camera, onDismiss: { if let shot { editing = Edit(face: draft.face, photo: shot) }; shot = nil }) { Camera(selfie: true) { shot = $0.map(Self.small); camera = false }.ignoresSafeArea() }
-        .onChange(of: item) { _, new in guard let new else { return }; item = nil; Task { await load(new) } }
+        .fullScreenCover(item: $editing) { e in FaceEditor(face: e.face) { draft.face = $0 } }
         .task {
             guard !ready else { return }; ready = true; draft = model.profile; if first { draft.food = false } // the food tab is there for whoever turns it on
             if draft.bw > 0 { weight = show(draft.unit == "lb" ? draft.bw * pounds : draft.bw) } else if Locale.current.measurementSystem != .metric { draft.unit = "lb" }
@@ -118,162 +100,14 @@ struct CharacterForm: View {
     }
     private func allow() { guard !model.demo else { return }; Task { blocked = !(await Pager.shared.ask()); Pager.shared.plan() } }
     private func leave() { dismiss(); Task { await model.leave() } }
-    private func load(_ item: PhotosPickerItem) async {
-        photoBad = false
-        guard let data = try? await item.loadTransferable(type: Data.self), let raw = UIImage(data: data) else { photoBad = true; return }
-        editing = Edit(face: draft.face, photo: Self.small(raw))
-    }
-    @ViewBuilder private func ways(_ choose: String, _ hasCamera: Bool) -> some View {
-        PhotosPicker(selection: $item, matching: .images) { Text(choose) }.buttonStyle(Big(fill: hasCamera ? .raised : .pink, ink: hasCamera ? .paper : .night))
-        Button(T("faceHand")) { editing = Edit(face: draft.face, photo: nil) }.buttonStyle(Big(fill: .raised, ink: .paper))
-    }
-    private func snap() {
-        let state = AVCaptureDevice.authorizationStatus(for: .video)
-        noCamera = state == .denied || state == .restricted; if !noCamera { camera = true }
-    }
-    /// Redrawn upright, so no place or date travels with it.
-    private static func small(_ raw: UIImage) -> UIImage {
-        let k = min(1, 1600 / max(raw.size.width, raw.size.height)), size = CGSize(width: (raw.size.width * k).rounded(), height: (raw.size.height * k).rounded()), f = UIGraphicsImageRendererFormat(); f.scale = 1; f.opaque = true
-        return UIGraphicsImageRenderer(size: size, format: f).image { _ in raw.draw(in: CGRect(origin: .zero, size: size)) }
-    }
 }
-
-/// From a photo to a finished character with nothing to press. The marks only come out when no face is found.
-private struct Studio: View {
-    @Environment(Model.self) private var model
-    @Environment(\.dismiss) private var dismiss
-    var face: FaceParts, photo: UIImage?, done: (FaceParts) -> Void
-    private enum Stage { case reading, marks([CGPoint]), ready(FaceParts, UIImage?) }
-    @State private var stage: Stage?
-    @State private var work: Task<Void, Never>?
-
-    var body: some View {
-        Group {
-            switch stage {
-            case .none: Color.night
-            case .reading: reading
-            case .marks(let m): if let photo { Marks(image: photo, start: m) { draw(photo, $0, [:]) } }
-            case .ready(let f, let ref): FaceEditor(face: f, reference: ref, done: done)
-            }
-        }.background(Color.night).foregroundStyle(Color.paper)
-            .onAppear { guard stage == nil else { return }; if let photo { find(photo) } else { stage = .ready(face, nil) } }
-            .onDisappear { work?.cancel() }
-    }
-    private var reading: some View {
-        VStack(spacing: 18) {
-            Spacer()
-            if let photo { Image(uiImage: photo).resizable().scaledToFill().frame(width: 220, height: 220).clipShape(.circle).accessibilityHidden(true) }
-            Text(T("reading")).font(.loud(40)).multilineTextAlignment(.center)
-            ProgressView().tint(.pink).controlSize(.large)
-            Text(T("readingT")).foregroundStyle(Color.dim).multilineTextAlignment(.center)
-            Spacer()
-            Button(T("cancel")) { dismiss() }.buttonStyle(Big(fill: .raised, ink: .paper))
-        }.padding(20).frame(maxWidth: .infinity)
-    }
-    private func find(_ photo: UIImage) {
-        stage = .reading
-        work = Task {
-            guard let cg = photo.cgImage else { dismiss(); return }
-            if let m = await Task.detached(operation: { Likeness.measure(cg) }).value { if !Task.isCancelled { draw(photo, m.marks, m.shape) }; return }
-            let c = CGPoint(x: photo.size.width / 2, y: photo.size.height / 2), q = min(photo.size.width, photo.size.height)
-            if !Task.isCancelled { stage = .marks([CGPoint(x: c.x - q * 0.13, y: c.y - q * 0.08), CGPoint(x: c.x + q * 0.13, y: c.y - q * 0.08), CGPoint(x: c.x, y: c.y + q * 0.3)]) }
-        }
-    }
-    /// Colors come from the pixels; with Apple Intelligence, the haircut, the beard and the rest come from what it sees.
-    private func draw(_ photo: UIImage, _ marks: [CGPoint], _ shape: [String: Double]) {
-        stage = .reading; work?.cancel()
-        work = Task {
-            guard let cg = photo.cgImage, let colors = model.script.readFace(cg, marks: marks) else { dismiss(); return }
-            var like = Likeness(); like.shape = shape
-            if #available(iOS 27, *), Brain.local, let near = Self.crop(photo, marks, 768, wide: 5).cgImage {
-                like.words = await withTaskGroup(of: [String: String].self) { g in
-                    g.addTask { await Likeness.words(near) }; g.addTask { try? await Task.sleep(for: .seconds(20)); return [:] }
-                    let first = await g.next() ?? [:]; g.cancelAll(); return first
-                }
-            }
-            guard !Task.isCancelled else { return }
-            let f: FaceParts = model.script.decode("faceLike", [json(like), json(colors)]) ?? colors
-            stage = .ready(f, Self.crop(photo, marks, 240)); AccessibilityNotification.Announcement(T("yours") + " " + model.script.string("faceWords", [json(f)])).post()
-        }
-    }
-    /// A square around the head. Wide enough, long hair and clothes fit too.
-    private static func crop(_ photo: UIImage, _ marks: [CGPoint], _ size: CGFloat, wide: CGFloat = 3.2) -> UIImage {
-        let eyes = mean(Array(marks.prefix(2))), d = max(hypot(marks[2].x - eyes.x, marks[2].y - eyes.y), hypot(marks[1].x - marks[0].x, marks[1].y - marks[0].y) * 1.5), c = CGPoint(x: eyes.x, y: eyes.y + d * (wide > 4 ? 0.5 : 0.1)), k = size / max(d * wide, 1), f = UIGraphicsImageRendererFormat(); f.scale = 1; f.opaque = true
-        return UIGraphicsImageRenderer(size: CGSize(width: size, height: size), format: f).image { _ in photo.draw(in: CGRect(x: size / 2 - c.x * k, y: size / 2 - c.y * k, width: photo.size.width * k, height: photo.size.height * k)) }
-    }
-}
-private func mean(_ p: [CGPoint]) -> CGPoint { CGPoint(x: p.map(\.x).reduce(0, +) / CGFloat(max(1, p.count)), y: p.map(\.y).reduce(0, +) / CGFloat(max(1, p.count))) }
-
-extension Script {
-    /// Reads skin, hair, beard, glasses and clothes from a photo whose eyes and chin are marked.
-    func readFace(_ image: CGImage, marks: [CGPoint]) -> FaceParts? {
-        guard let m = call("matrix", [marks.map { [$0.x, $0.y] }]).toArray() as? [Double], m.count == 6, m.allSatisfy(\.isFinite), let g = bitmap(300, 300), let e = bitmap(100, 100) else { return nil }
-        g.interpolationQuality = .high; g.translateBy(x: 0, y: 300); g.scaleBy(x: 1, y: -1)
-        g.concatenate(CGAffineTransform(a: m[0], b: m[1], c: m[2], d: m[3], tx: m[4], ty: m[5]))
-        g.translateBy(x: 0, y: CGFloat(image.height)); g.scaleBy(x: 1, y: -1); g.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
-        e.interpolationQuality = .high; e.draw(image, in: CGRect(x: 0, y: 0, width: 100, height: 100))
-        guard let a = g.data, let b = e.data else { return nil }
-        return decode("readFace", [bytes(Data(bytes: a, count: 360_000)), bytes(Data(bytes: b, count: 40_000))])
-    }
-}
-
-private struct Marks: View {
-    @Environment(Model.self) private var model
-    @Environment(\.dismiss) private var dismiss
-    var image: UIImage, start: [CGPoint], done: ([CGPoint]) -> Void
-    @State private var marks: [CGPoint] = []
-    @State private var face: FaceParts = [:]
-    @State private var zoom = 1.0
-    @State private var center = CGPoint.zero
-    @State private var held: (index: Int, from: CGPoint)?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text(T("photoT")).font(.loud(40))
-            Text(T("noFace")).foregroundStyle(Color.dim)
-            GeometryReader { box in
-                let s = box.size.width / max(image.size.width, image.size.height) * zoom
-                let view = { (p: CGPoint) in CGPoint(x: (p.x - center.x) * s + box.size.width / 2, y: (p.y - center.y) * s + box.size.width / 2) }
-                ZStack {
-                    Color.card
-                    Image(uiImage: image).resizable().frame(width: image.size.width * s, height: image.size.height * s).position(view(CGPoint(x: image.size.width / 2, y: image.size.height / 2)))
-                    ForEach(marks.indices, id: \.self) { i in
-                        Group { if i < 2 { Circle().stroke(.black, lineWidth: 6); Circle().stroke(.white, lineWidth: 3) } else { Smile().stroke(.black, style: StrokeStyle(lineWidth: 7, lineCap: .round)); Smile().stroke(Color.mint, style: StrokeStyle(lineWidth: 4, lineCap: .round)) } }
-                            .frame(width: i < 2 ? 28 : 52, height: i < 2 ? 28 : 16).position(view(marks[i])).allowsHitTesting(false)
-                    }
-                    Face(face: face, size: 104).overlay(Circle().stroke(Color.night, lineWidth: 4)).position(x: box.size.width - 62, y: box.size.width - 62).allowsHitTesting(false)
-                }
-                .clipShape(.rect(cornerRadius: 18)).contentShape(.rect)
-                .gesture(DragGesture(minimumDistance: 2).onChanged { d in
-                    if held == nil {
-                        let near = marks.indices.min { hypot(view(marks[$0]).x - d.startLocation.x, view(marks[$0]).y - d.startLocation.y) < hypot(view(marks[$1]).x - d.startLocation.x, view(marks[$1]).y - d.startLocation.y) } ?? 0
-                        let hit = hypot(view(marks[near]).x - d.startLocation.x, view(marks[near]).y - d.startLocation.y) < 48
-                        held = hit ? (near, marks[near]) : (-1, center)
-                    }
-                    guard let h = held else { return }
-                    let w = image.size, move = { (p: CGPoint, k: CGFloat) in CGPoint(x: min(max(p.x + d.translation.width / s * k, 0), w.width), y: min(max(p.y + d.translation.height / s * k, 0), w.height)) }
-                    if h.index < 0 { center = move(h.from, -1) } else { marks[h.index] = move(h.from, 1) }
-                }.onEnded { _ in held = nil; read() })
-            }.aspectRatio(1, contentMode: .fit)
-            HStack { Image(systemName: "minus.magnifyingglass"); Slider(value: $zoom, in: 1...8).accessibilityLabel(T("zoom")); Image(systemName: "plus.magnifyingglass") }.foregroundStyle(Color.dim)
-            Spacer(minLength: 0)
-            Button(T("build")) { done(marks) }.buttonStyle(Big(fill: .mint))
-            Button(T("cancel")) { dismiss() }.frame(maxWidth: .infinity, minHeight: 44)
-        }.padding(20).background(Color.night).foregroundStyle(Color.paper)
-            .onAppear {
-                guard marks.isEmpty else { return }; marks = start; center = CGPoint(x: image.size.width / 2, y: image.size.height / 2); read()
-            }
-    }
-    private func read() { if let cg = image.cgImage, let f = model.script.readFace(cg, marks: marks) { face = f } }
-}
-private struct Smile: Shape { func path(in r: CGRect) -> Path { Path { $0.move(to: r.origin); $0.addQuadCurve(to: CGPoint(x: r.maxX, y: r.minY), control: CGPoint(x: r.midX, y: r.maxY * 1.6)) } } }
 
 private struct FaceEditor: View {
     @Environment(Model.self) private var model
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var type
     @State var face: FaceParts
-    var reference: UIImage?, done: (FaceParts) -> Void
+    var done: (FaceParts) -> Void
     @State private var part: String
     @State private var options: Options?
     @State private var past: [FaceParts] = []
@@ -281,8 +115,8 @@ private struct FaceEditor: View {
     @State private var picks = 0
     @State private var want: Quests.Prize?
     @State private var shaping = false
-    init(face: FaceParts, reference: UIImage?, done: @escaping (FaceParts) -> Void) {
-        _face = State(initialValue: face); _settled = State(initialValue: face); _part = State(initialValue: reference == nil ? "look" : "hair"); self.reference = reference; self.done = done
+    init(face: FaceParts, done: @escaping (FaceParts) -> Void) {
+        _face = State(initialValue: face); _settled = State(initialValue: face); _part = State(initialValue: "look"); self.done = done
     }
 
     /// Every change can be undone. A slider counts once, when it is let go.
@@ -301,14 +135,13 @@ private struct FaceEditor: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .bottom, spacing: -28) {
                 TurningFace(face: seen, size: type.isAccessibilitySize ? 130 : 190) { x, y in let k = model.script.string("faceAt", [x, y, json(seen)]); if all.contains(where: { $0.key == k }) { part = k } }
-                if let reference { Image(uiImage: reference).resizable().frame(width: 76, height: 76).clipShape(.circle).overlay(Circle().stroke(Color.night, lineWidth: 4)).accessibilityLabel(T("photoT")) }
                 Spacer(minLength: 28)
                 VStack(spacing: 8) {
                     Button { if let f: FaceParts = model.script.decode("random") { change(f); fit(now); told() } } label: { Label(T("shuffle"), systemImage: "dice.fill").pill() }
                     Button { if let f = past.popLast() { show(f); fit(now); told() } } label: { Label(T("undo"), systemImage: "arrow.uturn.backward").pill() }.disabled(past.isEmpty).opacity(past.isEmpty ? 0.35 : 1)
                 }.fixedSize()
             }.padding(.horizontal, 20).sensoryFeedback(.impact, trigger: picks)
-            Text(T(reference != nil && past.isEmpty ? "yours" : "tapFace")).font(.subheadline).foregroundStyle(Color.dim).padding(.horizontal, 20)
+            Text(T("tapFace")).font(.subheadline).foregroundStyle(Color.dim).padding(.horizontal, 20)
             row(part) { ForEach(groups) { g in Button(g.groupName) { part = g.key }.font(.loud(26)).frame(minHeight: 44).foregroundStyle(g.group == group ? Color.paper : Color.dim).overlay(alignment: .bottom) { Rectangle().fill(g.group == group ? Color.pink : .clear).frame(height: 4) }.accessibilityAddTraits(g.group == group ? .isSelected : []).id(g.group) } } to: { group }
             if parts.count > 1 {
                 row(part) { ForEach(parts) { p in Button(p.name) { part = p.key }.font(.subheadline.weight(.semibold)).padding(.horizontal, 14).frame(minHeight: 44).background(p.key == part ? Color.paper : Color.raised, in: .capsule).foregroundStyle(p.key == part ? Color.night : Color.paper).accessibilityAddTraits(p.key == part ? .isSelected : []).id(p.key) } } to: { part }
@@ -380,8 +213,8 @@ private struct Mold: View {
             }.font(.body.weight(.semibold))
         }
         /* One control for VoiceOver: swipe up or down to change it. */
-        .accessibilityElement(children: .ignore).accessibilityLabel(name).accessibilityValue(value == mid ? T("centered") : (value > mid ? "+" : "−") + String(abs(value - mid)))
-        .accessibilityAdjustableAction { step($0 == .increment ? 1 : -1) }
+        .accessibilityElement(children: .ignore).accessibilityLabel(name).accessibilityAdjustableAction { step($0 == .increment ? 1 : -1) }
+        .accessibilityValue(Text(verbatim: value == mid ? T("centered") : (value > mid ? "+" : "−") + String(abs(value - mid))))
     }
 }
 
