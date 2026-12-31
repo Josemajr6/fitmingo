@@ -114,27 +114,25 @@ private struct FaceEditor: View {
     @State private var settled: FaceParts
     @State private var picks = 0
     @State private var want: Quests.Prize?
-    @State private var shaping = false
     init(face: FaceParts, done: @escaping (FaceParts) -> Void) {
         _face = State(initialValue: face); _settled = State(initialValue: face); _part = State(initialValue: "look"); self.done = done
     }
 
-    /// Every change can be undone. A slider counts once, when it is let go.
+    /// Every change can be undone.
     private func change(_ to: FaceParts) { guard to != settled else { return }; past = past.suffix(60) + [settled]; show(to) }
     private func show(_ f: FaceParts) { face = f; settled = f; picks += 1 }
     private func told() { AccessibilityNotification.Announcement(model.script.string("faceWords", [json(face)])).post() }
 
     var body: some View {
-        let all = options?.parts ?? [], now = all.first { $0.key == part }, group = now?.group ?? "look", mid = options?.mid ?? 10
+        let all = options?.parts ?? [], now = all.first { $0.key == part }, group = now?.group ?? "look"
         /* One row for the groups and, under it, what each one holds. Colors go over what they paint, not on a page of their own. */
         let groups = all.enumerated().filter { i, p in i == 0 || all[i - 1].group != p.group }.map(\.element), parts = all.filter { p in p.group == group && !p.hidden && (p.needs.map { (face[$0] ?? 0) > 0 } ?? true) }
         /* What would cover the part being picked is taken off meanwhile. */
         let off = Dictionary(uniqueKeysWithValues: (now?.clear ?? []).map { ($0, 0) }), seen = face.merging(off) { $1 }, small = settled.merging(off) { $1 }
-        let molds = ["hair", "beard", "glasses", "hat"].contains(part) && (face[part] ?? 0) == 0 ? [] : now?.molds ?? []
         let tint = now.flatMap { n in n.dull.contains(face[part] ?? 0) ? nil : all.first { $0.key == n.tint } }
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .bottom, spacing: -28) {
-                TurningFace(face: seen, size: type.isAccessibilitySize ? 130 : 190) { x, y in let k = model.script.string("faceAt", [x, y, json(seen)]); if all.contains(where: { $0.key == k }) { part = k } }
+                TouchFace(face: seen, size: type.isAccessibilitySize ? 130 : 190) { x, y in let k = model.script.string("faceAt", [x, y, json(seen)]); if all.contains(where: { $0.key == k }) { part = k } }
                 Spacer(minLength: 28)
                 VStack(spacing: 8) {
                     Button { if let f: FaceParts = model.script.decode("random") { change(f); fit(now); told() } } label: { Label(T("shuffle"), systemImage: "dice.fill").pill() }
@@ -152,15 +150,6 @@ private struct FaceEditor: View {
                         Button { change(face.merging([tint.key: i]) { $1 }) } label: { Swatch(hex: tint.colors[i]).frame(width: 38, height: 38).padding(4).overlay(Circle().stroke(face[tint.key] == i ? Color.paper : .clear, lineWidth: 3)) }
                             .accessibilityLabel("\(tint.name): \(tint.names[i])").accessibilityAddTraits(face[tint.key] == i ? .isSelected : []).id(i)
                     } } to: { face[tint.key] ?? 0 }
-                }
-                if !molds.isEmpty {
-                    DisclosureGroup(isExpanded: $shaping) {
-                        VStack(spacing: 4) {
-                            ForEach(molds) { m in Mold(name: m.name, value: Binding(get: { face[m.key] ?? mid }, set: { face[m.key] = $0 }), mid: mid) { change(face) } }
-                            if molds.contains(where: { face[$0.key] ?? mid != mid }) { Button(T("unshape")) { change(face.merging(molds.map { ($0.key, mid) }) { $1 }) }.font(.subheadline.weight(.semibold)).underline().frame(minHeight: 44) }
-                        }
-                    } label: { Label(T("adjust"), systemImage: "slider.horizontal.3").font(.subheadline.weight(.semibold)).frame(minHeight: 44) }
-                        .tint(.paper).padding(.horizontal, 14).padding(.vertical, 2).background(Color.card, in: .rect(cornerRadius: 14)).padding(.horizontal, 20).padding(.bottom, 8)
                 }
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: type.isAccessibilitySize ? 2 : (now?.colors.isEmpty ?? true) ? 3 : 5), spacing: 12) {
                     ForEach(now?.order ?? [], id: \.self) { i in
@@ -197,27 +186,6 @@ private struct Swatch: View {
     let hex: String
     var body: some View { if hex.isEmpty { Circle().strokeBorder(Color.dim, lineWidth: 2).overlay { Image(systemName: "slash.circle").foregroundStyle(Color.dim) } } else { Circle().fill(Color(hex: hex)).overlay(Circle().strokeBorder(.white.opacity(0.18))) } }
 }
-/// A shape: drag it, or press minus and plus for one step at a time.
-private struct Mold: View {
-    let name: String
-    @Binding var value: Int
-    let mid: Int, done: () -> Void
-    private func step(_ by: Int) { let to = min(mid * 2, max(0, value + by)); if to != value { value = to; done() } }
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(name).font(.footnote).foregroundStyle(Color.dim)
-            HStack(spacing: 6) {
-                Button { step(-1) } label: { Image(systemName: "minus").frame(width: 44, height: 44).contentShape(.rect) }.buttonRepeatBehavior(.enabled)
-                Slider(value: Binding(get: { Double(value) }, set: { value = Int($0.rounded()) }), in: 0...Double(mid * 2)) { moving in if !moving { done() } }.tint(.pink)
-                Button { step(1) } label: { Image(systemName: "plus").frame(width: 44, height: 44).contentShape(.rect) }.buttonRepeatBehavior(.enabled)
-            }.font(.body.weight(.semibold))
-        }
-        /* One control for VoiceOver: swipe up or down to change it. */
-        .accessibilityElement(children: .ignore).accessibilityLabel(name).accessibilityAdjustableAction { step($0 == .increment ? 1 : -1) }
-        .accessibilityValue(Text(verbatim: value == mid ? T("centered") : (value > mid ? "+" : "−") + String(abs(value - mid))))
-    }
-}
-
 /// One choice of the creator, drawn when it comes into view.
 private struct Option: View {
     let face: FaceParts, part: String
@@ -225,24 +193,17 @@ private struct Option: View {
     var body: some View {
         let model = Model.shared
         ZStack { Circle().fill(Color.raised); if let image { Image(uiImage: image).resizable().clipShape(.circle) } }
-            .task(id: "\(face)\(part)\(model.sculpted)") { let i = await model.avatar(later: face, size: 300, close: part); if !Task.isCancelled { image = i } }
+            .task(id: "\(face)\(part)") { let i = await model.avatar(later: face, size: 300, close: part); if !Task.isCancelled { image = i } }
     }
 }
 
-/// The character in the creator. A finger turns the head, and it comes back on its own. A tap opens what was touched.
-private struct TurningFace: View {
+/// The character in the creator. A tap opens what was touched.
+private struct TouchFace: View {
     let face: FaceParts, size: CGFloat, touched: (Double, Double) -> Void
-    @Environment(\.accessibilityReduceMotion) private var still
-    @State private var turn: Double?
-    @State private var back: Task<Void, Never>?
     var body: some View {
         let model = Model.shared
-        Image(uiImage: turn.map { model.avatar(face, turn: $0) } ?? model.avatar(face, size: 400)).resizable().frame(width: size, height: size).clipShape(.circle).contentShape(.circle)
+        Image(uiImage: model.avatar(face, size: 600)).resizable().frame(width: size, height: size).clipShape(.circle).contentShape(.circle)
             .accessibilityLabel(model.script.string("faceWords", [json(face)])).accessibilityAddTraits(.isImage)
             .onTapGesture(coordinateSpace: .local) { p in touched(p.x / size * 100, p.y / size * 100) }
-            .gesture(DragGesture(minimumDistance: 6).onChanged { v in back?.cancel(); turn = max(-0.6, min(0.6, 0.2 - v.translation.width / 170)) }.onEnded { _ in
-                if still { turn = nil; return }
-                back = Task { while let t = turn, abs(t - 0.2) > 0.02, !Task.isCancelled { turn = 0.2 + (t - 0.2) * 0.8; try? await Task.sleep(for: .milliseconds(16)) }; if !Task.isCancelled { turn = nil } }
-            })
     }
 }

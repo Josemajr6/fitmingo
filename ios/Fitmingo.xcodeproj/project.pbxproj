@@ -12,7 +12,6 @@
 		000000000000000000A10005 /* text.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000A10004 /* text.js */; };
 		000000000000000000A10007 /* art.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000A10006 /* art.js */; };
 		000000000000000000A10009 /* face.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000A10008 /* face.js */; };
-		000000000000000000C32001 /* head.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C32000 /* head.js */; };
 		000000000000000000C32101 /* names.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000C32100 /* names.js */; };
 		000000000000000000A1000B /* reel.js in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000A1000A /* reel.js */; };
 		000000000000000000A1000E /* FitmingoWidget.appex in Embed widget */ = {isa = PBXBuildFile; fileRef = 000000000000000000A1000D /* FitmingoWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -71,7 +70,6 @@
 		000000000000000000A10004 /* text.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = text.js; path = ../public/text.js; sourceTree = "<group>"; };
 		000000000000000000A10006 /* art.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = art.js; path = ../public/art.js; sourceTree = "<group>"; };
 		000000000000000000A10008 /* face.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = face.js; path = ../public/face.js; sourceTree = "<group>"; };
-		000000000000000000C32000 /* head.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = head.js; path = ../public/head.js; sourceTree = "<group>"; };
 		000000000000000000C32100 /* names.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = names.js; path = ../public/names.js; sourceTree = "<group>"; };
 		000000000000000000A1000A /* reel.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = reel.js; path = ../public/reel.js; sourceTree = "<group>"; };
 		000000000000000000A1000C /* Fitmingo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Fitmingo.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -189,7 +187,6 @@
 				000000000000000000A10004 /* text.js */,
 				000000000000000000A10006 /* art.js */,
 				000000000000000000A10008 /* face.js */,
-				000000000000000000C32000 /* head.js */,
 				000000000000000000C32100 /* names.js */,
 				000000000000000000A1000A /* reel.js */,
 				000000000000000000B20000 /* library.js */,
@@ -325,7 +322,6 @@
 				000000000000000000A10005 /* text.js in Resources */,
 				000000000000000000A10007 /* art.js in Resources */,
 				000000000000000000A10009 /* face.js in Resources */,
-				000000000000000000C32001 /* head.js in Resources */,
 				000000000000000000C32101 /* names.js in Resources */,
 				000000000000000000A1000B /* reel.js in Resources */,
 				000000000000000000B20003 /* exercises.js in Resources */,
