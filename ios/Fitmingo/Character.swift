@@ -25,7 +25,7 @@ struct CharacterForm: View {
             ScrollViewReader { proxy in Form {
                 if !settings { Section {
                     VStack(spacing: 14) {
-                        Face(face: draft.face, size: 148)
+                        Face(face: draft.face, size: 148).onTapGesture { editing = Edit(face: draft.face) }.accessibilityHidden(true)
                         Button(T("faceEdit")) { editing = Edit(face: draft.face) }.buttonStyle(Big())
                     }.frame(maxWidth: .infinity)
                 }.listRowBackground(Color.clear).listRowInsets(EdgeInsets()) }
