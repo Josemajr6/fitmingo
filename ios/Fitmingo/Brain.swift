@@ -13,7 +13,13 @@ struct BrainError: Error { var text: String }
 
 /// Reads a photo or a description of a meal with Apple Intelligence, on the phone itself. Nothing is sent anywhere.
 enum Brain {
-    static var local: Bool { if #available(iOS 27, *) { SystemLanguageModel.default.isAvailable && SystemLanguageModel.default.capabilities.contains(.vision) } else { false } }
+    static var local: Bool {
+        #if DEBUG
+        /* -plain YES: a phone without Apple Intelligence. The simulator borrows the one on the Mac. */
+        if UserDefaults.standard.bool(forKey: "plain") { return false }
+        #endif
+        return if #available(iOS 27, *) { SystemLanguageModel.default.isAvailable && SystemLanguageModel.default.capabilities.contains(.vision) } else { false }
+    }
     /// An iPhone that can run it, even if it is still turned off: 15 Pro (iPhone16,1 and 16,2) or anything newer.
     static let able: Bool = {
         var info = utsname(); uname(&info)
