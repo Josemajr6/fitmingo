@@ -6,7 +6,7 @@ Your Hevy training, turned into the stats screen of a video game character. Stre
 - **Notice it:** upper body against legs, week by week, in one mirrored chart.
 - **Act on it:** three weekly missions built from your own gaps, and the exact sets that would take you to the next level.
 - **Be it:** a character creator with 14 categories. It can start from a photo, read on the device: you mark both eyes and the chin, and it samples the colour of each face zone: no AI, no uploads, nothing saved.
-- **Train (iOS):** start a Hevy routine or an empty workout. 401 of Hevy's 428 listed exercises have an animation (373 clips; about 27 are marked in the app as a very similar movement), plus muscles, steps, history, charts and records. Add sets, warm-ups and drop sets, swap or reorder exercises, and rest with a timer. Create and edit routines too.
+- **Train (iOS):** start a Hevy routine or an empty workout. 401 of Hevy's 428 listed exercises have an animation (373 clips; about 27 are marked in the app as a very similar movement), plus muscles, steps, history, charts and records. Add sets, warm-ups and drop sets, swap or reorder exercises, and rest with a timer. Routines are created and changed in Hevy.
 - **Eat (iOS):** a few questions give a daily calorie and macro target that includes the hours you really train in Hevy. Type "2 eggs and rice" and the app works it out from its own food table, search the list, or take a photo on iPhones with Apple Intelligence. It all runs on the phone: no API keys and no meal ever leaves it. Go too long without eating and your character is Hungry.
 - **Get messages (iOS):** the coach texts you when rest is over, when you are hungry and when a mission is still open.
 - **Share it:** three 11-second 9:16 videos cut to an original beat, showing real numbers, sets and training days, made on the device.
@@ -20,7 +20,7 @@ Needs Python 3.9+ and nothing else.
     cp .env.example .env
     python3 dev.py        # http://localhost:8765
 
-Fill in `.env` with an OAuth app from https://developers.hevy.com/apps. The redirect URI is `BASE_URL` + `/api/callback`. Scopes: `modify-workout` (read history, save workouts), `modify-routine` (read, create and edit routines), `read-exercise` (the full exercise list) and `read-profile` (whether the account is Hevy Pro; without it Hevy still refuses a fifth routine on free accounts, and history stays at three months). With only `read-routine` instead of the last two, everything works except saving routines and browsing exercises you have never used.
+Fill in `.env` with an OAuth app from https://developers.hevy.com/apps. The redirect URI is `BASE_URL` + `/api/callback`. Scopes: `modify-workout` (read history, save workouts), `read-routine` (show routines), `read-exercise` (the full exercise list) and `read-profile` (whether the account is Hevy Pro; without it history stays at three months). Without `read-exercise`, everything works except browsing exercises you have never used.
 
 The web app has the same sections as the iOS app: stats, training, missions, food and video. It follows the device's language, and the layout switches to a sidebar on a computer. Alerts show only while the page is open, and meal photos can only be analysed in the iOS app.
 

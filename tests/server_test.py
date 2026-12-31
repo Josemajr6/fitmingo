@@ -98,18 +98,17 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(self.calls, [])
         self.assertEqual(self.req("POST", "/api/workouts", cookie="sc_at=A", body=body)[0], 201)
         self.assertEqual(json.loads(self.calls[0][3]), {"workout": {"title": "x"}})
-        self.assertEqual(self.req("POST", "/api/routines", cookie="sc_at=A", body=body)[0], 400)  # a workout is not a routine
+        self.assertEqual(self.req("POST", "/api/routines", cookie="sc_at=A", body=body)[0], 404)
 
     def test_deployed_server_ignores_personal_key(self):
         self.assertEqual(self.req("GET", "/api/workouts")[0], 401)
 
     def test_routines_and_catalogue(self):
         ok = "sc_at=tok"
-        self.assertEqual(self.req("POST", "/api/routines", cookie=ok, body=b'{"routine":{"title":"A"}}')[0], 201)
-        self.assertEqual(self.calls[-1][:2], ("POST", api.API_URL + "/v1/routines"))
-        self.assertEqual(self.req("POST", "/api/routines", "id=ab-12", ok, b'{"routine":{"title":"A"},"extra":1}')[0], 200)
+        self.assertEqual(self.req("POST", "/api/routines", cookie=ok, body=b'{"routine":{"title":"A"}}')[0], 404)  # routines are only read
+        self.assertEqual(self.req("POST", "/api/workouts", "id=ab-12", ok, b'{"workout":{"title":"A"},"extra":1}')[0], 200)
         method, url, _, body = self.calls[-1]
-        self.assertEqual((method, url, json.loads(body)), ("PUT", api.API_URL + "/v1/routines/ab-12", {"routine": {"title": "A"}}))
+        self.assertEqual((method, url, json.loads(body)), ("PUT", api.API_URL + "/v1/workouts/ab-12", {"workout": {"title": "A"}}))
         count = len(self.calls)
         for path, query in (("/api/routines", "id=../me"), ("/api/workouts", "id=a/b")):
             self.assertEqual(self.req("POST", path, query, ok, b'{"routine":{},"workout":{}}')[0], 400)

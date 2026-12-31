@@ -4,7 +4,7 @@ import WidgetKit
 typealias FaceParts = [String: Int]
 
 struct Profile: Codable, Equatable { var sex: String? = nil, name = "", bw = 0.0, unit = "kg", scale = 1.0, face: FaceParts = [:], rest: [Int]? = nil, hour: Int? = nil, log: [[Double]]? = nil
-    /// Whether they log meals. Asked at the start; whoever came before that keeps them.
+    /// Whether they log meals. Off until they turn it on in the settings; whoever came before that keeps them.
     var food: Bool? = nil; var meals: Bool { food ?? true }
 }
 
@@ -90,8 +90,6 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
     var touring = false
     /// The workout under way is minimised to a bar.
     var folded = false
-    /// The routine open in the editor.
-    var editing: Draft?
     var catalog: [CatalogItem] = []
     var catalogNote = ""
     @ObservationIgnored let script: Script
@@ -204,9 +202,6 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
     private var paid: String { get { store.string(forKey: "hevyPaid") ?? "" } set { store.set(newValue, forKey: "hevyPaid"); script.call("plan", [newValue, demo]) } }
     /// True only when Hevy says so, and in the demo.
     var pays: Bool { script.call("pays", []).toBool() }
-    private var routinesFull: Bool { !demo && script.call("full", [routines.count, paid]).toBool() }
-    /// Is there room for one more routine? Before saying no it asks Hevy again, in case the plan has changed.
-    func room() async -> Bool { if routinesFull { await askPlan() }; return !routinesFull }
     /// Without permission to read the profile nothing is known; with no connection the last answer stays.
     private func askPlan() async {
         struct Info: Decodable { struct User: Decodable { var is_pro: Bool? }; var data: User?, is_pro: Bool? }
@@ -241,7 +236,7 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
     func startDemo() {
         guard let d = try? JSONSerialization.jsonObject(with: Data(script.string("demo").utf8)) as? [String: Any], let p = d["profile"] else { return }
         demo = true; notice = ""; workouts = d["workouts"] as? [[String: Any]] ?? []; setRoutines(d["routines"] as? [[String: Any]] ?? [])
-        profile = (try? JSONDecoder().decode(Profile.self, from: Data(Self.string(p).utf8))) ?? Profile(); profile.sex = "m"; profile.face = ["build": 2, "skin": 2, "mood": 1, "hair": 1, "hc": 0, "beard": 2, "top": 4, "tc": 3, "bg": 0]; draft = nil; editing = nil; catalog = []; catalogNote = ""; tab = .home
+        profile = (try? JSONDecoder().decode(Profile.self, from: Data(Self.string(p).utf8))) ?? Profile(); profile.sex = "m"; profile.food = false; profile.face = ["build": 2, "skin": 2, "mood": 1, "hair": 1, "hc": 0, "beard": 2, "top": 4, "tc": 3, "bg": 0]; draft = nil; catalog = []; catalogNote = ""; tab = .home
         #if DEBUG
         /* -novice YES: somebody on their first day, with nothing logged, from the first form on. */
         if store.bool(forKey: "novice") { workouts = []; setRoutines([]); profile = Profile(); Diary.shared.open(demo: false); compute(); phase = .hello; return }
@@ -253,7 +248,7 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
         if !demo {
             await Hevy.shared.signOut(); draft = nil; try? FileManager.default.removeItem(at: Self.cache); store.removeObject(forKey: "profile"); store.removeObject(forKey: "hevyPaid"); Snapshot.clear(); WidgetCenter.shared.reloadAllTimelines()
         }
-        Diary.shared.wipe(); skipRest(); editing = nil; catalog = []; catalogNote = ""; templates = []; index = []; unnamed = 0; demo = false; draft = nil; overview = nil; workouts = []; routines = []; notice = ""; phase = .loading; await launch()
+        Diary.shared.wipe(); skipRest(); catalog = []; catalogNote = ""; templates = []; index = []; unnamed = 0; demo = false; draft = nil; overview = nil; workouts = []; routines = []; notice = ""; phase = .loading; await launch()
     }
 
     // MARK: training
@@ -263,7 +258,6 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
     func start(_ r: Routine) { folded = false; draft = script.decode("draft", [r.json]) }
     func start(_ d: Draft) { folded = false; draft = d; tab = .train }
     func startEmpty() { folded = false; draft = Draft(title: T("freeName"), start: Date.now.timeIntervalSince1970 * 1000, ex: []) }
-    func edit(_ r: Routine?) { editing = script.decode("routineEdit", [r?.json ?? NSNull()]) }
     func make(_ item: CatalogItem) -> Draft.Exercise? { script.decode("added", [item.id, item.title, item.type]) }
 
     /// Fills the exercise list. Without permission to read Hevy's, it holds what the person already uses.
@@ -275,31 +269,6 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
             guard !demo else { return }
             templates = try JSONSerialization.jsonObject(with: data) as? [[String: Any]] ?? []; catalogNote = ""; build()
         } catch { catalogNote = T((error as? HevyError)?.status == 403 ? "limited" : "catFail") }
-    }
-
-    /// nil when saved, otherwise what to tell the person.
-    func saveRoutine() async -> String? {
-        guard let d = editing else { return nil }
-        let problem = await store(d); if problem == nil { editing = nil }; return problem
-    }
-    private func store(_ d: Draft) async -> String? {
-        let title = d.title.trimmingCharacters(in: .whitespacesAndNewlines)
-        if title.isEmpty { return T("needName") }; if d.ex.isEmpty { return T("needEx") }
-        guard let body = try? JSONSerialization.jsonObject(with: Data(script.string("routineBody", [json(d), title]).utf8)) as? [String: Any], let send = body["send"], let keep = body["keep"] as? [String: Any], let id = keep["id"] as? String else { return T("routineFail") }
-        if !demo {
-            do { _ = try await Hevy.shared.call(d.raw == nil ? "routines" : "routines/\(id)", method: d.raw == nil ? "POST" : "PUT", body: JSONSerialization.data(withJSONObject: send)) }
-            catch let e as HevyError { return e.status == 401 ? T("signedOut") : e.status == 403 ? refused(e, new: d.raw == nil) : e.status == 400 ? T("routineBad", ["m": e.message.isEmpty ? "400" : e.message]) : e.status == 429 ? T("rate") : T("routineFail") }
-            catch { return T("routineFail") }
-        }
-        var list = rawRoutines
-        if let i = list.firstIndex(where: { $0["id"] as? String == id }) { list[i] = keep } else { list.insert(keep, at: 0) }
-        setRoutines(list); saveCache(); if !demo { Task { await sync() } }
-        return nil
-    }
-
-    private func refused(_ e: HevyError, new: Bool) -> String {
-        guard new, e.message.localizedCaseInsensitiveContains("limit") else { return T("noScope") }
-        paid = "free"; return T("routineLimit")
     }
 
     // MARK: what can be done with a past workout or a routine
@@ -314,10 +283,6 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
     private func why(_ error: Error) -> String { let s = (error as? HevyError)?.status; return T(s == 401 ? "signedOut" : s == 404 ? "fixGone" : s == 429 ? "rate" : s == -1 ? "offline" : "fixLoad") }
     func shareText(workout id: String) -> String { workouts.first { $0["id"] as? String == id }.map { script.string("shareText", [Self.string($0), true]) } ?? "" }
     func shareText(_ r: Routine) -> String { script.string("shareText", [r.json, false]) }
-    /// Opens the routine editor with what was done in that workout.
-    func asRoutine(_ id: String) async -> String? {
-        do { let json = try await whole(id); if draft != nil { folded = true }; editing = script.decode("fork", [json, ""]); tab = .train; return nil } catch { return why(error) }
-    }
     func again(_ id: String) async -> String? {
         do { guard let d: Draft = script.decode("again", [try await whole(id)]) else { return T("fixLoad") }; skipRest(); start(d); return nil } catch { return why(error) }
     }
@@ -337,14 +302,8 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
         if let i = workouts.firstIndex(where: { $0["id"] as? String == id }) { workouts[i] = Self.slim(keep) }
         workouts.sort { ($0["start_time"] as? String ?? "") > ($1["start_time"] as? String ?? "") }; stamp += 1; saveCache(); compute(); return nil
     }
-    /// A second routine like this one, saved in Hevy.
-    func duplicate(_ r: Routine) async -> String? {
-        guard let d: Draft = script.decode("fork", [r.json, T("copyOf", ["t": r.title])]) else { return T("routineFail") }
-        return await store(d)
-    }
     /// Hevy has no way for other apps to delete, so the person does it there. Only the demo deletes here.
     func deleteInDemo(workout id: String) { guard demo else { return }; workouts.removeAll { $0["id"] as? String == id }; stamp += 1; compute() }
-    func deleteInDemo(_ r: Routine) { guard demo else { return }; setRoutines(rawRoutines.filter { Self.string($0) != r.json }) }
     /// `kind` is "workout" or "routine". place in bridge.js says why it goes to that very one.
     func openHevy(_ kind: String, _ id: String) {
         away = true

@@ -13,8 +13,8 @@
 
   /* ---------- routines ---------- */
   function pick() {
-    show(`<div class="page wide-page"><div class="line"><h1 class="loud big">${T('train')}</h1>${S.demo ? `<i class="tag">${T('demo')}</i>` : `<button class="ib" data-act="refresh" aria-label="${T('refresh')}">${icon('sync')}</button>`}</div>${S.notice ? note(S.notice) : ''}<div class="twotiles"><button data-act="empty" style="background:var(--discipline)">${icon('train')}<strong class="loud">${T('emptyW')}</strong></button><button data-act="newroutine" style="background:var(--cardio)">${icon('plus')}<strong class="loud">${T('newRoutine')}</strong></button></div><h2>${T('myRoutines')}</h2>
-      <div class="routines">${S.routines.map((r, i) => `<div class="card"><div class="line top-line"><button data-act="routine" data-i="${i}"><strong class="loud">${esc(r.title)}</strong><span class="dim two-lines">${esc(r.exercises.map(e => Exercises.name(e.title)).join(', '))}</span></button><button class="ib" data-act="rmenu" data-i="${i}" aria-label="${esc(r.title)}, ${T('more')}">${icon('more')}</button></div><div class="figs">${r.exercises.slice(0, 4).map(e => figure(e.title, 58)).join('')}</div><button class="btn" style="background:${CH.pink}" data-act="start" data-i="${i}">${T('startRoutine')}</button></div>`).join('')}</div>${S.routines.length ? '' : `<p class="dim">${T('noRoutines')}</p>`}</div>`);
+    show(`<div class="page wide-page"><div class="line"><h1 class="loud big">${T('train')}</h1>${S.demo ? `<i class="tag">${T('demo')}</i>` : `<button class="ib" data-act="refresh" aria-label="${T('refresh')}">${icon('sync')}</button>`}</div>${S.notice ? note(S.notice) : ''}<div class="twotiles one"><button data-act="empty" style="background:var(--discipline)">${icon('train')}<strong class="loud">${T('emptyW')}</strong></button></div><h2>${T('myRoutines')}</h2>
+      <div class="routines">${S.routines.map((r, i) => `<div class="card"><div class="line top-line"><button data-act="routine" data-i="${i}"><strong class="loud">${esc(r.title)}</strong><span class="dim two-lines">${esc(r.exercises.map(e => Exercises.name(e.title)).join(', '))}</span></button><button class="ib" data-act="rmenu" data-i="${i}" aria-label="${esc(r.title)}, ${T('more')}">${icon('more')}</button></div><div class="figs">${r.exercises.slice(0, 4).map(e => figure(e.title, 58)).join('')}</div><button class="btn" style="background:${CH.pink}" data-act="start" data-i="${i}">${T('startRoutine')}</button></div>`).join('')}</div><p class="dim">${S.routines.length ? '' : T('noRoutines') + ' '}${T('routHevy')}</p>${S.demo ? '' : `<button class="btn alt" data-act="routhevy">${T('routOpen')}</button>`}</div>`);
   }
   function routinePage(i) {
     const r = S.routines[i], d = JSON.parse(Bridge.routineEdit(J(r))), line = (s, x) => [s.a ? `${s.a} ${x.c ? (x.only === 'a' ? 's' : 'min') : unit()}` : '', s.b ? (x.c ? `${s.b} km` : x.only === 'b' ? `${s.b} reps` : s.b) : ''].filter(Boolean).join(x.c ? ', ' : ' × ') || '–';
@@ -49,16 +49,11 @@
     const d = S.draft;
     show(`<div class="page slim"><div class="livehead"><div class="livetop"><button class="ib disk" data-act="fold" aria-label="${T('fold')}">${icon('down')}</button><b class="grow">${T('session')}</b><span id="talk">${App.chatButton(true)}</span><button class="ib disk" data-act="timer" aria-label="${T('timerT')}">${icon('clock')}</button><button class="btn thin" style="background:${CH.pink}" data-act="finish">${T('finish')}</button></div><div class="nums"><button data-act="duration" aria-label="${T('editDur')}"><small>${T('dur')}</small><b id="clock" style="color:var(--cardio)">${span(Date.now() - d.start)}</b></button><span><small>${T('volume')}</small><b id="vol">${volume(d)} ${unit()}</b></span><span><small>${T('setsN')}</small><b id="cnt">${ticked(d)}</b></span><button class="thumb" data-act="muscles" aria-label="${T('muscleT')}" id="thumb"></button></div></div><div id="warn"></div><h1 class="loud">${esc(d.title)}</h1>${blocks(d, true)}<button class="btn" style="background:${CH.pink}" data-act="addex">${icon('plus')}${T('addEx')}</button><button class="btn ghost bad" data-act="discard">${T('discard')}</button></div>`, 'training'); thumb();
   }
-  /* The favourites that are not in yet, or a few classics for whoever has none: one tap adds them. */
-  function offers(d) {
-    if (d.raw) return ''; if (!list.length) catalog(); const taken = new Set(d.ex.map(x => x.title)), used = list.filter(x => x.used).sort((a, b) => b.used - a.used), show6 = (used.length ? used : JSON.parse(Bridge.starters()).map(t => list.find(x => x.title === t)).filter(Boolean)).filter(x => !taken.has(x.title)).slice(0, 6);
-    return show6.length ? `<section class="offers"><h2>${T(used.length ? 'oftenEx' : 'startEx')}</h2>${show6.map(x => `<button class="exline" data-act="offer" data-id="${esc(x.id)}">${figure(x.title, 56)}<span><b>${esc(x.name)}</b><small class="dim">${esc(x.muscleName)}</small></span><i class="plus">${icon('plus')}</i></button>`).join('')}</section>` : '';
-  }
   /* When, how long, who sees it and the notes of a past workout. */
   const facts = d => `<textarea class="in" id="pd" rows="2" maxlength="1000" placeholder="${T('descHint')}" aria-label="${T('descName')}">${esc(d.desc || '')}</textarea><div class="card"><label class="kv"><span>${T('whenT')}</span><input class="in" id="ps" type="datetime-local" max="${App.local(Date.now())}" value="${App.local(d.start)}"></label><button class="kv" data-act="pastdur"><span>${T('dur')}</span><b style="color:var(--cardio)">${span(d.mins * 60000, false)}</b></button>${S.demo ? '' : `<label class="kv"><span>${T('visT')}</span><select class="in" id="pv">${d.hidden == null ? `<option value="" selected>${T('visPick')}</option>` : ''}<option value="0" ${d.hidden === false ? 'selected' : ''}>${T('visAll')}</option><option value="1" ${d.hidden ? 'selected' : ''}>${T('visMe')}</option></select></label>`}</div>${d.ask ? `<small class="dim">${T('visWhy')}</small>` : ''}`;
   function editor() {
     const d = S.editing; if (!d) return go('train');
-    show(`<div class="page slim"><div class="livetop"><button class="link" data-act="leaveedit">${T('cancel')}</button><h1>${T(d.past ? 'editW' : d.raw ? 'editRoutine' : 'newRoutine')}</h1><button class="btn thin" data-act="saveroutine">${T('save')}</button></div><input class="bigname loud" id="rt" maxlength="80" value="${esc(d.title)}" placeholder="${T(d.past ? 'wname' : 'routineAsk')}" aria-label="${T(d.past ? 'wname' : 'routineName')}">${d.title || d.past ? '' : `<div class="chips" id="names">${T('routineIdeas').split('|').map(n => `<button data-act="named" data-n="${n}">${n}</button>`).join('')}</div>`}<div id="warn"></div>${d.past ? facts(d) : ''}${blocks(d, false)}${offers(d)}<button class="btn" style="background:${CH.pink}" data-act="addex">${icon('plus')}${T(d.raw ? 'addEx' : 'allEx')}</button></div>`);
+    show(`<div class="page slim"><div class="livetop"><button class="link" data-act="leaveedit">${T('cancel')}</button><h1>${T('editW')}</h1><button class="btn thin" data-act="savepast">${T('save')}</button></div><input class="bigname loud" id="rt" maxlength="80" value="${esc(d.title)}" placeholder="${T('wname')}" aria-label="${T('wname')}"><div id="warn"></div>${facts(d)}${blocks(d, false)}<button class="btn" style="background:${CH.pink}" data-act="addex">${icon('plus')}${T('addEx')}</button></div>`);
   }
   routes.train = page => page === 'edit' ? editor() : S.draft && !S.folded ? active() : pick();
 
@@ -166,11 +161,6 @@
   document.addEventListener('focusout', e => { const t = e.target; if (!t.matches('.row input') || !t.placeholder) return; if (!t.value) t.value = t.placeholder; t.placeholder = ''; });
   document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.row input')) { const all = [...document.querySelectorAll('.row input')], x = all[all.indexOf(e.target) + 1]; if (x) x.focus(); else e.target.blur(); } });
   /* ---------- what Hevy offers for each routine and each past workout ---------- */
-  /* Is there room for one more routine in the person's plan? */
-  async function room() {
-    if (S.demo || !Bridge.full(S.routines.length, paid())) return true; await App.askPlan(); if (!Bridge.full(S.routines.length, paid())) return true; // it may have changed since
-    if (await choose(T('routineMax', { n: S.routines.length }), [{ text: T('seePro') }], T('routineMaxT')) === 0) open('https://hevy.com/plans', '_blank', 'noopener'); return false;
-  }
   const tell = text => choose(text, []);
   async function share(text) { try { if (navigator.share) return await navigator.share({ text }); await navigator.clipboard.writeText(text); tell(T('copied')); } catch (e) { if (e.name !== 'AbortError') sheet(`${bar(T('share'))}<textarea class="in" rows="10" readonly>${esc(text)}</textarea>`); } }
   /* Hevy has no way for other apps to delete, so the person does it there. Only the demo deletes here. True when deleted. */
@@ -179,21 +169,18 @@
     if (S.demo) return await choose(T('delDemo'), [{ text: T('del'), icon: 'trash', bad: true }]) === 0;
     const u = S.session && S.session.username; if (await choose(T('delHevy'), [{ text: T('openHevy') }], [T('delHevyT'), u ? T('delWho', { u }) : ''].join(' ').trim()) === 0) { S.away = true; open(hevyAt(kind, id), '_blank', 'noopener'); } return false;
   }
-  const four = (a, b, c, d) => [{ text: T(a), icon: 'send' }, ...b, { text: T(c), icon: 'pencil' }, { text: T(d), icon: 'trash', bad: true }];
+  const visit = (kind, id) => { S.away = true; open(hevyAt(kind, id), '_blank', 'noopener'); };
+  /* Routines belong to Hevy: here they are shared and trained, and changed there. */
   async function rmenu(b) {
-    const i = b.dataset.i, r = S.routines[i]; if (up(b)) up(b).close(); const k = await choose(r.title, four('shareR', [{ text: T('copyR'), icon: 'copy' }], 'editRoutine', 'delR'));
-    if (k === 0) return share(Bridge.shareText(J(r), false)); if (k === 2) return edit(r); if (k === 3) { if (await remove('routine', r.id)) { S.routines.splice(i, 1); App.saveData(); render(); } return; } if (k !== 1 || !await room()) return;
-    const title = T('copyOf', { t: r.title }), body = JSON.parse(Bridge.routineBody(Bridge.fork(J(r), title), title));
-    if (S.demo) S.routines.unshift(body.keep); else try { await api('routines', body.send); await App.sync(true); } catch (e) { if (e.status === 403 && /limit/i.test(e.body && e.body.message || '')) { setPaid('free'); return tell(T('routineLimit')); } return tell(e.status === 403 ? T('noScope') : refused(e, 'routineBad')); }
-    render();
+    const r = S.routines[b.dataset.i], k = await choose(r.title, [{ text: T('shareR'), icon: 'send' }, S.demo ? null : { text: T('routSee'), icon: 'pencil' }]); if (k === 0) share(Bridge.shareText(J(r), false)); if (k === 1) visit('routine', r.id);
   }
   /* The workout as Hevy keeps it, notes included. This browser only keeps the short version. */
   async function whole(id) { if (S.demo) return J(S.workouts.find(w => String(w.id) === id)); const got = await api('workouts?id=' + encodeURIComponent(id)); return Bridge.named(J(got.workout || got)); }
   async function wmenu(id) {
-    const w = S.workouts.find(x => String(x.id) === id); if (!w) return; const k = await choose(w.title, four('shareW', [{ text: T('asRoutine'), icon: 'plus' }, { text: T('copyW'), icon: 'copy' }], 'editW', 'delW'));
-    if (k == null) return; if (k === 0) return share(Bridge.shareText(J(w), true)); if (k === 4) { if (await remove('workout', String(w.id))) { S.workouts = S.workouts.filter(x => x !== w); App.saveData(); App.compute(); if (App.path()[1] === 'workout') go('me'); else render(); } return; }
-    if (k === 1 && !await room()) return; let raw; try { raw = await whole(id); } catch (e) { return tell(T(e.status === 401 ? 'signedOut' : e.status === 404 ? 'fixGone' : e.status === 429 ? 'rate' : 'fixLoad')); }
-    if (k === 2) return begin(JSON.parse(Bridge.again(raw))); S.editing = k === 1 ? JSON.parse(Bridge.fork(raw, '')) : { ...JSON.parse(Bridge.workoutEdit(raw)), past: id }; if (k === 3) S.editing.ask = !S.demo && S.editing.hidden == null; first = J(S.editing); go('train/edit');
+    const w = S.workouts.find(x => String(x.id) === id); if (!w) return; const k = await choose(w.title, [{ text: T('shareW'), icon: 'send' }, { text: T('copyW'), icon: 'copy' }, { text: T('editW'), icon: 'pencil' }, { text: T('delW'), icon: 'trash', bad: true }]);
+    if (k == null) return; if (k === 0) return share(Bridge.shareText(J(w), true)); if (k === 3) { if (await remove('workout', String(w.id))) { S.workouts = S.workouts.filter(x => x !== w); App.saveData(); App.compute(); if (App.path()[1] === 'workout') go('me'); else render(); } return; }
+    let raw; try { raw = await whole(id); } catch (e) { return tell(T(e.status === 401 ? 'signedOut' : e.status === 404 ? 'fixGone' : e.status === 429 ? 'rate' : 'fixLoad')); }
+    if (k === 1) return begin(JSON.parse(Bridge.again(raw))); S.editing = { ...JSON.parse(Bridge.workoutEdit(raw)), past: id }; S.editing.ask = !S.demo && S.editing.hidden == null; first = J(S.editing); go('train/edit');
   }
   async function savePast(b) {
     const d = S.editing, say = t => { b.disabled = false; b.textContent = T('save'); $('#warn').innerHTML = note(t); scrollTo(0, 0); }; if (!S.demo && d.hidden == null) return say(T('visWhy'));
@@ -202,13 +189,13 @@
     S.workouts = S.workouts.map(w => String(w.id) === d.past ? App.slim(body.keep) : w).sort((x, y) => new Date(y.start_time) - new Date(x.start_time)); App.saveData(); S.editing = null; App.compute(); go('me/workout/' + encodeURIComponent(d.past));
   }
 
-  const redraw = () => { touch(); render(); }, edit = r => { S.editing = JSON.parse(Bridge.routineEdit(r ? J(r) : null)); first = J(S.editing); go('train/edit'); };
+  const redraw = () => { touch(); render(); };
   Object.assign(acts, {
     medal: b => { const m = won[b.dataset.e + '.' + b.dataset.s]; if (m) goldSheet(m, Exercises.name(m[0].title)); },
     duration: () => wheel(Math.floor((Date.now() - S.draft.start) / 60000), true, m => { S.draft.start = Date.now() - m * 60000; saveDraft(); $('#clock').textContent = span(m * 60000); }),
     savedur: () => wheel(+$('#wm').dataset.m, false, m => { $('#wm').dataset.m = m; $('#wm').textContent = $('#wd2').textContent = span(m * 60000, false); }),
     timer: async () => { const all = [30, 60, 90, 120, 150, 180, 240, 300], i = await choose(T('timerT'), all.map(s => ({ text: pause(s) }))); if (i != null) { rest = Date.now() + all[i] * 1000; App.bar(); } },
-    empty: () => begin({ title: T('freeName'), ex: [] }), start: b => { const i = b.dataset.i; if (up(b)) up(b).close(); begin(JSON.parse(Bridge.draft(J(S.routines[i])))); }, routine: b => routinePage(b.dataset.i), newroutine: async () => { if (!await room()) return; edit(null); if (!S.demo && !templates) { await loadCatalog(); if (S.editing && !S.editing.raw && App.path()[1] === 'edit' && !S.editing.ex.length && !S.editing.title) render(); } }, named: b => { S.editing.title = $('#rt').value = b.dataset.n; $('#names').remove(); }, offer: b => { cur().ex.push(make(b.dataset.id)); redraw(); }, editroutine: b => { const i = b.dataset.i; if (up(b)) up(b).close(); edit(S.routines[i]); },
+    empty: () => begin({ title: T('freeName'), ex: [] }), start: b => { const i = b.dataset.i; if (up(b)) up(b).close(); begin(JSON.parse(Bridge.draft(J(S.routines[i])))); }, routine: b => routinePage(b.dataset.i), routhevy: () => visit('routines'),
     how: b => how(b.dataset.title), extab: b => { page.tab = b.dataset.k; exercise(); }, metric: b => { page.m = +b.dataset.i; exercise(); }, muscles, fold: () => { S.folded = true; render(true); }, unfold: () => { S.folded = false; go('train'); },
     tick: b => { const x = S.draft.ex[b.dataset.e], s = x.sets[b.dataset.s], row = b.closest('.row'); if (!s.done && !Bridge.ready(x.c, s.a, s.b)) { row.querySelector(`[data-f=${x.only || (x.c ? 'a' : 'b')}]`).focus(); return; } s.done = !s.done; b.setAttribute('aria-pressed', s.done); row.classList.toggle('done', s.done); const id = b.dataset.e + '.' + b.dataset.s; fresh = s.done ? id : ''; paint(); if (s.done && won[id]) boast(won[id]); if (s.done) { sound(won[id] ? 'medal' : 'tick'); App.askPush(); if (x.rest) rest = Date.now() + x.rest * 1000; } $('#warn').innerHTML = ''; $('#cnt').textContent = ticked(S.draft); thumb(); $('#vol').textContent = `${volume(S.draft)} ${unit()}`; saveDraft(); App.bar(); heard(); },
     addset: b => { const x = cur().ex[b.dataset.e], l = x.sets[x.sets.length - 1] || { a: '', b: '' }; x.sets.push({ type: 'normal', prev: '', a: l.a, b: l.b, done: false }); redraw(); },
@@ -217,13 +204,8 @@
     exrest: async b => { const x = cur().ex[b.dataset.e], all = [0, 30, 45, 60, 75, 90, 120, 150, 180, 240, 300], i = await choose(T('rest'), all.map(s => ({ text: pause(s), on: s === x.rest }))); if (i != null) { x.rest = all[i]; redraw(); } }, exnote: b => { cur().ex[b.dataset.e].noting = true; render(); const t = document.querySelector(`textarea[data-e="${b.dataset.e}"]`); if (t) t.focus(); },
     addex: () => picker(null), pickex: b => { const id = b.dataset.id; if (place != null) { const at = place, x = make(id); cur().ex[at] = x; return redraw(); } const on = picked.includes(id); picked = on ? picked.filter(x => x !== id) : [...picked, id]; b.setAttribute('aria-pressed', !on); const c = b.querySelector('svg.i'); if (c) c.remove(); if (!on) b.insertAdjacentHTML('beforeend', icon('check')); const a = $('#xa'); a.disabled = !picked.length; a.textContent = picked.length > 1 ? T('addN', { n: picked.length }) : T(picked.length ? 'add1' : 'addEx'); }, addpicked: () => { cur().ex.push(...picked.map(make)); redraw(); },
     less: () => { rest -= 15000; if (rest < Date.now()) rest = null; App.bar(); }, plus: () => { rest += 15000; App.bar(); }, skiprest: () => { rest = null; App.bar(); }, discard: async () => { if (await choose(T('discardQ'), [{ text: T('discard'), bad: true }]) !== 0) return; S.draft = null; S.folded = false; rest = null; keep('sc_draft', null); render(App.tab() === 'train'); }, finish, save,
-    passedout: b => { const to = b.dataset.to; up(b).close(); go(to); }, leaveedit: async () => { if (J(S.editing) !== first && await choose(T('leaveEdit'), [{ text: T('leaveYes'), bad: true }]) !== 0) return; const past = S.editing.past; S.editing = null; go(past ? 'me/workout/' + encodeURIComponent(past) : 'train'); },
-    pastdur: () => wheel(S.editing.mins, false, m => { S.editing.mins = m; render(); }), rmenu, wmenu: b => wmenu(b.dataset.id),
-    saveroutine: async b => {
-      if (S.editing.past) return savePast(b); const d = S.editing, title = d.title.trim(), say = t => { $('#warn').innerHTML = note(t); scrollTo(0, 0); }; if (!title) return say(T('needName')); if (!d.ex.length) return say(T('needEx')); const body = JSON.parse(Bridge.routineBody(J(d), title)); b.disabled = true; b.textContent = T('saving');
-      if (!S.demo) try { await api('routines' + (d.raw ? '?id=' + encodeURIComponent(body.keep.id) : ''), body.send); if (!d.raw) await App.sync(true); } catch (e) { b.disabled = false; b.textContent = T('save'); if (!d.raw && e.status === 403 && /limit/i.test(e.body && e.body.message || '')) { setPaid('free'); return say(T('routineLimit')); } return say(e.status === 403 ? T('noScope') : refused(e, 'routineBad')); }
-      const i = S.routines.findIndex(r => r.id === body.keep.id); if (i >= 0) S.routines[i] = body.keep; else if (S.demo) S.routines.unshift(body.keep); App.saveData(); S.editing = null; go('train');
-    }
+    passedout: b => { const to = b.dataset.to; up(b).close(); go(to); }, leaveedit: async () => { if (J(S.editing) !== first && await choose(T('leaveEdit'), [{ text: T('leaveYes'), bad: true }]) !== 0) return; const past = S.editing.past; S.editing = null; go('me/workout/' + encodeURIComponent(past)); },
+    pastdur: () => wheel(S.editing.mins, false, m => { S.editing.mins = m; render(); }), rmenu, wmenu: b => wmenu(b.dataset.id), savepast: savePast
   });
   App.leaveTraining = () => { rest = null; S.draft = S.editing = null; templates = null; list = []; listNote = ''; };
 })();

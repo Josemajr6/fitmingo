@@ -12,19 +12,17 @@ private struct Pick: View {
     @State private var clash: (() -> Void)?
     private func begin(_ go: @escaping () -> Void) { if model.draft == nil { go() } else { clash = go; clashing = true } }
     @State private var clashing = false
-    @State private var full = false
     var body: some View {
         @Bindable var model = model
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-                    HStack(spacing: 12) {
-                        tile("emptyW", "bolt.fill", .lilac) { begin { model.startEmpty() } }
-                        tile("newRoutine", "plus", .mint) { Task { if await model.room() { model.edit(nil) } else { full = true } } }
-                    }.fixedSize(horizontal: false, vertical: true)
+                    tile("emptyW", "bolt.fill", .lilac) { begin { model.startEmpty() } }
                     Text(T("myRoutines")).font(.title3.weight(.semibold)).padding(.top, 12).accessibilityAddTraits(.isHeader)
                     ForEach(model.routines) { r in card(r) }
                     if model.routines.isEmpty { Text(T("noRoutines")).foregroundStyle(Color.dim) }
+                    Text(T("routHevy")).font(.subheadline).foregroundStyle(Color.dim).padding(.top, 4)
+                    if !model.demo { Button(T("routOpen")) { model.openHevy("routine", "") }.buttonStyle(Big(fill: .raised, ink: .paper)) }
                 }.padding(16)
             }.background(Color.night).navigationTitle(T("train")).refreshable { await model.sync() }
                 .toolbar { if !model.demo { Button { Task { await model.sync() } } label: { if model.syncing { ProgressView() } else { Image(systemName: "arrow.clockwise") } }.accessibilityLabel(T("refresh")).disabled(model.syncing) } }
@@ -33,8 +31,6 @@ private struct Pick: View {
                     Button(T("backTo")) { model.folded = false }
                     Button(T("clashNew"), role: .destructive) { model.skipRest(); model.draft = nil; clash?(); clash = nil }
                 }
-                .modifier(Full(on: $full))
-                .fullScreenCover(isPresented: Binding(get: { model.editing != nil && open == nil }, set: { if !$0 { model.editing = nil } })) { RoutineEditor() }
         }
     }
     private func tile(_ key: String, _ icon: String, _ color: Color, _ go: @escaping () -> Void) -> some View {
@@ -54,7 +50,7 @@ private struct Pick: View {
                         Text(r.names.joined(separator: ", ")).font(.subheadline).foregroundStyle(Color.dim).lineLimit(2)
                     }.multilineTextAlignment(.leading).frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
                 }
-                RoutineMenu(routine: r) { model.edit(r) }
+                RoutineMenu(routine: r)
             }
             HStack(spacing: 8) { ForEach(Array(r.titles.prefix(4).enumerated()), id: \.offset) { Figure(title: $0.element, size: 58) } }
             Button(T("startRoutine")) { begin { model.start(r) } }.buttonStyle(Big(fill: .pink))
@@ -72,7 +68,7 @@ private struct RoutinePage: View {
         let d: Draft? = model.script.decode("routineEdit", [routine.json])
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                HStack { Button(T("close")) { dismiss() }; Spacer(); RoutineMenu(routine: routine, done: { dismiss() }) { dismiss(); model.edit(routine) } }.frame(minHeight: 44)
+                HStack { Button(T("close")) { dismiss() }; Spacer(); RoutineMenu(routine: routine) }.frame(minHeight: 44)
                 Text(routine.title).font(.loud(44, .largeTitle))
                 Button(T("startRoutine")) { dismiss(); start() }.buttonStyle(Big(fill: .pink))
                 ForEach(Array((d?.ex ?? []).enumerated()), id: \.offset) { _, x in
@@ -97,7 +93,7 @@ private struct RoutinePage: View {
 private extension String { func ifEmpty(_ other: String) -> String { isEmpty ? other : self } }
 struct Titled: Identifiable { var id: String }
 
-// MARK: the exercise block, used in a live workout and in the routine editor
+// MARK: the exercise block, used in a live workout and in the editor of a past one
 
 @MainActor private func clock(_ s: Int) -> String { s == 0 ? T("restOff") : s < 60 ? "\(s) s" : s % 60 == 0 ? "\(s / 60) min" : "\(s / 60) min \(s % 60) s" }
 
@@ -412,101 +408,22 @@ private struct Active: View {
     }
 }
 
-private struct RoutineEditor: View {
-    @Environment(Model.self) private var model
-    @State private var panel: Panel?
-    @State private var first: Draft?
-    @State private var problem: String?
-    @State private var busy = false
-    @State private var asking = false
-    @FocusState private var focus: String?
-    private var draft: Binding<Draft> { Binding(get: { model.editing ?? Draft(title: "", start: 0, ex: []) }, set: { if model.editing != nil { model.editing = $0 } }) }
-    var body: some View {
-        NavigationStack {
-            ScrollViewReader { reader in
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 30) {
-                        VStack(alignment: .leading, spacing: 14) {
-                            TextField(T("routineAsk"), text: draft.title, axis: .vertical).font(.loud(44, .largeTitle)).lineLimit(1...3).focused($focus, equals: "title").submitLabel(.done).accessibilityLabel(T("routineName"))
-                                .onChange(of: draft.wrappedValue.title) { _, t in if t.contains("\n") { draft.wrappedValue.title = t.replacingOccurrences(of: "\n", with: ""); focus = nil } }
-                            if draft.wrappedValue.title.isEmpty {
-                                ScrollView(.horizontal) { HStack(spacing: 8) { ForEach(T("routineIdeas").split(separator: "|").map(String.init), id: \.self) { name in Button(name) { draft.wrappedValue.title = name; focus = nil }.font(.subheadline.weight(.semibold)).padding(.horizontal, 14).frame(height: 44).background(Color.raised, in: .capsule) } }.padding(.horizontal, 16) }.scrollIndicators(.hidden).padding(.horizontal, -16)
-                            }
-                            if let problem { Notice(text: problem) }
-                        }.id("top")
-                        ForEach(draft.wrappedValue.ex.indices, id: \.self) { e in ExerciseBlock(draft: draft, e: e, live: false, focus: $focus, info: { panel = .how($0) }, swap: { panel = .swap($0) }) }
-                        if model.editing?.raw == nil { offers }
-                        Button { focus = nil; panel = .add } label: { Label(T(model.editing?.raw == nil && !ideas.isEmpty ? "allEx" : "addEx"), systemImage: "plus") }.buttonStyle(Big(fill: .pink))
-                    }.padding(16)
-                }
-                .scrollDismissesKeyboard(.interactively).background(Color.night).navigationTitle(T(model.editing?.raw == nil ? "newRoutine" : "editRoutine")).navigationBarTitleDisplayMode(.inline)
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Button(T("cancel")) { if model.editing == first { model.editing = nil } else { asking = true } }.disabled(busy) }
-                    ToolbarItem(placement: .confirmationAction) { Button(T(busy ? "saving" : "save")) { focus = nil; busy = true; problem = nil; Task { problem = await model.saveRoutine(); busy = false; if problem != nil { withAnimation { reader.scrollTo("top") } } } }.fontWeight(.semibold).disabled(busy) }
-                    ToolbarItemGroup(placement: .keyboard) { Spacer(); Button(T("done")) { focus = nil } }
-                }
-            }
-        }
-        .foregroundStyle(Color.paper).onAppear { if first == nil { first = model.editing } }.task { if model.catalog.isEmpty { await model.loadCatalog() } }
-        .confirmationDialog(T("leaveEdit"), isPresented: $asking, titleVisibility: .visible) { Button(T("leaveYes"), role: .destructive) { model.editing = nil } }
-        .sheet(item: $panel) { p in
-            switch p {
-            case .how(let t): ExercisePage(title: t)
-            case .add: ExercisePicker(single: false) { put($0, in: &draft.wrappedValue, at: nil, live: false) }
-            case .swap(let i): ExercisePicker(single: true) { put($0, in: &draft.wrappedValue, at: i, live: false) }
-            case .muscles, .time, .timer: EmptyView()
-            }
-        }
-    }
-    /// The favourites that are not in yet, or a few classics for whoever has none: one tap adds them.
-    private var ideas: [CatalogItem] {
-        let taken = Set(draft.wrappedValue.ex.map(\.title)), used = model.catalog.filter { $0.used > 0 }.sorted { $0.used > $1.used }, classics: [String] = model.script.decode("starters") ?? []
-        return Array((used.isEmpty ? classics.compactMap { t in model.catalog.first { $0.title == t } } : used).filter { !taken.contains($0.title) }.prefix(6))
-    }
-    @ViewBuilder private var offers: some View {
-        if !ideas.isEmpty {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(T(model.catalog.contains { $0.used > 0 } ? "oftenEx" : "startEx")).font(.title3.weight(.semibold)).padding(.bottom, 6).accessibilityAddTraits(.isHeader)
-                ForEach(ideas) { x in
-                    Button { focus = nil; withAnimation(.snappy) { put([x], in: &draft.wrappedValue, at: nil, live: false) } } label: {
-                        HStack(spacing: 14) {
-                            Figure(title: x.title, size: 56)
-                            VStack(alignment: .leading, spacing: 2) { Text(x.name).font(.headline); Text(x.muscleName).font(.subheadline).foregroundStyle(Color.dim) }.multilineTextAlignment(.leading)
-                            Spacer(minLength: 0); Image(systemName: "plus").font(.body.weight(.bold)).foregroundStyle(Color.night).frame(width: 36, height: 36).background(Color.mint, in: .circle)
-                        }.frame(minHeight: 68).contentShape(.rect)
-                    }.buttonStyle(Press())
-                }
-            }
-        }
-    }
-}
-
-/// What Hevy offers for a routine: share, duplicate, edit and delete.
+/// Routines belong to Hevy: here they are shared and trained, and changed there.
 private struct RoutineMenu: View {
     @Environment(Model.self) private var model
-    var routine: Routine, done: () -> Void = {}, edit: () -> Void
-    @State private var busy = false
-    @State private var full = false
-    @State private var gone = false
-    @State private var trouble: String?
+    var routine: Routine
     var body: some View {
         Menu {
             ShareLink(item: model.shareText(routine)) { Label(T("shareR"), systemImage: "square.and.arrow.up") }
-            Button(action: copy) { Label(T("copyR"), systemImage: "plus.square.on.square") }
-            Button(action: edit) { Label(T("editRoutine"), systemImage: "pencil") }
-            Button(role: .destructive) { gone = true } label: { Label(T("delR"), systemImage: "trash") }
-        } label: { Dots(busy: busy) }.disabled(busy).accessibilityLabel("\(routine.title), \(T("more"))")
-        .modifier(Full(on: $full))
-        .modifier(Trouble(text: $trouble)).modifier(Deleting(on: $gone, title: "delR", kind: "routine", id: routine.id) { done(); model.deleteInDemo(routine) })
+            if !model.demo { Button { model.openHevy("routine", routine.id) } label: { Label(T("routSee"), systemImage: "arrow.up.right.square") } }
+        } label: { Dots(busy: false) }.accessibilityLabel("\(routine.title), \(T("more"))")
     }
-    private func copy() { busy = true; Task { defer { busy = false }; guard await model.room() else { full = true; return }; trouble = await model.duplicate(routine); if trouble == nil { done() } } }
 }
-/// What Hevy offers for a past workout: share, save as routine, copy, edit and delete.
+/// What Hevy offers for a past workout: share, copy, edit and delete.
 struct WorkoutMenu: View {
     @Environment(Model.self) private var model
     var id: String, title: String, done: () -> Void = {}
     @State private var busy = false
-    @State private var full = false
     @State private var gone = false
     @State private var clash = false
     @State private var trouble: String?
@@ -515,12 +432,10 @@ struct WorkoutMenu: View {
     var body: some View {
         Menu {
             ShareLink(item: model.shareText(workout: id)) { Label(T("shareW"), systemImage: "square.and.arrow.up") }
-            Button { run { if await model.room() { return await model.asRoutine(id) }; full = true; return nil } } label: { Label(T("asRoutine"), systemImage: "list.clipboard") }
             Button { if model.draft == nil { run { await model.again(id) } } else { clash = true } } label: { Label(T("copyW"), systemImage: "plus.square.on.square") }
             Button { run { let got = await model.past(id); past = got.0.map { Past(draft: $0) }; return got.1 } } label: { Label(T("editW"), systemImage: "pencil") }
             Button(role: .destructive) { gone = true } label: { Label(T("delW"), systemImage: "trash") }
         } label: { Dots(busy: busy) }.disabled(busy).accessibilityLabel("\(title), \(T("more"))")
-        .modifier(Full(on: $full))
         .alert(T("clashQ"), isPresented: $clash) { Button(T("backTo")) { model.folded = false; model.tab = .train }; Button(T("clashNew"), role: .destructive) { run { await model.again(id) } }; Button(T("cancel"), role: .cancel) {} }
         .modifier(Trouble(text: $trouble)).modifier(Deleting(on: $gone, title: "delW", kind: "workout", id: id) { done(); model.deleteInDemo(workout: id) })
         .fullScreenCover(item: $past) { PastEditor(draft: $0.draft, first: $0.draft) }
@@ -530,15 +445,6 @@ struct WorkoutMenu: View {
 private struct Dots: View {
     var busy: Bool
     var body: some View { ZStack { if busy { ProgressView() } else { Image(systemName: "ellipsis") } }.frame(width: 44, height: 44).contentShape(.rect) }
-}
-/// Hevy says the account is free and already has its four routines.
-private struct Full: ViewModifier {
-    @Environment(Model.self) private var model
-    @Environment(\.openURL) private var visit
-    @Binding var on: Bool
-    func body(content: Content) -> some View {
-        content.alert(T("routineMax", ["n": model.routines.count]), isPresented: $on) { Button(T("seePro")) { visit(URL(string: "https://hevy.com/plans")!) }; Button(T("cancel"), role: .cancel) {} } message: { Text(T("routineMaxT")) }
-    }
 }
 private struct Trouble: ViewModifier {
     @Binding var text: String?
