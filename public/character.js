@@ -35,7 +35,7 @@
   const swatch = { skin: Face.SKIN, hc: Face.HAIR, hx: ['', ...Face.HAIR], bc: ['', ...Face.HAIR], tc: Face.CLOTH, eyes: Face.EYE };
   function editor() {
     const groups = Face.groups(ed.face), group = groups.find(g => Face.GROUPS[g.key].includes(ed.tab)), seen = group.key === 'hair' ? { ...ed.face, hat: 0 } : ed.face, cols = swatch[ed.tab], free = Face.FREE[ed.tab], x = $('.tabs') ? $('.tabs').scrollLeft : 0, all = Array.from({ length: Face.PARTS[ed.tab] }, (_, i) => ({ i, lock: App.quests.locked(ed.tab, i) })).filter(o => o.i < free || App.quests.board());
-    draw(`${ed.ref ? `<p class="dim">${T('fromPhoto')}</p>` : ''}<div class="edhead">${pic(seen, 170)}${ed.ref ? `<span class="face ref"><img alt="${T('photoT')}" src="${ed.ref}"></span>` : ''}<button class="btn alt thin" data-act="shuffle">${T('shuffle')}</button></div><div class="groups">${groups.map(g => `<button class="loud" data-act="edtab" data-t="${g.parts[0]}" aria-pressed="${g === group}">${T('fg_' + g.key)}</button>`).join('')}</div><div class="tabs" ${group.parts.length < 2 ? 'hidden' : ''}>${group.parts.map(k => `<button data-act="edtab" data-t="${k}" aria-pressed="${k === ed.tab}">${T('f_' + k)}</button>`).join('')}</div>
+    draw(`${ed.ref ? `<p class="dim">${T('fromPhoto')}</p>` : ''}<div class="edhead" id="turn">${pic(seen, 170)}${ed.ref ? `<span class="face ref"><img alt="${T('photoT')}" src="${ed.ref}"></span>` : ''}<button class="btn alt thin" data-act="shuffle">${T('shuffle')}</button></div><div class="groups">${groups.map(g => `<button class="loud" data-act="edtab" data-t="${g.parts[0]}" aria-pressed="${g === group}">${T('fg_' + g.key)}</button>`).join('')}</div><div class="tabs" ${group.parts.length < 2 ? 'hidden' : ''}>${group.parts.map(k => `<button data-act="edtab" data-t="${k}" aria-pressed="${k === ed.tab}">${T('f_' + k)}</button>`).join('')}</div>
       <div class="opts ${cols ? 'cols' : ''}">${all.map(({ i, lock }) => `<button data-act="${lock ? 'prize' : 'edpick'}" ${lock ? `data-id="${lock.id}" class="shut"` : `data-v="${i}"`} aria-pressed="${ed.face[ed.tab] === i}" aria-label="${T('f_' + ed.tab)}, ${lock ? `${esc(lock.name)}, ${T('pz_lock')}` : T('option', { n: i + 1 })}">${cols ? `<i class="${cols[i] ? '' : 'none'}" style="background:${cols[i] || 'transparent'}"></i>` : pic({ ...seen, [ed.tab]: i }, 104, ed.tab)}${lock ? `<u>${icon('lock')}</u>` : ''}</button>`).join('')}</div><div class="foot pair"><button class="btn alt" data-act="edcancel">${T('cancel')}</button><button class="btn" data-act="eddone">${T('done')}</button></div>`, 'tall');
     const t = $('.tabs'), on = $('.tabs [aria-pressed=true]'); t.scrollLeft = x; if (on.offsetLeft < x || on.offsetLeft + on.offsetWidth > x + t.clientWidth) t.scrollLeft = on.offsetLeft - 40;
   }
@@ -70,5 +70,20 @@
     settings: () => App.settings(false), editme: () => App.settings(false, 'me'), restday: b => { const d = +b.dataset.d, on = form.rest.includes(d); form.rest = on ? form.rest.filter(x => x !== d) : [...form.rest, d]; b.setAttribute('aria-pressed', !on); }, saveform: save, editface: () => { hold(); ed = { tab: 'hair', face: Face.fix(form.face) }; editor(); }, shuffle: () => { ed.face = Face.random(); const need = Face.NEEDS[ed.tab]; if (need && !ed.face[need]) ed.tab = need; editor(); }, edtab: b => { ed.tab = b.dataset.t; editor(); }, edpick: b => { ed.face = { ...ed.face, [ed.tab]: +b.dataset.v }; editor(); }, edcancel: () => { ed = null; settings(); }, eddone: () => { form.face = ed.face; ed = null; settings(); },
     phcancel: () => { drop(); settings(); }, phdone: () => { const c = document.createElement('canvas'); Face.place(c, ph.img, ph.pts); ed = { tab: 'hair', face: Face.fix(Face.read(c)), ref: thumb() }; drop(); editor(); },
     seg: b => { hold(); const f = b.dataset.f, v = b.dataset.v; if (f === 'lang') { App.setLanguage(v === '' ? null : +v); const me = { ...form }; if (S.o) { App.compute(); render(); } form = me; return settings(); } if (f === 'unit' && v !== form.unit) { const w = parse(form.w); form.w = w ? two(v === 'lb' ? w * LB : w / LB) : ''; } form[f] = f === 'scale' ? +v : v; settings(); }
+  });
+
+  /* In the creator a finger turns the head, and it comes back on its own. */
+  let spin = 0;
+  document.addEventListener('pointerdown', e => {
+    const box = e.target.closest && e.target.closest('#turn .face:not(.ref)'); if (!box || !ed) return; e.preventDefault();
+    const id = ++spin, x0 = e.clientX, face = ed.tab && Face.groups(ed.face).find(g => Face.GROUPS[g.key].includes(ed.tab)).key === 'hair' ? { ...ed.face, hat: 0 } : ed.face; let want = Head.TURN, held = true, over = null;
+    const move = v => { want = Math.max(-.6, Math.min(.6, Head.TURN + (v.clientX - x0) / 170)); }, up = () => { held = false; removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); };
+    addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    (async function step() {
+      if (!held) want = Head.TURN + (want - Head.TURN) * .8;
+      if (id !== spin || !box.isConnected || (!held && Math.abs(want - Head.TURN) < .02)) { if (over) over.remove(); return; }
+      try { const c = await Solid.turn(face, want); if (over) over.remove(); over = c; box.append(c); } catch (err) { up(); return; }
+      requestAnimationFrame(step);
+    })();
   });
 })();
