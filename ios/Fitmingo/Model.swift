@@ -166,6 +166,8 @@ func json<T: Encodable>(_ value: T) -> String { let e = JSONEncoder(); e.outputF
             else { phase = .failed(T(e.status == 429 ? "rate" : "loadFail")) }
         } catch { if overview == nil { phase = .failed(T("loadFail")) } }
     }
+    /// One of the characters, also before signing in.
+    func cast(_ key: String) -> Phone.Person? { let all: [Phone.Person]? = script.decode("people"); return all?.first { $0.key == key } }
     /// Hevy no longer gives access: its data cannot stay on this phone.
     private func forget() {
         try? FileManager.default.removeItem(at: Self.cache); store.removeObject(forKey: "hevyPaid"); workouts = []; setRoutines([])

@@ -59,40 +59,56 @@ struct Landing: View {
     @Environment(Model.self) private var model
     @State private var busy = false
     @State private var credits = false
-    private let crowd: [(FaceParts, Color)] = [
-        (["skin": 3, "hair": 5, "hc": 0, "top": 4, "tc": 3, "mood": 1, "build": 2], .pink), (["skin": 1, "hair": 9, "hc": 4, "hat": 5, "bg": 1, "mood": 3, "top": 1, "tc": 5], .mint),
-        (["skin": 5, "hair": 1, "beard": 4, "glasses": 1, "top": 3, "tc": 4, "build": 2], .sun), (["skin": 0, "hair": 12, "hc": 7, "glasses": 4, "top": 2, "tc": 2], .lilac)]
+    @State private var turn = 0
+    @State private var held = false
+    @Environment(\.accessibilityReduceMotion) private var still
+    private let cast = ["travis", "charly", "goran"]
+    /// A trainer talking about somebody's numbers, which is what the app does. A tap brings the next one.
+    private func stage(_ p: Phone.Person) -> some View {
+        Button { held = true; turn += 1 } label: {
+            VStack(spacing: 14) {
+                Say(text: T("say_\(p.key)"), small: "\(p.name). \(T("example"))")
+                Image(uiImage: model.avatar(p.face ?? [:], bare: true, size: 900)).resizable().scaledToFit().frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom).accessibilityHidden(true)
+            }.id(p.key).transition(.opacity).padding(.horizontal, 20).padding(.top, 8).frame(maxWidth: .infinity, maxHeight: .infinity).contentShape(.rect)
+        }.buttonStyle(.plain).background { p.tint.ignoresSafeArea() }
+    }
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            GeometryReader { box in
-                let w = box.size.width / 2, h = box.size.height / 2
-                ForEach(crowd.indices, id: \.self) { i in
-                    ZStack(alignment: .bottom) { crowd[i].1; Image(uiImage: model.avatar(crowd[i].0, bare: true, size: 700)).resizable().scaledToFit().frame(width: min(w * 1.05, h)) }
-                        .frame(width: w, height: h).clipped().offset(x: i % 2 == 0 ? 0 : w, y: i < 2 ? 0 : h)
-                }
-            }.ignoresSafeArea(edges: .top).accessibilityHidden(true)
+            if let p = model.cast(cast[turn % cast.count]) { stage(p).animation(still ? nil : .snappy, value: turn) }
             VStack(alignment: .leading, spacing: 10) {
-                Text("Fitmingo").font(.loud(52, .largeTitle))
-                Text(T("tagline")).font(.title3).fixedSize(horizontal: false, vertical: true)
+                Text("Fitmingo").font(.headline)
+                Text(T("pitch")).font(.loud(46, .largeTitle)).modifier(Tight()).minimumScaleFactor(0.6).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                Text(T("tagline")).font(.body).padding(.top, 6).fixedSize(horizontal: false, vertical: true)
                 if !model.notice.isEmpty { Notice(text: model.notice) }
                 Button(T("connect")) { busy = true; Task { await model.connect(); busy = false } }.buttonStyle(Big()).disabled(busy).padding(.top, 8)
                 Button(T("tryDemo")) { model.startDemo() }.buttonStyle(Big(fill: .raised, ink: .paper))
-                Text(T("perms")).font(.footnote).foregroundStyle(Color.dim).padding(.top, 4)
-                HStack(alignment: .top) {
-                    Text(T("indie")).fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 16)
-                    VStack(alignment: .trailing, spacing: 8) {
-                        Button(model.spanish ? "English" : "Español") { model.setLanguage(!model.spanish) }.underline()
-                        Button(T("credits")) { credits = true }.underline()
-                        if let site = Bundle.main.object(forInfoDictionaryKey: "ServerURL") as? String, !site.isEmpty, let url = URL(string: site + "/privacy.html") { Link(T("privacy"), destination: url).underline() }
-                    }
-                }.font(.footnote).foregroundStyle(Color.dim)
+                Text(T("perms") + " " + T("indie")).font(.footnote).foregroundStyle(Color.dim).fixedSize(horizontal: false, vertical: true).padding(.top, 4)
+                HStack(spacing: 20) {
+                    Button(model.spanish ? "English" : "Español") { model.setLanguage(!model.spanish) }.underline()
+                    Button(T("credits")) { credits = true }.underline()
+                    if let site = Bundle.main.object(forInfoDictionaryKey: "ServerURL") as? String, !site.isEmpty, let url = URL(string: site + "/privacy.html") { Link(T("privacy"), destination: url).underline() }
+                }.font(.footnote).foregroundStyle(Color.dim).frame(minHeight: 32)
             }.fixedSize(horizontal: false, vertical: true).padding(20)
         }.sheet(isPresented: $credits) { Credits() }
+            .task(id: held) { while !held, !still, (try? await Task.sleep(for: .seconds(5.5))) != nil { turn += 1 } }
     }
 }
 
 // MARK: small pieces
+
+/// What somebody says, over their head.
+struct Say: View {
+    var text: String, small = ""
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            if !small.isEmpty { Text(small).font(.footnote) }
+            Text(text).font(.title3.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+        }.multilineTextAlignment(.leading).padding(.horizontal, 16).padding(.vertical, 14).frame(maxWidth: .infinity, alignment: .leading).foregroundStyle(Color.night)
+            .background(Color.paper, in: .rect(cornerRadius: 18))
+            .overlay(alignment: .bottom) { Path { p in p.move(to: .zero); p.addLine(to: CGPoint(x: 24, y: 0)); p.addLine(to: CGPoint(x: 12, y: 12)) }.fill(Color.paper).frame(width: 24, height: 12).offset(y: 11) }
+            .accessibilityElement(children: .combine)
+    }
+}
 
 struct Big: ButtonStyle {
     var fill = Color.paper, ink = Color.night

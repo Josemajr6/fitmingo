@@ -3,7 +3,7 @@
   'use strict';
   const D = {
     /* The tour and how missions work */
-    tt1: ['Así eres tú', 'This is you'], tt1T: ['Lo que entrenas sube tus niveles de fuerza, cardio y disciplina, del 1 al 5. Si paras, bajan.', 'Your training raises your strength, cardio and discipline levels, from 1 to 5. Stop, and they drop.'],
+    tt1: ['Así eres tú', 'This is you'], tt1T: ['Lo que entrenas sube tus niveles. Si paras, bajan.', 'Training raises your levels. Stop, and they drop.'],
     tt2: ['Dale al hierro', 'Hit the iron'], tt2T: ['Empieza una rutina o un entreno vacío y marca cada serie al hacerla. Si bates un récord, te llevas una medalla.', 'Start a routine or an empty workout and tick each set as you do it. Beat a record and you get a medal.'],
     tt3: ['Acepta misiones', 'Take on missions'], tt3T: ['Elige entrenador y acepta su misión. Tienes una semana, y lo que entrenas cuenta solo. Si la superas, ganas un premio.', 'Pick a trainer and accept their mission. You have a week, and your training counts by itself. Pass it and you win a reward.'],
     tt4: ['Come algo', 'Eat something'], tt4T: ['Haz una foto a tu plato o apúntalo a mano y mira cuánto te queda para hoy. Si pasas horas sin apuntar, tu personaje tendrá hambre.', 'Take a photo of your plate or log it by hand and see what is left for today. Go hours without logging and your character gets hungry.'],
@@ -73,7 +73,10 @@
     ntOpen: ['Abrir Ajustes', 'Open Settings'], creditFood: ['Calorías y macros de los alimentos: FoodData Central, del Departamento de Agricultura de EE. UU., de dominio público.', 'Calories and macros of foods: FoodData Central, U.S. Department of Agriculture, public domain.'],
     creditBody: ['Cuerpo con los músculos: react-native-body-highlighter, de Hicham ELABBASSI, con licencia MIT.', 'Body with muscles: react-native-body-highlighter by Hicham ELABBASSI, under the MIT license.'], creditBodyLic: ['Ver el dibujo y su licencia', 'See the artwork and its license'],
     credits: ['Créditos', 'Credits'], creditT: ['Animaciones, músculos e indicaciones: Open Exercises Dataset, de Laurent Wu, con licencia CC BY 4.0. Su autor creó las animaciones con IA. Hemos ajustado el brillo y el recorte, y traducido las indicaciones al español.', 'Animations, muscles and instructions: Open Exercises Dataset by Laurent Wu, licensed under CC BY 4.0. The author made the animations with AI. We adjusted brightness and cropping, and translated the instructions into Spanish.'], creditSrc: ['Ver la colección', 'See the collection'], creditLic: ['Ver la licencia', 'See the license'],
-    tagline: ['Tu entreno de Hevy, convertido en las estadísticas de un personaje.', 'Your Hevy training, turned into character stats.'],
+    pitch: ['Tu gimnasio es un videojuego', 'Your gym is a video game'], tagline: ['Cada serie que apuntas en Hevy sube de nivel a tu personaje. Si te saltas la pierna, Travis te escribe.', 'Every set you log in Hevy levels up your character. Skip leg day and Travis will text you.'], example: ['Ejemplo', 'Example'],
+    say_travis: ['166 series de torso y 6 de pierna. Un flamenco te ha pedido la rutina.', '166 upper sets, 6 leg sets. A flamingo asked for your routine.'],
+    say_charly: ['Cuatro días esta semana. En el barrio ya preguntan quién eres.', 'Four days this week. The block is asking who you are.'],
+    say_goran: ['¡Primo! 33 minutos de cardio en toda la semana. Yo tardo más en aparcar.', 'Cousin! 33 minutes of cardio all week. It takes me longer to park.'],
     connect: ['Conectar con Hevy', 'Connect with Hevy'], tryDemo: ['Probar la demo', 'Try the demo'],
     perms: ['Leeremos tus entrenos y rutinas, y solo guardaremos un entreno o una rutina cuando tú pulses guardar.', 'We read your workouts and routines, and only save a workout or a routine when you press save.'],
     indie: ['Complemento independiente. Sin relación con Hevy ni con ningún estudio de videojuegos.', 'Independent add-on. Not affiliated with Hevy or any game studio.'],
