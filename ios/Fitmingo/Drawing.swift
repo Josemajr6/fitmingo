@@ -117,7 +117,7 @@ final class SVGPainter: NSObject, XMLParserDelegate {
                 let v = turn.dropFirst(7).dropLast().split(whereSeparator: { $0 == " " || $0 == "," }).compactMap { Double($0) }.map { CGFloat($0) }
                 if v.count == 3 { var t = CGAffineTransform(translationX: v[1], y: v[2]).rotated(by: v[0] * .pi / 180).translatedBy(x: -v[1], y: -v[2]); path = path.copy(using: &t) ?? path }
             }
-            if let id = clipId { clips[id] = path; return }
+            if let id = clipId { clips[id] = clips[id].map { $0.union(path) } ?? path; return }
             func n(_ k: String, _ d: CGFloat) -> CGFloat { a[k].flatMap(Double.init).map { CGFloat($0) } ?? d }
             let fill = a["fill"] ?? "#000000"
             if fill.hasPrefix("url"), let gradient {
