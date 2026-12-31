@@ -2,7 +2,7 @@
    so scores, wording and drawings are the same everywhere. */
 var Bridge = (function () {
   'use strict';
-  const KEYS = ['strength', 'cardio', 'discipline'], LB = 2.2046226218, COACH = { skin: 3, hair: 0, beard: 5, glasses: 1, top: 1, bg: 2 };
+  const KEYS = ['strength', 'cardio', 'discipline'], LB = 2.2046226218;
   let P = { bw: 75, scale: 1, unit: 'kg', name: '', face: {} }, W = [], A = null, H = [], M = [], X = [];
   const J = JSON.stringify, lb = () => P.unit === 'lb', shown = kg => lb() ? kg * LB : kg, comma = s => Lang.cur ? s : s.replace('.', ',');
   const num = v => comma(String(Math.round(v * 10) / 10)), num2 = v => comma(String(Math.round(v * 100) / 100)), kgText = kg => num(shown(kg)) + ' ' + P.unit;
@@ -208,7 +208,9 @@ var Bridge = (function () {
 
   /* ---------- character ---------- */
   const readFace = (px, edge) => J(Face.fix(Face.read({ getContext: () => ({ getImageData: () => ({ data: px }) }), ...Face.edges(edge) })));
-  const svg = (json, bare, part) => Art.avatar(json ? JSON.parse(json) : COACH, bare, part);
+  const svg = (json, bare, part) => Art.avatar(json ? JSON.parse(json) : Face.COACH, bare, part);
+  /* The same character for head.js: its parts as drawings and the numbers of the model. */
+  const solid = (json, bare, part, turn) => { const s = Art.avatar(json ? JSON.parse(json) : Face.COACH, bare, part, true); return { art: s.art, back: s.back, numbers: Head.numbers(s, turn == null ? Head.TURN : turn) }; };
   const options = () => J({ parts: Object.keys(Face.GROUPS).flatMap(g => Face.GROUPS[g].map(k => [g, k])).map(([g, k]) => ({ key: k, name: T('f_' + k), group: g, groupName: T('fg_' + g), needs: Face.NEEDS[k] || null, count: Face.PARTS[k], colors: { skin: Face.SKIN, hc: Face.HAIR, hx: ['', ...Face.HAIR], bc: ['', ...Face.HAIR], tc: Face.CLOTH, eyes: Face.EYE }[k] || [] })), icons: Art.ICON });
 
   /* ---------- video ---------- */
@@ -234,5 +236,5 @@ var Bridge = (function () {
     return J({ workouts: d.workouts, routines: d.routines, profile: { name: Lang.cur ? 'Chad Flamingo' : 'Paco Flamenco', bw: 80, log: [82.4, 82, 81.3, 81.5, 80.9, 80.6, 80.2, 80].map((kg, i) => [Date.now() - (7 - i) * 12 * 864e5, kg]), scale: 1, unit: Lang.cur ? 'lb' : 'kg', face: Face.fix([1, 3, 1, 1, 2]) } }); };
   /* What the trainers need to write a workout. */
   const tools = () => ({ bw: P.bw, lb: lb(), kg: kgText, num: kg => String(Math.round(shown(kg) * 100) / 100), last: lastSets, before });
-  return { entitle, named, idOf, held, place, landed, again, workoutEdit, workoutBody, shareText, plan, pays, counted, shows, windowAt, windowPlan, calls, missed, restNote, tools, kit: { timed, only, num, num2, day, shown, setText: setLine }, log: () => W || [], state: () => A, load, hours, draft, routineEdit, added, catalog, about, detail, split, ready, payload, readFace, svg, options, reel, reelMenu, frame, demo, fix: f => J(Face.fix(JSON.parse(f))), random: () => J(Face.random()), matrix: p => Face.matrix(p), text: (k, v) => T(k, v), lang: n => { Lang.cur = n; }, length: () => Reel.len(R) };
+  return { entitle, named, idOf, held, place, landed, again, workoutEdit, workoutBody, shareText, plan, pays, counted, shows, windowAt, windowPlan, calls, missed, restNote, tools, kit: { timed, only, num, num2, day, shown, setText: setLine }, log: () => W || [], state: () => A, load, hours, draft, routineEdit, added, catalog, about, detail, split, ready, payload, readFace, svg, solid, options, reel, reelMenu, frame, demo, fix: f => J(Face.fix(JSON.parse(f))), random: () => J(Face.random()), matrix: p => Face.matrix(p), text: (k, v) => T(k, v), lang: n => { Lang.cur = n; }, length: () => Reel.len(R) };
 })();
