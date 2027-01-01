@@ -8,7 +8,7 @@ window.App = (function () {
   const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
   const store = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, J(v)); } catch (e) { /* storage full or blocked: the app still works for this visit */ } };
   /* What belongs to a person is never written while the demo is open. */
-  const S = { demo: false, session: null, workouts: [], routines: [], profile: load('sc_profile'), prefs: { coach: true, hungry: true, training: true, missions: true, sounds: true, web: false, ...load('sc_prefs') }, o: null, hours: 0, draft: null, folded: false, editing: null, reel: { kind: 'char' } };
+  const S = { demo: false, session: null, workouts: [], routines: [], profile: load('sc_profile'), prefs: { coach: true, hungry: true, missions: true, sounds: true, ...load('sc_prefs') }, o: null, hours: 0, draft: null, folded: false, editing: null, reel: { kind: 'char' } };
   const keep = (k, v) => { if (!S.demo) store(k, v); };
   const savePrefs = () => store('sc_prefs', S.prefs);
 
@@ -119,17 +119,6 @@ window.App = (function () {
   const choose = (title, options, text) => new Promise(r => { const d = sheet(`${title ? `<h2 class="ask">${esc(title)}</h2>` : ''}${text ? `<p class="dim">${esc(text)}</p>` : ''}<div class="menu">${options.map((o, i) => o ? `<button data-pick="${i}" class="${o.bad ? 'bad' : ''}" ${o.on ? 'aria-current="true"' : ''}>${o.icon ? icon(o.icon) : ''}<span>${esc(o.text)}</span>${o.on ? icon('check') : ''}</button>` : '').join('')}<button data-pick="">${T('cancel')}</button></div>`, 'small', v => r(v ? +v : null)); d.addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (b) d.close(b.dataset.pick); }); });
   acts.close = b => up(b).close(); acts.go = b => go(b.dataset.to);
 
-  /* A notification from the browser itself, with the character's picture. Nothing is drawn inside the page. */
-  const portraits = {};
-  function portrait(p) { return portraits[p.key] || (portraits[p.key] = new Promise(done => { const i = new Image(), c = document.createElement('canvas'); c.width = c.height = 192; i.onload = () => { c.getContext('2d').drawImage(i, 0, 0, 192, 192); done(c.toDataURL()); }; i.onerror = () => done('/apple-touch-icon.png'); i.src = src(p.face); })); }
-  const canPush = () => !!(S.prefs.web && window.Notification && Notification.permission === 'granted');
-  async function push(from, title, text, to) {
-    if (!canPush()) return false; const p = App.phone && App.phone.person(from), icon = p ? await portrait(p) : '/apple-touch-icon.png';
-    try { const x = new Notification(p ? p.name : title, { body: p && title ? `${title}\n${text}` : text, icon, tag: to || title, silent: true }); x.onclick = () => { focus(); if (to) go(to); x.close(); }; } catch (e) { return false; } return true;
-  }
-  /* Asked once, on a click that makes sense: the first set of a workout. */
-  async function askPush() { if (!window.Notification || Notification.permission !== 'default' || load('sc_asked')) return; store('sc_asked', 1); if (await Notification.requestPermission() === 'granted') { S.prefs.web = true; savePrefs(); } }
-
   document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled && acts[b.dataset.act]) acts[b.dataset.act](b, e); });
   addEventListener('hashchange', () => { if (S.o) render(); });
 
@@ -138,5 +127,5 @@ window.App = (function () {
     if (App.plan) App.plan();
     S.o = JSON.parse(Bridge.load(J(S.workouts), J(S.profile))); S.hours = JSON.parse(Bridge.hours(Date.now())).hours; if (App.phone) App.phone.refresh();
   }
-  return { eats, S, LB, J, $, view, over, esc, rich, load, store, keep, savePrefs, setLanguage, locale, n, num, unit, parse, words, hour, clock, midnight, local, api, call, pages, sync, restore, slim, saveData, icon, src, pic, bust, ring, meter, note, about, figure, watch, animate, still, sound, acts, routes, path, tab, go, nav, show, render, sheet, closeAll, up, heading, choose, push, askPush, canPush, compute };
+  return { eats, S, LB, J, $, view, over, esc, rich, load, store, keep, savePrefs, setLanguage, locale, n, num, unit, parse, words, hour, clock, midnight, local, api, call, pages, sync, restore, slim, saveData, icon, src, pic, bust, ring, meter, note, about, figure, watch, animate, still, sound, acts, routes, path, tab, go, nav, show, render, sheet, closeAll, up, heading, choose, compute };
 })();

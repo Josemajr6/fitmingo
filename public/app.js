@@ -49,7 +49,7 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   }
   function demo() {
-    const d = JSON.parse(Bridge.demo()); S.demo = true; S.notice = ''; S.workouts = d.workouts; S.routines = d.routines; S.draft = null; S.told = null; S.reel = { kind: 'char' };
+    const d = JSON.parse(Bridge.demo()); S.demo = true; S.notice = ''; S.workouts = d.workouts; S.routines = d.routines; S.draft = null; S.reel = { kind: 'char' };
     S.profile = { ...d.profile, sex: 'm', food: false, face: Face.fix({ build: 2, skin: 2, mood: 1, hair: 1, hc: 0, beard: 2, top: 4, tc: 3, bg: 0 }) }; history.replaceState(null, '', '#/fit'); App.arrive();
   }
   /* The session ended. The diary, missions and character stay for the next sign-in. */
@@ -71,21 +71,11 @@
   /* The device changed language while the page was open. */
   addEventListener('languagechange', () => { if (load('sc_lang') != null) return; App.setLanguage(); if (S.o) { compute(); render(); } else if (screen) screen(); });
 
-  /* ---------- short alerts, the way a game says them. Each one once. ---------- */
-  function alerts() {
-    if (!S.o || !App.canPush()) return; const now = Date.now(), told = S.demo ? (S.told = S.told || {}) : load('sc_told') || {}, h = new Date(now).getHours(), meal = App.diary.last(), d = S.draft, card = App.quests.board().card, awake = h >= 9 && h < 22, idle = d ? d.touched || d.start : 0;
-    const say = (key, from, title, text, to) => { if (told[key]) return false; told[key] = now; for (const k in told) if (now - told[k] > 30 * 864e5) delete told[k]; keep('sc_told', told); App.sound('message'); App.push(from, title, text, to); return true; };
-    if (S.prefs.training && d && now - idle > 36e5 && say('live' + idle, 'desk', d.title, T('p_live', { h: App.hour(d.start) }), 'train')) return;
-    if (App.diary.hunger() && now >= Bridge.remindAt(meal) && say('hungry' + meal, 'gran', '', T('p_hungry' + (S.profile.sex === 'f' ? 'f' : '')), 'food')) return;
-    if (S.prefs.training) { const w = JSON.parse(Bridge.windowAt('discipline', now)), d8 = new Date(now).toDateString(); if (w.state === 'open' && Bridge.calls(now) && !d && say('open' + d8, 'tito', '', T('w_open'), 'fit')) return; if (!h && !d && Bridge.missed(now) && say('gone' + d8, 'tito', '', T('w_gone'), 'fit')) return; }
-    if (S.prefs.missions && awake && card && card.phase === 'on' && card.until - now < 864e5) say('quest' + card.coach + card.title + card.until, card.coach, card.title, card.nudge, 'quest');
-  }
-  setInterval(alerts, 45000);
   /* A new day, or coming back after a while: levels and messages move on. */
   let day = new Date().toDateString();
   /* After going to Hevy to delete something, or a good while away, what changed there shows here too. */
   async function back() { const c = load('sc_data'); if (S.demo || !S.away && c && Date.now() - c.at < 10 * 60000) return; S.away = false; try { await App.sync(true); compute(); if (!App.over.querySelector('dialog') && !(S.draft && !S.folded) && !S.editing) render(); } catch (e) { /* the last copy stays */ } }
-  document.addEventListener('visibilitychange', () => { if (document.hidden || !S.o) return; back(); const t = new Date().toDateString(); if (t !== day) { day = t; compute(); if (!App.over.querySelector('dialog') && !(S.draft && !S.folded) && !S.editing) { render(); moment(); } } alerts(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden || !S.o) return; back(); const t = new Date().toDateString(); if (t !== day) { day = t; compute(); if (!App.over.querySelector('dialog') && !(S.draft && !S.folded) && !S.editing) { render(); moment(); } } });
 
   (async () => {
     const q = new URLSearchParams(location.search), err = q.get('error'); if (location.search) history.replaceState(null, '', '/' + location.hash);

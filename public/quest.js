@@ -7,22 +7,20 @@
   const phone = App.phone = (function () {
     let people = [], list = [], moods = [], kept = null, fresh = false, typing = null;
     const save = () => keep('sc_phone', kept), isNew = m => !kept.seen.includes(m.id);
-    function open() { const old = S.demo ? null : load('sc_phone'); kept = { seen: [], told: [], answers: {}, times: {}, ...old }; if (!S.demo && !kept.joined) { kept.joined = Date.now(); kept.said = ''; } fresh = !old; typing = null; list = []; }
+    function open() { const old = S.demo ? null : load('sc_phone'); kept = { seen: [], answers: {}, times: {}, ...old }; if (!S.demo && !kept.joined) { kept.joined = Date.now(); kept.said = ''; } fresh = !old; typing = null; list = []; }
     function refresh() {
       const now = Date.now(), meal = App.eats() && App.diary.last() || 0; people = JSON.parse(Bridge.people()); quests.refresh();
       if (S.prefs.coach) kept.said = Bridge.tell(kept.said || '', now, S.draft ? J(S.draft) : '', kept.joined || 0); list = JSON.parse(Bridge.inbox(now, meal, S.prefs.hungry && App.eats(), S.prefs.missions, kept.said || '', kept.joined || 0)); moods = JSON.parse(Bridge.moods(now, App.diary.hunger(), meal, S.profile.sex || 'm'));
-      if (fresh && list.length) { fresh = false; kept.seen = list.filter(m => m.t < now - 2 * 864e5).map(m => m.id); kept.told = kept.seen.slice(); }
-      const ids = new Set(list.map(m => m.id)); if (ids.size) { kept.seen = kept.seen.filter(x => ids.has(x)); kept.told = kept.told.filter(x => ids.has(x)); for (const k in kept.answers) if (!ids.has(k)) delete kept.answers[k]; } save(); announce();
+      if (fresh && list.length) { fresh = false; kept.seen = list.filter(m => m.t < now - 2 * 864e5).map(m => m.id); }
+      const ids = new Set(list.map(m => m.id)); if (ids.size) { kept.seen = kept.seen.filter(x => ids.has(x)); for (const k in kept.answers) if (!ids.has(k)) delete kept.answers[k]; } save();
     }
-    /* The newest message nobody was told about, once, as a browser notification. */
-    function announce() { if (S.demo || App.path()[1] === 'inbox' || !App.canPush()) return; /* mid-workout, only what is about it */ const now = list.filter(m => isNew(m) && !kept.told.includes(m.id) && Bridge.rings(m.id, !!S.draft)); if (!now.length) return; kept.told.push(...now.map(m => m.id)); save(); const m = now[now.length - 1]; sound('message'); App.push(m.from, '', m.text, 'quest/inbox/' + m.from); }
     const thread = who => list.filter(m => m.from === who);
     /* A chat in order. An answer goes where it was sent, never in between older messages. */
     const lines = who => thread(who).flatMap(m => [{ m, t: m.t }, ...(m.replies[kept.answers[m.id]] ? [{ m, t: kept.times[m.id] || m.t + 1, mine: true }] : [])]).sort((a, b) => a.t - b.t);
     function reply(id, i) { if (kept.answers[id] != null) return; kept.answers[id] = i; kept.times[id] = Date.now(); typing = id; save(); sound('reply'); render(); setTimeout(() => { if (typing === id) { typing = null; sound('message'); if (App.path()[2]) render(); } }, 1300); }
     /* What your trainer has to say on the whole screen now, from moment.js. Shown once; the first one also counts for that week's. */
-    const moment = () => S.draft || !S.prefs.coach ? null : JSON.parse(Bridge.moment(kept.said || '', Date.now(), J(kept.shown || []), S.demo)), dismiss = m => { kept.shown = [...(kept.shown || []), m.id, ...(m.kind === 'first' ? list.filter(x => x.id[0] === 'k').map(x => x.id) : [])].slice(-20); kept.seen.push(m.id); kept.told.push(m.id); save(); App.nav(); };
-    return { moment, dismiss, said: () => kept.said || '', open, refresh, thread, lines, reply, isNew, people: () => people, person: k => people.find(p => p.key === k), moods: () => moods, all: () => list, unread: () => list.filter(isNew).length, newest: () => [...list].reverse().find(isNew) || list[list.length - 1], read(who) { const now = thread(who).filter(isNew).map(m => m.id); if (now.length) { kept.seen.push(...now); kept.told.push(...now); save(); } }, answer: m => kept.answers[m.id], typing: () => typing };
+    const moment = () => S.draft || !S.prefs.coach ? null : JSON.parse(Bridge.moment(kept.said || '', Date.now(), J(kept.shown || []), S.demo)), dismiss = m => { kept.shown = [...(kept.shown || []), m.id, ...(m.kind === 'first' ? list.filter(x => x.id[0] === 'k').map(x => x.id) : [])].slice(-20); kept.seen.push(m.id); save(); App.nav(); };
+    return { moment, dismiss, said: () => kept.said || '', open, refresh, thread, lines, reply, isNew, people: () => people, person: k => people.find(p => p.key === k), moods: () => moods, all: () => list, unread: () => list.filter(isNew).length, newest: () => [...list].reverse().find(isNew) || list[list.length - 1], read(who) { const now = thread(who).filter(isNew).map(m => m.id); if (now.length) { kept.seen.push(...now); save(); } }, answer: m => kept.answers[m.id], typing: () => typing };
   })();
 
   /* The way in from the first screen and from a workout. */
