@@ -38,15 +38,36 @@ Connect Hevy and Strength, Cardio and Discipline go from level 1 to 5, worked ou
 
 They text you about the set you just did, the legs you skipped and the record you broke. You can answer back. They will too.
 
-| | | In their own words |
-|:-:|---|---|
-| <img src="docs/readme/travis.svg" width="120" alt=""> | **Travis Lunge**<br>Legs | “You did less than my washing machine. It’s broken! IT’S IN A RIVER!” |
-| <img src="docs/readme/charly.svg" width="120" alt=""> | **Charly Irons**<br>Strength | “You came by, shook hands and left. Even politicians stay longer.” |
-| <img src="docs/readme/goran.svg" width="120" alt=""> | **Cousin Goran**<br>Cardio | “So short, cousin? I didn’t even have time to park illegally.” |
-| <img src="docs/readme/tony.svg" width="120" alt=""> | **Tony Palmetto**<br>Showing up | “A small workout. So was my first business. It was a chair.” |
-| <img src="docs/readme/tray.svg" width="120" alt=""> | **Big Tray**<br>Food | “That was an olive. Where’s the workout?” |
-| <img src="docs/readme/luz.svg" width="120" alt=""> | **Luz Marea**<br>All-rounder | “The cameras didn’t even catch you. Neither did the staff. Are you sure you trained?” |
-| <img src="docs/readme/tito.svg" width="120" alt=""> | **Uncle Dumbbell**<br>Insults, mostly | “That’s it? I’ve waited longer for toast.” |
+<table>
+  <tr>
+    <td width="28%"><img src="docs/readme/travis.svg" width="100%" alt=""></td>
+    <td width="72%"><b>Travis Lunge</b> · Legs<br><br>“You did less than my washing machine. It’s broken! IT’S IN A RIVER!”</td>
+  </tr>
+  <tr>
+    <td width="28%"><img src="docs/readme/charly.svg" width="100%" alt=""></td>
+    <td width="72%"><b>Charly Irons</b> · Strength<br><br>“You came by, shook hands and left. Even politicians stay longer.”</td>
+  </tr>
+  <tr>
+    <td width="28%"><img src="docs/readme/goran.svg" width="100%" alt=""></td>
+    <td width="72%"><b>Cousin Goran</b> · Cardio<br><br>“So short, cousin? I didn’t even have time to park illegally.”</td>
+  </tr>
+  <tr>
+    <td width="28%"><img src="docs/readme/tony.svg" width="100%" alt=""></td>
+    <td width="72%"><b>Tony Palmetto</b> · Showing up<br><br>“A small workout. So was my first business. It was a chair.”</td>
+  </tr>
+  <tr>
+    <td width="28%"><img src="docs/readme/tray.svg" width="100%" alt=""></td>
+    <td width="72%"><b>Big Tray</b> · Food<br><br>“That was an olive. Where’s the workout?”</td>
+  </tr>
+  <tr>
+    <td width="28%"><img src="docs/readme/luz.svg" width="100%" alt=""></td>
+    <td width="72%"><b>Luz Marea</b> · All-rounder<br><br>“The cameras didn’t even catch you. Neither did the staff. Are you sure you trained?”</td>
+  </tr>
+  <tr>
+    <td width="28%"><img src="docs/readme/tito.svg" width="100%" alt=""></td>
+    <td width="72%"><b>Uncle Dumbbell</b> · Insults, mostly<br><br>“That’s it? I’ve waited longer for toast.”</td>
+  </tr>
+</table>
 
 There are 13,251 lines like these about 436 exercises, all written in both languages. They tease about the numbers, the effort and the excuses. Never about bodies.
 
