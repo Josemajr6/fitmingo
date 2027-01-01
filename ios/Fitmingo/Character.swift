@@ -81,7 +81,7 @@ struct CharacterForm: View {
         }
         .foregroundStyle(Color.paper)
         .confirmationDialog(T("logout"), isPresented: $leaving, titleVisibility: .visible) { Button(T("logout"), role: .destructive, action: leave) }
-        .fullScreenCover(item: $editing) { e in FaceEditor(face: e.face) { draft.face = $0 } }
+        .fullScreenCover(item: $editing) { e in FaceEditor(face: e.face, sex: draft.sex ?? "") { draft.face = $0 } }
         .task {
             guard !ready else { return }; ready = true; draft = model.profile; if first { draft.food = false } // the food tab is there for whoever turns it on
             if draft.bw > 0 { weight = show(draft.unit == "lb" ? draft.bw * pounds : draft.bw) } else if Locale.current.measurementSystem != .metric { draft.unit = "lb" }
@@ -107,6 +107,8 @@ private struct FaceEditor: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var type
     @State var face: FaceParts
+    /// The body chosen, for a character by chance.
+    let sex: String
     var done: (FaceParts) -> Void
     @State private var part: String
     @State private var options: Options?
@@ -114,7 +116,7 @@ private struct FaceEditor: View {
     @State private var settled: FaceParts
     @State private var picks = 0
     @State private var want: Quests.Prize?
-    init(face: FaceParts, done: @escaping (FaceParts) -> Void) {
+    init(face: FaceParts, sex: String, done: @escaping (FaceParts) -> Void) { self.sex = sex;
         _face = State(initialValue: face); _settled = State(initialValue: face); _part = State(initialValue: "look"); self.done = done
     }
 
@@ -135,7 +137,7 @@ private struct FaceEditor: View {
                 TouchFace(face: seen, size: type.isAccessibilitySize ? 130 : 190) { x, y in let k = model.script.string("faceAt", [x, y, json(seen)]); if all.contains(where: { $0.key == k }) { part = k } }
                 Spacer(minLength: 28)
                 VStack(spacing: 8) {
-                    Button { if let f: FaceParts = model.script.decode("random") { change(f); fit(now); told() } } label: { Label(T("shuffle"), systemImage: "dice.fill").pill() }
+                    Button { if let f: FaceParts = model.script.decode("random", [sex]) { change(f); fit(now); told() } } label: { Label(T("shuffle"), systemImage: "dice.fill").pill() }
                     Button { if let f = past.popLast() { show(f); fit(now); told() } } label: { Label(T("undo"), systemImage: "arrow.uturn.backward").pill() }.disabled(past.isEmpty).opacity(past.isEmpty ? 0.35 : 1)
                 }.fixedSize()
             }.padding(.horizontal, 20).sensoryFeedback(.impact, trigger: picks)

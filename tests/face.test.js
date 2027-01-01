@@ -11,7 +11,10 @@ ok('every part is in one group', JSON.stringify(Object.values(Face.GROUPS).flat(
 ok('the beard keeps its own colour', Art.avatar({ ...Face.base, beard: 4, bc: 7 }) !== Art.avatar({ ...Face.base, beard: 4 }) && !Face.groups(Face.base).some(g => g.parts.includes('bc')) && Face.groups(Face.base).every(g => Face.tabs(g).length));
 ok('an old saved face keeps its look', JSON.stringify(Face.fix({ hair: 12, hat: 5, bg: 7, tc: 6 })).includes('"hair":12') && Face.fix({ hair: 12 }).neck === 0);
 ok('what older versions saved is dropped', JSON.stringify(Face.fix({ hair: 5, mjaw: 16, hz: 2 })) === JSON.stringify(Face.fix({ hair: 5 })));
-ok('starting characters are different and wear no reward', new Set(Face.LOOKS.map(f => JSON.stringify(f))).size === 16 && Face.LOOKS.every(f => keys.every(k => !Face.won(k, f[k]))));
+ok('starting characters are different and wear no reward', new Set(Face.LOOKS.map(f => JSON.stringify(f))).size === 20 && Face.LOOKS.every(f => keys.every(k => !Face.won(k, f[k]))));
+const many = (sex, f) => [...Array(300)].every(() => f(Face.random(sex)));
+ok('chance respects the body chosen', many('f', f => !f.beard) && many('m', f => !f.make && f.top < 35) && many('', f => !Face.won('top', f.top)));
+ok('prizes keep their place', Face.won('hat', 47) && !Face.won('hat', 48) && Face.won('neck', 19) && !Face.won('neck', 20) && Face.won('ear', 12) && !Face.won('ear', 13) && !Face.won('top', 35) && Face.order('top').indexOf(35) === 1);
 ok('every option is offered once', keys.every(k => Face.order(k).length === Face.PARTS[k] && new Set(Face.order(k)).size === Face.PARTS[k]));
 /* Accessibility: every option has its own name, prizes included, and a character can be told in words. */
 for (const l of [0, 1]) { Lang.cur = l; const ps = JSON.parse(Bridge.options()).parts, off = ps.flatMap(p => p.names.map((n, i) => !n || /\d$|undefined/.test(n) || p.names.indexOf(n) !== i ? p.key + i + ' ' + n : '').filter(Boolean)); ok('names of all options in language ' + l + ' ' + off, !off.length && keys.every(k => ps.find(p => p.key === k).names.length === Face.PARTS[k])); print(Names.tell(Face.LOOKS[2])); ok('told in words', !/undefined/.test(Names.tell(Face.LOOKS[2]))); }
