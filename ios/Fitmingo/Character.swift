@@ -140,13 +140,13 @@ private struct FaceEditor: View {
                 }.fixedSize()
             }.padding(.horizontal, 20).sensoryFeedback(.impact, trigger: picks)
             Text(T("tapFace")).font(.subheadline).foregroundStyle(Color.dim).padding(.horizontal, 20)
-            row(part) { ForEach(groups) { g in Button(g.groupName) { part = g.key }.font(.loud(26)).frame(minHeight: 44).foregroundStyle(g.group == group ? Color.paper : Color.dim).overlay(alignment: .bottom) { Rectangle().fill(g.group == group ? Color.pink : .clear).frame(height: 4) }.accessibilityAddTraits(g.group == group ? .isSelected : []).id(g.group) } } to: { group }
+            row { ForEach(groups) { g in Button(g.groupName) { part = g.key }.font(.loud(26)).frame(minHeight: 44).foregroundStyle(g.group == group ? Color.paper : Color.dim).overlay(alignment: .bottom) { Rectangle().fill(g.group == group ? Color.pink : .clear).frame(height: 4) }.accessibilityAddTraits(g.group == group ? .isSelected : []).id(g.group) } } to: { group }
             if parts.count > 1 {
-                row(part) { ForEach(parts) { p in Button(p.name) { part = p.key }.font(.subheadline.weight(.semibold)).padding(.horizontal, 14).frame(minHeight: 44).background(p.key == part ? Color.paper : Color.raised, in: .capsule).foregroundStyle(p.key == part ? Color.night : Color.paper).accessibilityAddTraits(p.key == part ? .isSelected : []).id(p.key) } } to: { part }
+                row { ForEach(parts) { p in Button(p.name) { part = p.key }.font(.subheadline.weight(.semibold)).padding(.horizontal, 14).frame(minHeight: 44).background(p.key == part ? Color.paper : Color.raised, in: .capsule).foregroundStyle(p.key == part ? Color.night : Color.paper).accessibilityAddTraits(p.key == part ? .isSelected : []).id(p.key) } } to: { part }
             }
             ScrollView {
                 if let tint {
-                    row(tint.key) { ForEach(tint.order, id: \.self) { i in
+                    row { ForEach(tint.order, id: \.self) { i in
                         Button { change(face.merging([tint.key: i]) { $1 }) } label: { Swatch(hex: tint.colors[i]).frame(width: 38, height: 38).padding(4).overlay(Circle().stroke(face[tint.key] == i ? Color.paper : .clear, lineWidth: 3)) }
                             .accessibilityLabel("\(tint.name): \(tint.names[i])").accessibilityAddTraits(face[tint.key] == i ? .isSelected : []).id(i)
                     } } to: { face[tint.key] ?? 0 }
@@ -173,11 +173,11 @@ private struct FaceEditor: View {
     /// A page that no longer applies, like the highlights of a shaved head, gives way to the one it hangs from.
     private func fit(_ now: Options.Part?) { if let need = now?.needs, face[need] == 0 { part = need } }
     /// A row that scrolls sideways and keeps the chosen one in sight.
-    private func row<C: View, ID: Hashable>(_ watch: String, @ViewBuilder _ content: () -> C, to chosen: () -> ID) -> some View {
+    private func row<C: View, ID: Hashable>(@ViewBuilder _ content: () -> C, to chosen: () -> ID) -> some View {
         let at = chosen(), content = content()
         return ScrollViewReader { proxy in
             ScrollView(.horizontal) { HStack(spacing: 8) { content }.padding(.horizontal, 20).padding(.vertical, 2) }.scrollIndicators(.hidden)
-                .onChange(of: at) { _, to in withAnimation(.snappy) { proxy.scrollTo(to, anchor: .center) } }.onAppear { proxy.scrollTo(at, anchor: .center) }
+                .onChange(of: at) { _, to in withAnimation(.snappy) { proxy.scrollTo(to, anchor: .center) } }.onChange(of: picks) { withAnimation(.snappy) { proxy.scrollTo(at, anchor: .center) } }.onAppear { proxy.scrollTo(at, anchor: .center) }
         }
     }
 }
