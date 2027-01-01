@@ -1,0 +1,35 @@
+Fitmingo Source-Available License
+
+Copyright (c) 2026-2027 Josemajr6 (https://github.com/Josemajr6).
+All rights reserved.
+
+You may:
+
+1. Read this source code and learn from it.
+2. Download, build and run it, unmodified or with the configuration described
+   in the README, to try, review or judge Fitmingo. This includes the Hevy Labs
+   organisers and judges.
+3. Fork it on GitHub, as GitHub's Terms of Service allow, and change your copy
+   to propose improvements to this repository.
+
+Without written permission from the copyright holder you may not:
+
+1. Publish, sell, sublicense or redistribute this project, or any part of it,
+   in original or modified form, except as allowed above.
+2. Use it, or any part of it, in another product or service.
+3. Use the Fitmingo name, icon, characters, drawings or dialogue.
+
+Third-party material is not covered by this license and keeps its own:
+
+- Exercise animations, muscles and steps: Open Exercises Dataset by Laurent Wu,
+  CC BY 4.0.
+- Muscle map: react-native-body-highlighter by Hicham ELABBASSI, MIT
+  (see public/body-license.txt).
+- Video music: "Miami Viceroy" by Kevin MacLeod, CC BY 4.0.
+- Food values: FoodData Central, U.S. Department of Agriculture, public domain.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE COPYRIGHT
+HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE
+SOFTWARE OR ITS USE.

@@ -196,4 +196,8 @@ No frameworks, no dependencies and no image files for the characters: every face
 - Video music: “Miami Viceroy” by Kevin MacLeod ([incompetech.com](https://incompetech.com)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shortened.
 - Food values: [FoodData Central](https://fdc.nal.usda.gov), U.S. Department of Agriculture, public domain.
 
+## License
+
+The code is here to be read, run and judged, not reused: see [LICENSE](LICENSE). Third-party material keeps its own license.
+
 Independent project made with the public Hevy API. Not affiliated with Hevy or any game studio. All characters are invented.
