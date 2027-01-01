@@ -1,66 +1,112 @@
-[![Travis asks where your legs are, you do the mission, he wins a traffic cone](docs/trailer.gif)](docs/trailer.mp4)
+<div align="center">
 
-# Fitmingo for Hevy
+<a href="https://fitmingo.vercel.app"><img src="docs/readme/hero.svg" width="100%" alt="Fitmingo. Your gym is a video game. Ten cartoon trainers blink and look at you."></a>
 
-**Every set you log in [Hevy](https://www.hevyapp.com) levels up a character, and a cast of badly behaved trainers has something to say about it.**
+### [Try the demo](https://fitmingo.vercel.app) · [Meet the trainers](#meet-the-trainers) · [For the judges](#for-the-judges) · [Run it](#run-it)
 
-**[Try the demo](https://fitmingo.vercel.app)**, no account needed · [Watch the trailer with music](docs/trailer.mp4) (24 s) · Native iPhone app and web app, in English and Spanish
+Every set you log in [Hevy](https://www.hevyapp.com) levels up a character.<br>
+Seven badly behaved trainers have something to say about it.
 
-> **Travis:** Zero leg sets. Apologize to them! Out loud! I WANT PEOPLE TO HEAR IT!
-> **You:** Calm down
-> **Travis:** I’M EXTREMELY CALM! ASK THE CHAIR! OH WAIT, I THREW IT!
+Native iPhone app and web app, in English and Spanish. The demo needs no account.
 
-## Thirty seconds of Fitmingo
+https://github.com/user-attachments/assets/4bf07e31-73c0-452a-99fd-4e4963608ec0
 
-1. You connect Hevy. Travis reads your last 28 days: 166 upper body sets, 6 for legs.
-2. He has questions. Loud ones.
-3. He gives you a mission: 6 leg sets.
-4. You train, and the workout is saved to your Hevy account.
-5. You win a traffic cone. You can wear it.
+<sub>24 seconds. Turn the sound on.</sub>
 
-## What it does
+</div>
 
-![Your Hevy log, as character stats](docs/stats.png)
+## It reads your log
 
-**Stats.** Strength, Cardio and Discipline go from level 1 to 5, worked out only from workouts you really logged.
+<img src="docs/readme/stats.svg" width="100%" alt="The Boss says: I read your whole log. Sit down.">
 
-![Trainers with opinions](docs/trainers.png)
+Connect Hevy and Strength, Cardio and Discipline go from level 1 to 5, worked out only from workouts you really logged. Then somebody brings up the 166 upper body sets. And the 6 for legs.
 
-**Trainers.** Seven of them, each with their own way of being unbearable. They blink, look around and move their mouths as the words come out. They text you about the set you just did, the legs you skipped and the record you broke: 13,251 lines about 436 exercises, all written in English and in Spanish. You can answer back. They will too. Any message can be shared as a picture.
+<table>
+  <tr>
+    <td width="50%"><img src="docs/stats.png" alt="Your Hevy log, as character stats"></td>
+    <td width="50%"><img src="docs/missions.png" alt="Missions, rewards, one traffic cone"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/trainers.png" alt="Trainers with opinions"></td>
+    <td width="50%"><img src="docs/train.png" alt="Log a set, get judged"></td>
+  </tr>
+</table>
 
-![Missions, rewards, one traffic cone](docs/missions.png)
+## Meet the trainers
 
-**Missions.** Pick a trainer and follow a six-mission campaign with real training goals. You win clothes, chains and backgrounds for your character. They can't be bought.
+<img src="docs/readme/trainers.svg" width="100%" alt="Grandma says: Seven trainers. Zero manners.">
 
-![Log a set, get judged](docs/train.png)
+They text you about the set you just did, the legs you skipped and the record you broke. You can answer back. They will too.
 
-**Training.** Start one of your Hevy routines or an empty workout, tick off sets, rest with a timer and collect medals. 373 animated exercises show you how. The workout is saved to your Hevy account. Routines are still created and changed in Hevy.
+| | | In their own words |
+|:-:|---|---|
+| <img src="docs/readme/travis.svg" width="120" alt=""> | **Travis Lunge**<br>Legs | “You did less than my washing machine. It’s broken! IT’S IN A RIVER!” |
+| <img src="docs/readme/charly.svg" width="120" alt=""> | **Charly Irons**<br>Strength | “You came by, shook hands and left. Even politicians stay longer.” |
+| <img src="docs/readme/goran.svg" width="120" alt=""> | **Cousin Goran**<br>Cardio | “So short, cousin? I didn’t even have time to park illegally.” |
+| <img src="docs/readme/tony.svg" width="120" alt=""> | **Tony Palmetto**<br>Showing up | “A small workout. So was my first business. It was a chair.” |
+| <img src="docs/readme/tray.svg" width="120" alt=""> | **Big Tray**<br>Food | “That was an olive. Where’s the workout?” |
+| <img src="docs/readme/luz.svg" width="120" alt=""> | **Luz Marea**<br>All-rounder | “The cameras didn’t even catch you. Neither did the staff. Are you sure you trained?” |
+| <img src="docs/readme/tito.svg" width="120" alt=""> | **Uncle Dumbbell**<br>Insults, mostly | “That’s it? I’ve waited longer for toast.” |
+
+There are 13,251 lines like these about 436 exercises, all written in both languages. They tease about the numbers, the effort and the excuses. Never about bodies.
+
+## Missions
+
+<img src="docs/readme/missions.svg" width="100%" alt="Travis shouts: Six leg sets! Then the cone!">
+
+Pick a trainer and follow a six-mission campaign with real training goals. Pass one and you win something for your character: clothes, chains, backgrounds, a traffic cone. They can’t be bought.
 
 ![Characters, drawn in code](docs/characters.png)
 
-**Characters.** Every one is drawn by code, in the browser and on the iPhone. There are no image files. Start from one of 16 characters and mix 558 pieces and colors, from a mullet to a traffic cone. Touch the part of the face you want to change.
+Start from one of 16 characters and mix 558 pieces and colors. Touch the part of the face you want to change.
 
-**And also:** a food diary that needs no API key, and 9:16 videos of your stats, drawn on your device.
+## Training
 
-## How the scores work
+<img src="docs/readme/training.svg" width="100%" alt="Charly says: Log it, or it never happened.">
 
-| Stat | Data | 100 points |
-|---|---|---|
-| Strength | Best set per movement in 90 days as an estimated one-rep max (Epley, up to 12 reps), divided by bodyweight. Average of the best three of five movements. | Bench 1.5×, squat 2×, deadlift 2.5×, overhead press 1×, pull 1.5× bodyweight |
-| Cardio | Minutes in 28 days (70 points) and longest session (30 points) | 150 min a week and one 60 min session |
-| Discipline | Different training days in 28 days | 16 days |
+- **Log it here, keep it in Hevy.** Start one of your Hevy routines or an empty workout. It is saved to your Hevy account.
+- **See how it’s done.** 373 exercise animations, with steps and muscles.
+- **Rest, then get judged.** A timer, medals for your records, and a message when you least need it.
+- **Eat.** A food diary that needs no API key.
+- **Share it.** Any message becomes a picture, and your stats become a 9:16 video, made on your device.
 
-Every 20 points is a level. This is a game score, not a fitness test: machines and dumbbells are converted with rough factors and marked "approx", and custom exercise names may not count.
+## For the judges
+
+1. **Open the [demo](https://fitmingo.vercel.app).** Travis has already seen the data. It is invented, his reaction is not.
+2. **Open his messages and talk back.** He has an answer.
+3. **Go to Missions,** start “Trailer and squats”, tick six leg sets and collect your cone.
+4. **Connect your own account.** You don’t need Hevy Pro.
 
 ## What it does with Hevy
 
-| | |
-|---|---|
-| **Reads** | Workouts, routines, your own exercises, and whether you have Hevy Pro (nothing else from your profile) |
-| **Writes** | The workouts you save, and your edits to them. Nothing until you press save |
-| **Leaves to Hevy** | Creating and changing routines, and anything that belongs to Hevy Pro |
+<img src="docs/readme/hevy.svg" width="100%" alt="The front desk says: We touch nothing until you press save.">
 
-## Privacy
+| Request | Why |
+|---|---|
+| `GET /v1/workouts` | Your stats, missions, records and every joke |
+| `GET /v1/routines` | Start one of your routines |
+| `GET /v1/exercise_templates` | Names and muscles, including your own exercises |
+| `GET /v1/user/info` | Only to know if you have Hevy Pro, so we never give away its features |
+| `POST /v1/workouts` | Save the workout you just did |
+| `PUT /v1/workouts/{id}` | Save your changes to one |
+
+Routines are still created and changed in Hevy.
+
+## How the scores work
+
+<img src="docs/readme/scores.svg" width="100%" alt="Tony says: Numbers don’t lie. You do.">
+
+| Stat | Data | 100 points |
+|---|---|---|
+| **Strength** | Best set per movement in 90 days as an estimated one-rep max (Epley, up to 12 reps), divided by bodyweight. Average of the best three of five movements. | Bench 1.5×, squat 2×, deadlift 2.5×, overhead press 1×, pull 1.5× bodyweight |
+| **Cardio** | Minutes in 28 days (70 points) and longest session (30 points) | 150 min a week and one 60 min session |
+| **Discipline** | Different training days in 28 days | 16 days |
+
+Every 20 points is a level. This is a game score, not a fitness test: machines and dumbbells are converted with rough factors and marked “approx”, and custom exercise names may not count.
+
+## Your data
+
+<img src="docs/readme/privacy.svg" width="100%" alt="Luz says: I was never here. Neither was your data.">
 
 - There is no database and no analytics.
 - The Hevy secret stays on the server. Tokens live in HttpOnly cookies on the web and in the Keychain on the iPhone.
@@ -69,20 +115,47 @@ Every 20 points is a level. This is a game score, not a fitness test: machines a
 
 ## Run it
 
-Needs Python 3.9 or later and nothing else.
+<img src="docs/readme/run.svg" width="100%" alt="Cousin Goran shouts: Cousin! It only needs Python!">
+
+Python 3.9 or later. Nothing to install.
 
 ```bash
 cp .env.example .env
 python3 dev.py        # http://localhost:8765
 ```
 
-The demo works straight away. To connect real accounts, fill in `.env` with an OAuth app from the [Hevy developer portal](https://developers.hevy.com/apps). The redirect URI is `BASE_URL` + `/api/callback`. Scopes: `modify-workout`, `read-routine`, `read-exercise` and `read-profile`.
+The demo works straight away.
 
-For the iPhone app, open `ios/Fitmingo.xcodeproj` (iOS 17 or later, no packages), pick a simulator and run. Set `SERVER_URL` to your deployed address before a Release build.
+<details>
+<summary><b>Connect real Hevy accounts</b></summary>
+
+Fill in `.env` with an OAuth app from the [Hevy developer portal](https://developers.hevy.com/apps). The redirect URI is `BASE_URL` + `/api/callback`. Scopes: `modify-workout`, `read-routine`, `read-exercise` and `read-profile`.
+
+</details>
+
+<details>
+<summary><b>Open the iPhone app</b></summary>
+
+Open `ios/Fitmingo.xcodeproj` (iOS 17 or later, no packages), pick a simulator and run. Set `SERVER_URL` to your deployed address before a Release build.
+
+</details>
+
+<details>
+<summary><b>Run the tests</b></summary>
+
+They run with what macOS already has:
+
+```bash
+python3 -m unittest tests/server_test.py
+for t in exercises coach moment quests inbox food video medals limits face engine; do sh tests/exercises.sh $t; done
+sh tests/syntax.sh
+```
+
+</details>
 
 ## How it is built
 
-No frameworks and no dependencies. The rules, jokes, drawings and videos are plain JavaScript shared by both apps: the browser runs them directly, and the SwiftUI app runs the same files in JavaScriptCore and paints them with Core Graphics and Metal.
+No frameworks, no dependencies and no image files for the characters: every face is drawn by code. The rules, jokes, drawings and videos are plain JavaScript shared by both apps. The browser runs them directly, and the SwiftUI app runs the same files in JavaScriptCore and paints them with Core Graphics and Metal.
 
 | Where | What |
 |---|---|
@@ -90,24 +163,16 @@ No frameworks and no dependencies. The rules, jokes, drawings and videos are pla
 | `public/engine.js` | Scores and levels |
 | `public/quests.js`, `inbox.js` | Missions and messages, worked out from the log each time |
 | `public/voices.js`, `coach.js`, `lines.js`, `say-*.js` | What the trainers say, and when |
-| `public/face.js`, `art.js`, `reel.js` | Characters, icons and videos, all drawn in code |
-| `public/cast.js` | The trainers and how they talk, blink and shout, shared by both apps |
+| `public/cast.js` | The trainers, and how they talk, blink and shout |
+| `public/face.js`, `art.js`, `reel.js` | Your character, icons and videos |
 | `public/library.js`, `moves/` | Exercise list, steps and animations |
 | `ios/Fitmingo` | The native screens |
-
-Tests run with what macOS already has:
-
-```bash
-python3 -m unittest tests/server_test.py
-for t in exercises coach moment quests inbox food video medals limits face; do sh tests/exercises.sh $t; done
-sh tests/syntax.sh
-```
 
 ## Credits
 
 - Exercise animations, muscles and steps: [Open Exercises Dataset](https://github.com/laurentwu/open-exercises-dataset) by Laurent Wu, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The author made the animations with AI. We adjusted brightness and crop, and translated the steps into Spanish.
 - Muscle map: [react-native-body-highlighter](https://github.com/HichamELBSI/react-native-body-highlighter) by Hicham ELABBASSI, MIT (copy in `public/body-license.txt`).
-- Trailer music: “Miami Viceroy” by Kevin MacLeod ([incompetech.com](https://incompetech.com)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shortened.
+- Video music: “Miami Viceroy” by Kevin MacLeod ([incompetech.com](https://incompetech.com)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shortened.
 - Food values: [FoodData Central](https://fdc.nal.usda.gov), U.S. Department of Agriculture, public domain.
 
 Independent project made with the public Hevy API. Not affiliated with Hevy or any game studio. All characters are invented.
